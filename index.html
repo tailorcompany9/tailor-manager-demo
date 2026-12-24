@@ -65,8 +65,8 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <section id="admin" class="hidden">
 <div class="card" id="pinBox">
 <h2>صفحة الإدارة</h2>
-<p class="muted">الرقم السري التجريبي: <b>1234</b></p>
-<label>الرقم السري</label><input id="pin" type="password" inputmode="numeric" placeholder="1234">
+<p class="muted">ادخل كلمة سر المدير أو كلمة سر المطور.</p>
+<label>كلمة السر</label><input id="pin" type="password" placeholder="كلمة السر" onkeydown="if(event.key==='Enter')unlock()">
 <button onclick="unlock()">دخول الإدارة</button>
 </div>
 
@@ -76,6 +76,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <div class="grid">
 <div><label>اسم المحل</label><input id="setShop"></div>
 <div><label>رقم تليفون المحل</label><input id="setPhone"></div>
+<div><label>كلمة سر المدير (اتركها فارغة للإبقاء عليها)</label><input id="setAdminPin" type="password" placeholder="كلمة سر جديدة للمدير"></div>
 </div>
 <button onclick="saveSettings()">حفظ الإعدادات</button>
 </div>
@@ -139,6 +140,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 const KEY='tailor-manager-demo-v1';
 const seed={
  shop:{name:'خياط الرجل الكريم — نموذج',phone:'90000000'},
+ adminPin:'1234',
  products:[{name:'دشداشة',price:18},{name:'بدلة',price:45},{name:'تصليح',price:5},{name:'سروال',price:8}],
  measures:['الرقبة','الزند','الصدر','الطول','الكم'],
  customers:[
@@ -151,6 +153,9 @@ const seed={
  ]
 };
 let db=load();
+if(!db.adminPin)db.adminPin='1234';
+const DEV_HASH='68f26d9603e7de196e27fbd03263c7882613cff987122053a89d2db412cf75d8';
+async function sha256Hex(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function normalizePayments(){db.operations.forEach(o=>{if(!Array.isArray(o.payments)){o.payments=Number(o.paid)>0?[{amount:Number(o.paid),date:o.date||new Date().toISOString()}]:[]}o.paid=o.payments.reduce((sum,x)=>sum+Number(x.amount||0),0)})}
 normalizePayments();
 function fmtDateTime(v){const d=new Date(v);return isNaN(d)?'':d.toLocaleString('ar-KW-u-nu-latn',{dateStyle:'medium',timeStyle:'short'})}
@@ -238,11 +243,15 @@ function renderRecent(){
  if(!phone||document.getElementById('operation').classList.contains('hidden'))return;
  renderCustomerOps(phone);
 }
-function unlock(){
- if(document.getElementById('pin').value!=='1234')return alert('الرقم السري غير صحيح');
+async function unlock(){
+ const v=document.getElementById('pin').value;
+ let ok=v!==''&&v===db.adminPin;
+ if(!ok){try{ok=await sha256Hex(v)===DEV_HASH}catch{ok=false}}
+ if(!ok)return alert('كلمة السر غير صحيحة');
+ document.getElementById('pin').value='';
  document.getElementById('pinBox').classList.add('hidden');document.getElementById('adminBody').classList.remove('hidden');
 }
-function saveSettings(){db.shop.name=document.getElementById('setShop').value.trim()||db.shop.name;db.shop.phone=document.getElementById('setPhone').value.trim();save();alert('تم حفظ الإعدادات')}
+function saveSettings(){db.shop.name=document.getElementById('setShop').value.trim()||db.shop.name;db.shop.phone=document.getElementById('setPhone').value.trim();const np=document.getElementById('setAdminPin').value;if(np){db.adminPin=np;document.getElementById('setAdminPin').value=''}save();alert('تم حفظ الإعدادات')}
 function addProduct(){const name=document.getElementById('newProduct').value.trim(),price=Number(document.getElementById('newPrice').value);if(!name||!(price>=0))return alert('اكتب المنتج والسعر');db.products.push({name,price});save()}
 function deleteProduct(i){if(confirm('حذف المنتج؟')){db.products.splice(i,1);save()}}
 function renderMeasureNames(){document.getElementById('measureNames').innerHTML=db.measures.map((m,i)=>`<div class="row"><b style="flex:1">${esc(m)}</b><button class="small warn" onclick="deleteMeasure(${i})">حذف</button></div>`).join('')}
