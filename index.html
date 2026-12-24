@@ -37,6 +37,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 .printTotals{margin-top:8px;font-size:16px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
 .printTotals div{border:1px solid #999;padding:6px}.printThanks{text-align:center;margin-top:8px;font-size:14px}
 #langSwitch{width:auto;margin:0;padding:8px 10px;border-radius:10px;background:#ffffff22;color:#fff;border:1px solid #ffffff55;font-size:14px;font-weight:700;cursor:pointer}#langSwitch option{color:#241d16}
+.settingsGroup{border:1px solid #e2d5bd;border-radius:14px;padding:14px;margin:12px 0;background:#fbf7ee}.settingsGroup h3{margin:0 0 10px;font-size:17px;color:#173f35}
 @media(max-width:640px){h1{font-size:23px}button{flex:1}.wrap{padding:10px}.itemRow{grid-template-columns:1fr 80px auto}}
 </style>
 </head>
@@ -83,7 +84,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <section id="admin" class="hidden">
 <div class="card" id="pinBox">
 <h2>صفحة الإدارة</h2>
-<p class="muted">ادخل كلمة سر المدير أو كلمة سر المطور.</p>
+<p class="muted">ادخل كلمة سر المدير.</p>
 <label>كلمة السر</label><input id="pin" type="password" placeholder="كلمة السر" onkeydown="if(event.key==='Enter')unlock()">
 <button onclick="unlock()">دخول الإدارة</button>
 </div>
@@ -91,11 +92,24 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <div id="adminBody" class="hidden">
 <div class="card">
 <h2>إعدادات المحل</h2>
+<div class="settingsGroup">
+<h3>🏪 بيانات المحل</h3>
 <div class="grid">
 <div><label>اسم المحل</label><input id="setShop"></div>
 <div><label>رقم تليفون المحل</label><input id="setPhone"></div>
+</div>
+</div>
+<div class="settingsGroup">
+<h3>🖨️ الطباعة</h3>
+<div class="grid">
 <div><label>عدد نسخ طباعة القياس</label><input id="setPrintCopies" type="number" min="1" max="20" step="1"><p class="muted">عدد النسخ اللي هتتطبع كل مرة تدوس طباعة القياس.</p></div>
+</div>
+</div>
+<div class="settingsGroup">
+<h3>🔒 الأمان</h3>
+<div class="grid">
 <div><label>كلمة سر المدير (اتركها فارغة للإبقاء عليها)</label><input id="setAdminPin" type="password" placeholder="كلمة سر جديدة للمدير"></div>
+</div>
 </div>
 <button onclick="saveSettings()">حفظ الإعدادات</button>
 </div>
@@ -482,10 +496,13 @@ const T={
 "اكتب ملاحظة مع العملية":["Write a note for this operation","ऑर्डर के लिए नोट लिखें","آرڈر کے لیے نوٹ لکھیں"],
 "حفظ العملية":["Save operation","ऑर्डर सहेजें","آرڈر محفوظ کریں"],
 "صفحة الإدارة":["Admin page","प्रबंधन पृष्ठ","انتظامی صفحہ"],
-"ادخل كلمة سر المدير أو كلمة سر المطور":["Enter manager or developer password","प्रबंधक या डेवलपर पासवर्ड डालें","مینیجر یا ڈویلپر پاس ورڈ ڈالیں"],
+"ادخل كلمة سر المدير":["Enter manager password","प्रबंधक पासवर्ड डालें","مینیجر پاس ورڈ ڈالیں"],
 "كلمة السر":["Password","पासवर्ड","پاس ورڈ"],
 "دخول الإدارة":["Enter admin","प्रबंधन में जाएं","انتظامیہ میں جائیں"],
 "إعدادات المحل":["Shop settings","दुकान सेटिंग","دکان کی ترتیبات"],
+"بيانات المحل":["Shop details","दुकान विवरण","دکان کی تفصیلات"],
+"الطباعة":["Printing","छपाई","چھپائی"],
+"الأمان":["Security","सुरक्षा","حفاظت"],
 "اسم المحل":["Shop name","दुकान का नाम","دکان کا نام"],
 "رقم تليفون المحل":["Shop phone","दुकान फ़ोन","دکان فون"],
 "عدد نسخ طباعة القياس":["Measurement print copies","नाप छपाई प्रतियां","ناپ چھپائی کاپیاں"],
