@@ -17,7 +17,10 @@ label{font-weight:700}.muted{color:#756a5c}.money{font-size:22px;font-weight:800
 table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #eee;text-align:right}
 .hidden{display:none}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.spacer{flex:1}
 .customer{cursor:pointer}.customer:hover{border-color:#173f35}.pill{background:#eef5f1;border-radius:99px;padding:3px 9px;font-size:13px}
-@media(max-width:640px){h1{font-size:23px}button{flex:1}.wrap{padding:10px}}
+.modalOverlay{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:18px;z-index:50}
+.modal{background:#fff;border-radius:18px;padding:18px;max-width:760px;width:100%;margin:auto;box-shadow:0 10px 40px #0005}
+.itemRow{display:grid;grid-template-columns:2fr 1fr auto;gap:8px;align-items:end}
+@media(max-width:640px){h1{font-size:23px}button{flex:1}.wrap{padding:10px}.itemRow{grid-template-columns:1fr 80px auto}}
 </style>
 </head>
 <body>
@@ -60,22 +63,6 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 
 <section id="operation" class="hidden">
 <div id="customerPage"></div>
-<div class="card">
-<h2>عملية جديدة لهذا الزبون</h2>
-<input id="opPhone" type="hidden">
-<div id="opCustomer" class="muted"></div>
-<div class="grid">
-<div><label>المنتج</label><select id="opProduct" onchange="calcOp()"></select></div>
-<div><label>العدد</label><input id="opQty" type="number" min="1" value="1" oninput="calcOp()"></div>
-<div><label>رقم الفاتورة (اختياري)</label><input id="opInvoice" placeholder="اتركه فارغاً إن لم يوجد"></div>
-<div><label>تاريخ البروفة</label><input id="opFitting" type="date"></div>
-<div><label>تاريخ الاستلام</label><input id="opDelivery" type="date"></div>
-<div><label>المدفوع الآن</label><input id="opPaid" type="number" min="0" step="0.001" value="0" oninput="calcOp()"></div>
-</div>
-<label>ملاحظات</label><textarea id="opNotes" rows="2"></textarea>
-<div class="row"><span>الإجمالي: <b id="opTotal">0.000</b> د.ك</span><span>الباقي: <b id="opRemain" class="remain">0.000</b> د.ك</span></div>
-<br><button onclick="addOperation()">حفظ العملية</button>
-</div>
 <div class="card"><h2>عمليات الزبون</h2><div id="recentOps"></div></div>
 </section>
 
@@ -125,6 +112,24 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 </div>
 </div>
 </section>
+<div id="opModal" class="modalOverlay hidden" onclick="if(event.target===this)closeOpModal()">
+<div class="modal">
+<div class="row"><h2 style="margin:0">عملية جديدة لهذا الزبون</h2><span class="spacer"></span><button class="alt small" onclick="closeOpModal()">إغلاق ✕</button></div>
+<input id="opPhone" type="hidden">
+<div id="opCustomer" class="muted"></div>
+<h3>المنتجات</h3>
+<div id="opItems"></div>
+<button class="alt" onclick="addItemRow()">➕ إضافة منتج آخر</button>
+<div class="grid" style="margin-top:12px">
+<div><label>رقم الفاتورة (اختياري)</label><input id="opInvoice" placeholder="اتركه فارغاً إن لم يوجد"></div>
+<div><label>تاريخ البروفة</label><input id="opFitting" type="date"></div>
+<div><label>تاريخ الاستلام</label><input id="opDelivery" type="date"></div>
+<div><label>المدفوع الآن</label><input id="opPaid" type="number" min="0" step="0.001" value="0" oninput="calcOp()"></div>
+</div>
+<label>ملاحظات</label><textarea id="opNotes" rows="2"></textarea>
+<div class="row"><span>الإجمالي: <b id="opTotal">0.000</b> د.ك</span><span>الباقي: <b id="opRemain" class="remain">0.000</b> د.ك</span></div>
+<br><button onclick="addOperation()">حفظ العملية</button>
+</div></div>
 </main>
 
 <script>
@@ -181,9 +186,9 @@ function showHistory(phone){
  <h3>قياساته</h3>
  <div class="grid"><div><label>رقم القياس</label><input id="editMeasureNo" value="${esc(c.measureNo||'')}"></div>
  ${db.measures.map(m=>`<div><label>${esc(m)}</label><input data-edit-measure="${esc(m)}" value="${esc((c.measurements||{})[m]||'')}"></div>`).join('')}</div>
- <button onclick="saveMeasurements('${esc(c.phone)}')">حفظ القياسات</button></div>`;
+ <button onclick="saveMeasurements('${esc(c.phone)}')">حفظ القياسات</button> <button onclick="openOpModal('${esc(c.phone)}')">➕ عملية جديدة</button></div>`;
  document.getElementById('recentOps').innerHTML=ops.length?ops.slice().reverse().map(o=>`<div class="card">
- <div class="row"><b>${esc(o.product)} × ${o.qty}</b><span>${new Date(o.date).toLocaleDateString('ar-KW')}</span><span class="spacer"></span>
+ <div class="row"><b>${o.items?o.items.map(i=>esc(i.product)+' × '+i.qty).join(' + '):esc(o.product)+' × '+o.qty}</b><span>${new Date(o.date).toLocaleDateString('ar-KW')}</span><span class="spacer"></span>
  <span>الإجمالي ${money(o.total)}</span><span class="paid">مدفوع ${money(o.paid)}</span><span class="remain">باقي ${money(o.total-o.paid)}</span></div>
  ${o.total-o.paid>0?`<div class="row"><input id="pay-${o.id}" type="number" min="0" step="0.001" placeholder="مبلغ السداد" style="flex:1"><button class="small" onclick="payOp(${o.id})">سداد</button></div>`:'<p class="paid">مسددة بالكامل ✅</p>'}
  </div>`).join(''):'<p>لا توجد عمليات بعد</p>';
@@ -196,31 +201,15 @@ function addCustomer(){
  db.customers.unshift({id:Date.now(),name,phone,measureNo:document.getElementById('cMeasureNo').value.trim(),measurements});
  save();alert('تم حفظ العميل');showHistory(phone);
 }
-function newOpFor(phone){show('operation');document.getElementById('opPhone').value=phone;findOpCustomer()}
-function findOpCustomer(){
- const c=customerByPhone(document.getElementById('opPhone').value.trim());
- document.getElementById('opCustomer').innerHTML=c?`✅ ${esc(c.name)} — ${esc(c.phone)}`:'لم يتم اختيار عميل بعد';
-}
+function openOpModal(phone){document.getElementById('opPhone').value=phone;findOpCustomer();document.getElementById('opItems').innerHTML='';addItemRow();document.getElementById('opInvoice').value='';document.getElementById('opFitting').value='';document.getElementById('opDelivery').value='';document.getElementById('opPaid').value=0;document.getElementById('opNotes').value='';calcOp();document.getElementById('opModal').classList.remove('hidden')}
+function closeOpModal(){document.getElementById('opModal').classList.add('hidden')}
+function addItemRow(){const d=document.createElement('div');d.className='itemRow';d.innerHTML=`<div><label>المنتج</label><select class="opItemProduct" onchange="calcOp()">${db.products.map((p,i)=>`<option value="${i}">${esc(p.name)} — ${money(p.price)} د.ك</option>`).join('')}</select></div><div><label>العدد</label><input class="opItemQty" type="number" min="1" value="1" oninput="calcOp()"></div><button class="warn small" onclick="this.parentElement.remove();calcOp()">حذف</button>`;document.getElementById('opItems').appendChild(d);calcOp()}
 function renderProducts(){
- document.getElementById('opProduct').innerHTML=db.products.map((p,i)=>`<option value="${i}">${esc(p.name)} — ${money(p.price)} د.ك</option>`).join('');
  document.getElementById('products').innerHTML=db.products.map((p,i)=>`<div class="row"><b style="flex:1">${esc(p.name)}</b><span>${money(p.price)} د.ك</span><button class="small warn" onclick="deleteProduct(${i})">حذف</button></div>`).join('');
 }
-function calcOp(){
- const p=db.products[Number(document.getElementById('opProduct').value||0)]||{price:0};
- const total=p.price*Math.max(1,Number(document.getElementById('opQty').value||1));
- const paid=Number(document.getElementById('opPaid').value||0);
- document.getElementById('opTotal').textContent=money(total);
- document.getElementById('opRemain').textContent=money(total-paid);
- return total;
-}
-function addOperation(){
- const phone=document.getElementById('opPhone').value.trim(),c=customerByPhone(phone);
- if(!c)return alert('اكتب تليفون عميل مسجل أولاً');
- const p=db.products[Number(document.getElementById('opProduct').value)],qty=Math.max(1,Number(document.getElementById('opQty').value||1));
- const total=p.price*qty,paid=Number(document.getElementById('opPaid').value||0);
- db.operations.push({id:Date.now(),phone,product:p.name,qty,total,paid,invoice:document.getElementById('opInvoice').value.trim(),fitting:document.getElementById('opFitting').value,delivery:document.getElementById('opDelivery').value,notes:document.getElementById('opNotes').value.trim(),date:new Date().toISOString()});
- save();showHistory(phone);alert('تم حفظ العملية');
-}
+function opItemsList(){return [...document.querySelectorAll('#opItems .itemRow')].map(r=>{const p=db.products[Number(r.querySelector('.opItemProduct').value)];const qty=Math.max(1,Number(r.querySelector('.opItemQty').value||1));return p?{product:p.name,price:p.price,qty,lineTotal:p.price*qty}:null}).filter(Boolean)}
+function calcOp(){const total=opItemsList().reduce((s,i)=>s+i.lineTotal,0);const paid=Number(document.getElementById('opPaid').value||0);document.getElementById('opTotal').textContent=money(total);document.getElementById('opRemain').textContent=money(total-paid);return total}
+function addOperation(){const phone=document.getElementById('opPhone').value.trim(),c=customerByPhone(phone);if(!c)return alert('اختر عميلاً مسجلاً أولاً');const items=opItemsList();if(!items.length)return alert('أضف منتجاً واحداً على الأقل');const total=items.reduce((s,i)=>s+i.lineTotal,0),paid=Number(document.getElementById('opPaid').value||0);db.operations.push({id:Date.now(),phone,items,product:items.map(i=>i.product).join(' + '),qty:items.reduce((s,i)=>s+i.qty,0),total,paid,invoice:document.getElementById('opInvoice').value.trim(),fitting:document.getElementById('opFitting').value,delivery:document.getElementById('opDelivery').value,notes:document.getElementById('opNotes').value.trim(),date:new Date().toISOString()});save();closeOpModal();showHistory(phone);alert('تم حفظ العملية')}
 function renderRecent(){
  if(!document.getElementById('opPhone').value)return;
  document.getElementById('recentOps').innerHTML=db.operations.slice().reverse().slice(0,10).map(o=>{
