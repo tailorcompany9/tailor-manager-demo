@@ -34,6 +34,8 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 .printInfo{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:15px}
 .printCols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
 .printNotes{border:1px solid #999;padding:6px;margin-top:8px;font-size:14px}
+.printTotals{margin-top:8px;font-size:16px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
+.printTotals div{border:1px solid #999;padding:6px}.printThanks{text-align:center;margin-top:8px;font-size:14px}
 @media(max-width:640px){h1{font-size:23px}button{flex:1}.wrap{padding:10px}.itemRow{grid-template-columns:1fr 80px auto}}
 </style>
 </head>
@@ -237,7 +239,7 @@ function renderCustomerOps(phone){
  ${o.fitting?`<div class="muted">البروفة: ${esc(o.fitting)}</div>`:''}
  ${o.delivery?`<div class="muted">الاستلام: ${esc(o.delivery)}</div>`:''}
  ${o.notes?`<div class="payments">📝 <b>ملاحظات العملية:</b> ${esc(o.notes)}</div>`:''}
- <div class="row" style="margin:10px 0"><button class="small" onclick="printMeasurement(${o.id})">🖨️ طباعة القياس</button><button class="wa small" onclick="sendWa(${o.id},'fitting')">واتساب: بروفة جاهزة</button><button class="wa small" onclick="sendWa(${o.id},'pickup')">واتساب: استلام جاهز</button><button class="alt small" onclick="openWaModal(${o.id})">واتساب: رسالة يدوية</button></div>
+ <div class="row" style="margin:10px 0"><button class="small" onclick="printMeasurement(${o.id})">🖨️ طباعة القياس</button><button class="small" onclick="printInvoice(${o.id})">🧾 طباعة الفاتورة</button><button class="wa small" onclick="sendWa(${o.id},'fitting')">واتساب: بروفة جاهزة</button><button class="wa small" onclick="sendWa(${o.id},'pickup')">واتساب: استلام جاهز</button><button class="alt small" onclick="openWaModal(${o.id})">واتساب: رسالة يدوية</button></div>
  ${o.total-o.paid>0?`<div class="row"><input id="pay-${o.id}" type="number" min="0" step="0.001" placeholder="مبلغ السداد" style="flex:1"><button class="small" onclick="payOp(${o.id})">سداد</button></div>`:'<p class="paid">مسددة بالكامل ✅</p>'}
  </div>`).join(''):'<p>لا توجد عمليات بعد لهذا الزبون</p>';
 }
@@ -336,6 +338,34 @@ function printMeasurement(id){
  </div>`;
  const area=document.getElementById('printArea');
  area.innerHTML=sheet.repeat(printCopies());
+ const cleanup=()=>{area.innerHTML='';window.removeEventListener('afterprint',cleanup)};
+ window.addEventListener('afterprint',cleanup);
+ window.print();
+ setTimeout(cleanup,60000);
+}
+function printInvoice(id){
+ const o=db.operations.find(x=>x.id===id);if(!o)return;
+ const c=customerByPhone(o.phone)||{name:'',phone:o.phone};
+ const items=o.items&&o.items.length?o.items:[{product:o.product||'',qty:o.qty||1,price:(o.qty?o.total/o.qty:o.total)}];
+ const rows=items.map(i=>{const p=db.products.find(x=>x.name===i.product);const price=Number(i.price!=null?i.price:(p?p.price:0));const qty=Number(i.qty||1);return `<tr><td>${esc(i.product)}</td><td>${esc(qty)}</td><td>${money(price)}</td><td><b>${money(price*qty)}</b></td></tr>`}).join('');
+ const sheet=`<div class="printSheet">
+ <h1>${esc(db.shop.name)}</h1><div class="printShop">${esc(db.shop.phone||'')}</div>
+ <h2 style="text-align:center">فاتورة</h2>
+ <div class="printInfo">
+ <div><b>اسم العميل:</b> ${esc(c.name)}</div>
+ <div><b>رقم التليفون:</b> ${esc(c.phone)}</div>
+ ${o.invoice?`<div><b>رقم الفاتورة:</b> ${esc(o.invoice)}</div>`:''}
+ <div><b>تاريخ العملية:</b> ${esc(fmtDateTime(o.date))}</div>
+ <div><b>تاريخ البروفة:</b> ${esc(o.fitting||'—')}</div>
+ <div><b>تاريخ الاستلام:</b> ${esc(o.delivery||'—')}</div>
+ </div>
+ <table style="margin-top:8px"><tr><th>المنتج</th><th>العدد</th><th>السعر</th><th>الإجمالي</th></tr>${rows}</table>
+ <div class="printTotals"><div>الإجمالي<br><b>${money(o.total)} د.ك</b></div><div>المدفوع<br><b>${money(o.paid)} د.ك</b></div><div>الباقي<br><b>${money(o.total-o.paid)} د.ك</b></div></div>
+ ${o.notes?`<div class="printNotes"><b>ملاحظات:</b> ${esc(o.notes)}</div>`:''}
+ <div class="printThanks">شكراً لزيارتكم ${esc(db.shop.name)}</div>
+ </div>`;
+ const area=document.getElementById('printArea');
+ area.innerHTML=sheet;
  const cleanup=()=>{area.innerHTML='';window.removeEventListener('afterprint',cleanup)};
  window.addEventListener('afterprint',cleanup);
  window.print();
