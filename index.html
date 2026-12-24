@@ -363,12 +363,72 @@ header .logoGet{grid-column:1/-1;font-size:12px;padding:3px 14px;white-space:now
  header .logoGet{font-size:11px;padding:2px 11px;white-space:nowrap}
 }
 </style>
+<style>
+/* تنظيم ومحاذاة موحدة: كل كلمة ورقم في نطاقه */
+@media screen{
+ .paymentLine{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;flex-wrap:nowrap}
+ .paymentLine>span:first-child{min-width:0;overflow-wrap:anywhere}
+ .paymentLine .muted{white-space:nowrap;font-size:12.5px;font-variant-numeric:tabular-nums}
+ .payEditRow{display:grid;grid-template-columns:48px minmax(0,.85fr) minmax(0,1.35fr) auto;align-items:end;gap:7px;padding:7px 0}
+ .payEditTitle{grid-column:auto;align-self:end;padding-bottom:11px;white-space:nowrap;font-size:13px;text-align:center}
+ .payEditRow label{display:block;font-size:11.5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .payEditRow input{width:100%;min-width:0;padding:9px 7px;font-size:13.5px;font-variant-numeric:tabular-nums}
+ .payEditRow .payWhen{font-size:12.5px;letter-spacing:-.2px}
+ .payEditRow button{padding:9px 11px;white-space:nowrap}
+ .opCard .opDates{grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:7px}
+ .opDate{padding:8px 4px;min-width:0;text-align:center}
+ .opDate span{font-size:11.5px;white-space:nowrap}
+ .opDate b{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+ .opDate.meas b{font-size:12.5px;white-space:normal;line-height:1.35}
+ .opMeta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;font-size:12.5px;align-items:center}
+ .opMeta span{min-width:0}
+ .opActions button{min-height:42px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.35}
+ .custHead{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .custHead .spacer{display:none}
+ .custHead button{min-height:42px;padding:6px 4px;font-size:12.5px;line-height:1.35;display:flex;align-items:center;justify-content:center;text-align:center}
+ .grid>div{display:flex;flex-direction:column;min-width:0}
+ .grid textarea{flex:1}
+ .prodRow{display:grid;grid-template-columns:minmax(0,1fr) 104px auto;align-items:center;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line)}
+ .prodRow:last-child{border-bottom:0}
+ .prodRow b{min-width:0;overflow-wrap:anywhere}
+ .prodPrice{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+ .schedHead{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:5px 10px}
+ .schedHead .spacer{display:none}
+ .schedHead .pill{grid-column:1;justify-self:start}
+ .schedHead button{grid-column:2/4;justify-self:end}
+ #customerList>p.muted{text-align:center}
+ .stat{min-width:0}
+ .stat b{font-variant-numeric:tabular-nums;white-space:nowrap}
+ .moneyBreakdown>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+ .moneyBreakdown b{white-space:nowrap;font-variant-numeric:tabular-nums}
+ label{overflow-wrap:anywhere}
+}
+@media screen and (max-width:640px){
+ .payEditRow{grid-template-columns:38px minmax(0,.62fr) minmax(0,1.45fr) auto;gap:5px}
+ .payEditTitle{font-size:12px;padding-bottom:9px}
+ .payEditRow input{padding:8px 5px;font-size:12.5px}
+ .payEditRow .payWhen{font-size:11px;padding:8px 3px}
+ .payEditRow button{padding:8px 7px;font-size:12px}
+ .prodRow{grid-template-columns:minmax(0,1fr) 92px auto;gap:8px}
+}
+@media screen{
+ .payEditRow .payWhenWrap{grid-column:auto;min-width:0}
+ .payEditRow>div{min-width:0}
+ .opMeta{grid-template-columns:minmax(0,1fr)}
+ .opMeta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .opDate span{font-size:11px;letter-spacing:-.2px}
+ table{width:100%;table-layout:fixed;border-collapse:collapse}
+ th,td{padding:7px 4px;font-size:13px;overflow-wrap:anywhere;text-align:center;font-variant-numeric:tabular-nums}
+ th{line-height:1.4;white-space:normal}
+ td{white-space:nowrap}
+}
+</style>
 </head>
 <body>
 <header><div class="wrap" style="padding:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
 <div style="display:flex;align-items:flex-start;gap:14px">
 <div><h1 id="shopName">محل الخياطة</h1>
-<div class="sub"><span id="shopPhone"></span> · <span class="badge">نموذج تجريبي — بيانات تجريبية</span></div></div></div>
+<div class="sub"><span id="shopPhone" dir="ltr"></span> · <span class="badge">نموذج تجريبي — بيانات تجريبية</span></div></div></div>
 <div class="headerSide" style="display:flex;flex-direction:column;align-items:center;gap:10px">
 <select id="langSwitch" onchange="setLang(this.value)" aria-label="اللغة"><option value="ar">🌐 العربية</option><option value="en">🌐 English</option><option value="hi">🌐 हिन्दी</option><option value="ur">🌐 اردو</option></select>
 <button class="alt small" onclick="openHelpModal()">📖 طريقة التشغيل</button>
@@ -552,7 +612,7 @@ header .logoGet{grid-column:1/-1;font-size:12px;padding:3px 14px;white-space:now
 <h3>العمليات</h3>
 <ul><li>تُضاف العملية من داخل صفحة العميل فقط، ويمكن أن تضم أكثر من منتج وبكميات مختلفة، ويُحسب الإجمالي تلقائياً.</li><li>يُدخل رقم الفاتورة والدفتر ورقم القياس وموعد البروفة وموعد الاستلام والمبلغ المدفوع وملاحظات العملية، ومعظمها اختياري.</li><li>إذا أُضيفت عملية جديدة لنفس العميل وبنفس موعد الاستلام، تُدمج تلقائياً في أول عملية بنفس الموعد كأنها عملية واحدة، وتظهر كل إضافة بمنتجاتها ووقتها في قسم «الإضافات على العملية».</li><li>يمكن تعديل أي عملية أو حذفها بعد التأكيد، وتعليمها كجاهزة فتتلون بالكامل بالأخضر، وإذا أُضيفت منتجات جديدة إلى عملية جاهزة يلغى تعليم الجاهز تلقائياً.</li><li>لا يقبل البرنامج موعد بروفة بعد موعد الاستلام، وينبّه عند تكرار رقم الفاتورة.</li><li>بطاقة العملية مرتبة ومختصرة: اسم كل منتج كامل في سطر مستقل مع عدده، ثم مواعيد البروفة والاستلام ورقم القياس، ثم الحساب مفصلاً: الإجمالي قبل الخصم، والخصم، والإجمالي بعد الخصم، والمدفوع، والمتبقي، ثم الدفعات والأزرار مجمعة بوضوح، والمتبقي صفر يظهر بالأخضر.</li><li>في نافذة العملية توجد خانة للخصم: تبقى كلمة «خصم» مخفية ما دامت الخانة فارغة، فإذا أُدخل مبلغ الخصم ظهرت الكلمة في النافذة وبطاقة العملية والفاتورة المطبوعة، وخُصم المبلغ من الإجمالي والمتبقي تلقائياً، ويظهر الحساب كاملاً في بطاقة العملية ونافذتها والفاتورة: الإجمالي قبل الخصم ناقص الخصم يساوي الإجمالي بعد الخصم، والمتبقي هو الإجمالي بعد الخصم ناقص المدفوع.</li></ul>
 <h3>الدفعات</h3>
-<ul><li>سجّل كل دفعة من بطاقة العملية، وتظهر كل دفعة منفصلة بمبلغها وتاريخها ووقتها، ولا يقبل البرنامج دفعة أكبر من المتبقي.</li><li>يُحدّث المدفوع والمتبقي تلقائياً بعد كل دفعة.</li><li>عند تعديل العملية تظهر كل دفعة منفصلة بمبلغها وتاريخها ووقتها، ويمكن تعديل كل دفعة على حدة أو حذفها أو إضافة دفعة جديدة، ويُعاد حساب المدفوع والمتبقي تلقائياً عند الحفظ.</li></ul>
+<ul><li>سجّل كل دفعة من بطاقة العملية، وتظهر كل دفعة منفصلة بمبلغها وتاريخها ووقتها، ولا يقبل البرنامج دفعة أكبر من المتبقي.</li><li>يُحدّث المدفوع والمتبقي تلقائياً بعد كل دفعة.</li><li>عند تعديل العملية تظهر كل دفعة في صف واحد منظم بمحاذاة واحدة: رقم الدفعة ومبلغها وتاريخها ووقتها وزر حذفها، ويمكن تعديل كل دفعة على حدة أو حذفها أو إضافة دفعة جديدة، ويُعاد حساب المدفوع والمتبقي تلقائياً عند الحفظ.</li></ul>
 <h3>المواعيد</h3>
 <ul><li>تظهر كل العمليات في صفحة المواعيد مرتبة من الأخيرة إلى الأولى، ويمكن تحديد فترة أكيدة «من تاريخ» و«إلى تاريخ» معاً لتصفية العمليات داخلها.</li><li>يمكن البحث في العمليات برقم الهاتف أو الاسم أو رقم القياس، مع فلتر الفترة في الوقت نفسه.</li><li>ملخص المواعيد وحسابه لا يظهران إلا بعد تحديد فترة أكيدة، ويعرض إجمالي عدد القطع وعدد مواعيد البروفة والاستلام للفترة المحددة، بعناوين وأرقام منظمة في صفوف بمحاذاة واحدة.</li><li>نتائج المواعيد تظهر ببطاقات عمليات كاملة بكل أزرارها.</li><li>«طباعة كشف المواعيد» تطبع الفترة المحددة والبحث الحالي معاً، وفيها عمودا خياط وقصّاص وعمود ملاحظات فارغ للكتابة اليدوية، ومن دون فترة تطبع مواعيد اليوم.</li></ul>
 <h3>الطباعة</h3>
@@ -721,7 +781,7 @@ function showHistory(phone){
  document.getElementById('operation').classList.toggle('flaggedPage',!!c.blacklisted);
  document.getElementById('operation').classList.toggle('vipPage',!c.blacklisted&&!!c.distinguished);
  document.getElementById('opPhone').value=phone;findOpCustomer();
- document.getElementById('customerPage').innerHTML=`<div class="card"><div class="row"><button class="alt small" onclick="show('customers')">⬅ العودة إلى العملاء</button><span class="spacer"></span><button class="${c.distinguished?'alt':'wa'} small" onclick="toggleVip('${esc(c.phone)}')">${c.distinguished?'إزالة تمييز العميل':'⭐ تعليم كعميل مميز'}</button> <button class="${c.blacklisted?'alt':'warn'} small" onclick="toggleFlag('${esc(c.phone)}')">${c.blacklisted?'إزالة العلامة':'⚑ وضع علامة على العميل'}</button></div><h2>${esc(c.name)}</h2>
+ document.getElementById('customerPage').innerHTML=`<div class="card"><div class="row custHead"><button class="alt small" onclick="show('customers')">⬅ العودة إلى العملاء</button><span class="spacer"></span><button class="${c.distinguished?'alt':'wa'} small" onclick="toggleVip('${esc(c.phone)}')">${c.distinguished?'إزالة تمييز العميل':'⭐ تعليم كعميل مميز'}</button> <button class="${c.blacklisted?'alt':'warn'} small" onclick="toggleFlag('${esc(c.phone)}')">${c.blacklisted?'إزالة العلامة':'⚑ وضع علامة على العميل'}</button></div><h2>${esc(c.name)}</h2>
  <div class="grid" style="margin-top:12px">
  <div><label>اسم العميل</label><input id="editCustName" value="${esc(c.name)}"></div>
  <div><label>رقم الهاتف</label><input id="editCustPhone" inputmode="tel" value="${esc(c.phone)}" oninput="checkEditDup('${esc(c.phone)}')"><div id="editDupAlert"></div></div>
@@ -827,7 +887,7 @@ function openEditOp(id,src){
  calcOp();document.getElementById('opModal').classList.remove('hidden');
 }
 function renderProducts(){
- document.getElementById('products').innerHTML=db.products.map((p,i)=>`<div class="row"><b style="flex:1">${esc(p.name)}</b><span>${money(p.price)} د.ك</span><button class="small warn" onclick="deleteProduct(${i})">حذف</button></div>`).join('');
+ document.getElementById('products').innerHTML=db.products.map((p,i)=>`<div class="row prodRow"><b>${esc(p.name)}</b><span class="prodPrice">${money(p.price)} د.ك</span><button class="small warn" onclick="deleteProduct(${i})">حذف</button></div>`).join('');
 }
 function opItemsList(){return [...document.querySelectorAll('#opItems .itemRow')].map(r=>{const sel=r.querySelector('.opItemProduct');const qty=Math.max(1,Math.round(Number(r.querySelector('.opItemQty').value||1)));if(sel.value==='-1'){const opt=sel.selectedOptions[0];const price=Number(opt.dataset.price||0);return{product:opt.dataset.name,price,qty,lineTotal:price*qty}}const p=db.products[Number(sel.value)];return p?{product:p.name,price:p.price,qty,lineTotal:p.price*qty}:null}).filter(Boolean)}
 function opDiscountVal(gross){const d=Math.max(0,Number(document.getElementById('opDiscount')?.value||0));return Math.min(d,gross)}
@@ -918,7 +978,7 @@ function renderSchedule(){
  document.getElementById('scheduleList').innerHTML=list.length?'<div class="schedListHead">العمليات</div>'+list.map(o=>{
   const c=customerByPhone(o.phone);
   const types=[(has?inRange(o.fitting):!!o.fitting)?'موعد بروفة':'',(has?inRange(o.delivery):!!o.delivery)?'موعد استلام':''].filter(Boolean).join(' + ');
-  return `<div class="row" style="margin-top:14px"><b style="font-size:18px">${esc(c?c.name:o.phone)}</b><span>📞 ${esc(o.phone)}</span><span class="pill">${types}</span><span class="spacer"></span><button class="alt small" onclick="showHistory('${esc(o.phone)}')">عرض ملف العميل</button></div>`+opCard(o,'sched');
+  return `<div class="row schedHead" style="margin-top:14px"><b style="font-size:18px">${esc(c?c.name:o.phone)}</b><span>📞 ${esc(o.phone)}</span><span class="pill">${types}</span><span class="spacer"></span><button class="alt small" onclick="showHistory('${esc(o.phone)}')">عرض ملف العميل</button></div>`+opCard(o,'sched');
  }).join(''):q?'<p class="muted">لا توجد عمليات مطابقة للبحث</p>':has?'<p class="muted">لا توجد مواعيد بروفة أو استلام في هذه الفترة</p>':'<p class="muted">لا توجد عمليات مسجلة</p>';
  _restore();
 }
@@ -946,7 +1006,7 @@ async function unlock(){
 function saveSettings(){saveCustomTheme();db.printCopies=Math.min(20,Math.max(1,Math.round(Number(document.getElementById('setPrintCopies').value)||1)));db.invoicePrintCopies=Math.min(20,Math.max(1,Math.round(Number(document.getElementById('setInvoicePrintCopies').value)||1)));db.schedulePrintCopies=Math.min(20,Math.max(1,Math.round(Number(document.getElementById('setSchedulePrintCopies').value)||1)));db.shop.name=document.getElementById('setShop').value.trim()||db.shop.name;db.shop.phone=document.getElementById('setPhone').value.trim();const np=document.getElementById('setAdminPin').value;if(np&&np.length<4)return alert('كلمة مرور المدير يجب ألا تقل عن 4 خانات');if(np){db.adminPin=np;document.getElementById('setAdminPin').value=''}save();alert('تم حفظ الإعدادات')}
 function addProduct(){const name=document.getElementById('newProduct').value.trim(),priceRaw=document.getElementById('newPrice').value,price=Number(priceRaw);if(!name||priceRaw===''||!(price>=0))return alert('يرجى إدخال اسم المنتج والسعر');if(db.products.some(p=>p.name===name))return alert('هذا المنتج مسجل مسبقاً');db.products.push({name,price});document.getElementById('newProduct').value='';document.getElementById('newPrice').value='';save()}
 function deleteProduct(i){if(db.products.length<=1)return alert('يجب بقاء منتج واحد على الأقل');if(confirm('هل تريد حذف المنتج؟')){db.products.splice(i,1);save()}}
-function renderMeasureNames(){document.getElementById('measureNames').innerHTML=db.measures.map((m,i)=>`<div class="row"><b style="flex:1">${esc(m)}</b><button class="small warn" onclick="deleteMeasure(${i})">حذف</button></div>`).join('')}
+function renderMeasureNames(){document.getElementById('measureNames').innerHTML=db.measures.map((m,i)=>`<div class="row prodRow"><b>${esc(m)}</b><span></span><button class="small warn" onclick="deleteMeasure(${i})">حذف</button></div>`).join('')}
 function addMeasure(){const v=document.getElementById('newMeasure').value.trim();if(!v)return;if(db.measures.includes(v))return alert('اسم القياس مسجل مسبقاً');db.measures.push(v);document.getElementById('newMeasure').value='';save()}
 function deleteMeasure(i){if(confirm('هل تريد حذف اسم القياس؟')){db.measures.splice(i,1);save()}}
 function dayKey(v){const d=new Date(v);if(isNaN(d))return '';const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
