@@ -51,6 +51,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <main class="wrap">
 <nav>
 <button onclick="show('customers')">العملاء</button>
+<button class="alt" onclick="show('schedule')">المواعيد</button>
 <button class="alt" onclick="show('admin')">الإدارة 🔒</button>
 </nav>
 
@@ -75,6 +76,15 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <label>ملاحظات القياس</label><textarea id="cMeasureNotes" rows="2" placeholder="أدخل ملاحظة متعلقة بالقياس..."></textarea>
 <button onclick="addCustomer()">حفظ العميل</button>
 </div></div>
+
+<section id="schedule" class="hidden">
+<div class="card">
+<h2>مواعيد القياس والاستلام</h2>
+<label>التاريخ</label><input id="scheduleDay" type="date" onchange="renderSchedule()">
+<div id="scheduleSummary" style="margin-top:12px"></div>
+<div id="scheduleList" class="grid" style="margin-top:12px"></div>
+</div>
+</section>
 
 <section id="operation" class="hidden">
 <div id="customerPage"></div>
@@ -188,8 +198,8 @@ const seed={
   {id:2,name:'عميل تجريبي ٢',phone:'90000002',measureNo:'',measurements:{'الرقبة':'16','الصدر':'44','الطول':'60'}}
  ],
  operations:[
-  {id:1,phone:'90000001',product:'دشداشة',qty:2,total:36,paid:20,invoice:'1001',fitting:'',delivery:'',notes:'بيانات تجريبية',date:new Date().toISOString(),payments:[{amount:20,date:new Date().toISOString()}]},
-  {id:2,phone:'90000002',product:'تصليح',qty:1,total:5,paid:5,invoice:'',fitting:'',delivery:'',notes:'بيانات تجريبية',date:new Date().toISOString(),payments:[{amount:5,date:new Date().toISOString()}]}
+  {id:1,phone:'90000001',product:'دشداشة',qty:2,total:36,paid:20,invoice:'1001',fitting:new Date().toISOString().slice(0,10),delivery:'',notes:'بيانات تجريبية',date:new Date().toISOString(),payments:[{amount:20,date:new Date().toISOString()}]},
+  {id:2,phone:'90000002',product:'تصليح',qty:1,total:5,paid:5,invoice:'',fitting:'',delivery:new Date().toISOString().slice(0,10),notes:'بيانات تجريبية',date:new Date().toISOString(),payments:[{amount:5,date:new Date().toISOString()}]}
  ]
 };
 let db=load();
@@ -206,7 +216,7 @@ function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
 function money(n){return Number(n||0).toFixed(3)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function lockAdmin(){document.getElementById('adminBody').classList.add('hidden');document.getElementById('pinBox').classList.remove('hidden');document.getElementById('pin').value=''}
-function show(id){if(id!=='admin')lockAdmin();if(id!=='operation')document.getElementById('operation').classList.remove('flaggedPage');['customers','operation','admin'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));window.scrollTo({top:0,behavior:'smooth'})}
+function show(id){if(id!=='admin')lockAdmin();if(id!=='operation')document.getElementById('operation').classList.remove('flaggedPage');['customers','schedule','operation','admin'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));window.scrollTo({top:0,behavior:'smooth'})}
 function toggleFlag(phone){const c=customerByPhone(phone);if(!c)return;c.blacklisted=!c.blacklisted;save();renderCustomers();showHistory(phone)}
 function findOpCustomer(){const phone=document.getElementById('opPhone').value.trim(),c=customerByPhone(phone);document.getElementById('opCustomer').textContent=c?('✅ '+c.name+' — '+c.phone):'';return c}
 function customerByPhone(p){return db.customers.find(c=>c.phone===String(p).trim())}
@@ -217,7 +227,7 @@ function renderAll(){
  document.getElementById('setShop').value=db.shop.name;
  document.getElementById('setPhone').value=db.shop.phone;
  document.getElementById('setPrintCopies').value=printCopies();
- renderMeasureFields();renderCustomers();renderProducts();renderMeasureNames();renderDaily();renderMonthly();renderRecent();calcOp();
+ renderMeasureFields();renderCustomers();renderSchedule();renderProducts();renderMeasureNames();renderDaily();renderMonthly();renderRecent();calcOp();
 }
 function renderMeasureFields(){
  document.getElementById('measureFields').innerHTML=db.measures.map(m=>`<div><label>${esc(m)}</label><input data-measure="${esc(m)}" placeholder="${esc(m)}"></div>`).join('');
@@ -286,6 +296,30 @@ function renderProducts(){
 function opItemsList(){return [...document.querySelectorAll('#opItems .itemRow')].map(r=>{const p=db.products[Number(r.querySelector('.opItemProduct').value)];const qty=Math.max(1,Number(r.querySelector('.opItemQty').value||1));return p?{product:p.name,price:p.price,qty,lineTotal:p.price*qty}:null}).filter(Boolean)}
 function calcOp(){const total=opItemsList().reduce((s,i)=>s+i.lineTotal,0);const paid=Number(document.getElementById('opPaid').value||0);document.getElementById('opTotal').textContent=money(total);document.getElementById('opRemain').textContent=money(total-paid);return total}
 function addOperation(){const phone=document.getElementById('opPhone').value.trim(),c=customerByPhone(phone);if(!c)return alert('يرجى اختيار عميل مسجل أولاً');const items=opItemsList();if(!items.length)return alert('يرجى إضافة منتج واحد على الأقل');const total=items.reduce((s,i)=>s+i.lineTotal,0),paid=Number(document.getElementById('opPaid').value||0);db.operations.push({id:Date.now(),phone,items,product:items.map(i=>i.product).join(' + '),qty:items.reduce((s,i)=>s+i.qty,0),total,paid,invoice:document.getElementById('opInvoice').value.trim(),fitting:document.getElementById('opFitting').value,delivery:document.getElementById('opDelivery').value,notes:document.getElementById('opNotes').value.trim(),date:new Date().toISOString(),payments:paid>0?[{amount:paid,date:new Date().toISOString()}]:[]});save();closeOpModal();showHistory(phone);alert('تم حفظ العملية')}
+
+function renderSchedule(){
+ const input=document.getElementById('scheduleDay');if(!input)return;
+ if(!input.value)input.value=dayKey(new Date());
+ const day=input.value;
+ const list=db.operations.filter(o=>o.fitting===day||o.delivery===day);
+ const qtyOf=o=>o.items?o.items.reduce((s,i)=>s+Number(i.qty||0),0):Number(o.qty||0);
+ const totalPieces=list.reduce((s,o)=>s+qtyOf(o),0);
+ const fittingCount=list.filter(o=>o.fitting===day).length;
+ const deliveryCount=list.filter(o=>o.delivery===day).length;
+ document.getElementById('scheduleSummary').innerHTML=`<table><tr><th>إجمالي عدد القطع</th><th>عدد مواعيد القياس</th><th>عدد مواعيد الاستلام</th></tr>
+ <tr><td><b>${totalPieces}</b></td><td>${fittingCount}</td><td>${deliveryCount}</td></tr></table>`;
+ document.getElementById('scheduleList').innerHTML=list.length?list.map(o=>{
+  const c=customerByPhone(o.phone);
+  const types=[o.fitting===day?'موعد قياس':'',o.delivery===day?'موعد استلام':''].filter(Boolean).join(' + ');
+  const products=o.items?o.items.map(i=>esc(i.product)+' × '+i.qty).join(' + '):esc(o.product)+' × '+o.qty;
+  return `<div class="card customer${c&&c.blacklisted?' flaggedCard':''}" onclick="showHistory('${esc(o.phone)}')">
+   <div class="row"><h3 style="margin:0">${esc(c?c.name:o.phone)}</h3><span class="spacer"></span><span class="pill">${types}</span></div>
+   <div>📞 ${esc(o.phone)}</div>
+   <div>${products}</div>
+   <div class="row"><span>عدد القطع: <b>${qtyOf(o)}</b></span><span class="remain">المتبقي ${money(o.total-o.paid)}</span></div>
+   ${o.invoice?`<div class="muted">رقم الفاتورة: ${esc(o.invoice)}</div>`:''}
+   <p class="muted">اختر لعرض سجل العميل الكامل</p></div>`}).join(''):'<p class="muted">لا توجد مواعيد قياس أو استلام في هذا التاريخ</p>';
+}
 function renderRecent(){
  const phone=document.getElementById('opPhone').value.trim();
  if(!phone||document.getElementById('operation').classList.contains('hidden'))return;
@@ -436,6 +470,14 @@ const T={
 "خياط الرجل الكريم — نموذج":["Al Rajul Al Kareem Tailor — Demo","अल रजुल अल करीम दर्जी — डेमो","الرجل الکریم درزی — ڈیمو"],
 "محل الخياطة":["Tailor Shop","दर्जी दुकान","درزی دکان"],
 "العملاء":["Customers","ग्राहक","گاہک"],
+"المواعيد":["Schedule","समय-सारणी","اوقات"],
+"مواعيد القياس والاستلام":["Fitting & pickup schedule","फिटिंग और डिलीवरी समय-सारणी","فٹنگ اور وصولی کے اوقات"],
+"موعد قياس":["Fitting appointment","फिटिंग अपॉइंटमेंट","فٹنگ ملاقات"],
+"موعد استلام":["Pickup appointment","डिलीवरी अपॉइंटमेंट","وصولی ملاقات"],
+"عدد مواعيد القياس":["Fitting appointments","फिटिंग अपॉइंटमेंट","فٹنگ ملاقاتیں"],
+"عدد مواعيد الاستلام":["Pickup appointments","डिलीवरी अपॉइंटमेंट","وصولی ملاقاتیں"],
+"عدد القطع":["Pieces","टुकड़े","ٹکڑے"],
+"لا توجد مواعيد قياس أو استلام في هذا التاريخ":["No fitting or pickup appointments on this date","इस तारीख पर कोई फिटिंग या डिलीवरी अपॉइंटमेंट नहीं","اس تاریخ پر کوئی فٹنگ یا وصولی ملاقات نہیں"],
 "الإدارة":["Admin","प्रबंधन","انتظامیہ"],
 "البحث برقم الهاتف":["Search by phone number","फ़ोन नंबर से खोजें","فون نمبر سے تلاش"],
 "إضافة عميل جديد":["Add new customer","नया ग्राहक जोड़ें","نیا گاہک شامل کریں"],
