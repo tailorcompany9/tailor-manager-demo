@@ -37,14 +37,16 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 
 <section id="customers">
 <div class="card">
-<h2>بحث برقم التليفون</h2>
-<input id="search" placeholder="اكتب رقم التليفون أو الاسم" oninput="renderCustomers()">
+<div class="row"><h2 style="margin:0">بحث برقم التليفون</h2><span class="spacer"></span><button onclick="openCustModal()">➕ إضافة عميل جديد</button></div>
+<input id="search" placeholder="اكتب رقم التليفون أو الاسم" oninput="renderCustomers()" style="margin-top:12px">
 <div id="customerList" class="grid"></div>
 </div>
+</section>
 
-<div class="card">
-<h2>إضافة عميل جديد</h2>
-<div class="grid">
+<div id="custModal" class="modalOverlay hidden" onclick="if(event.target===this)closeCustModal()">
+<div class="modal">
+<div class="row"><h2 style="margin:0">إضافة عميل جديد</h2><span class="spacer"></span><button class="alt small" onclick="closeCustModal()">إغلاق ✕</button></div>
+<div class="grid" style="margin-top:12px">
 <div><label>اسم العميل</label><input id="cName" placeholder="مثال: محمد أحمد"></div>
 <div><label>رقم التليفون *</label><input id="cPhone" inputmode="tel" placeholder="مثال: 90000000" oninput="checkDup()"><div id="dupAlert"></div></div>
 <div><label>رقم القياس (اختياري)</label><input id="cMeasureNo" placeholder="مثال: 125"></div>
@@ -52,9 +54,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <h3>أو تسجيل القياس نفسه</h3>
 <div id="measureFields" class="grid"></div>
 <button onclick="addCustomer()">حفظ العميل</button>
-</div>
-
-</section>
+</div></div>
 
 <section id="operation" class="hidden">
 <div id="customerPage"></div>
@@ -197,6 +197,8 @@ function renderCustomerOps(phone){
  ${o.total-o.paid>0?`<div class="row"><input id="pay-${o.id}" type="number" min="0" step="0.001" placeholder="مبلغ السداد" style="flex:1"><button class="small" onclick="payOp(${o.id})">سداد</button></div>`:'<p class="paid">مسددة بالكامل ✅</p>'}
  </div>`).join(''):'<p>لا توجد عمليات بعد لهذا الزبون</p>';
 }
+function openCustModal(){document.getElementById('cName').value='';document.getElementById('cPhone').value='';document.getElementById('cMeasureNo').value='';document.getElementById('dupAlert').innerHTML='';renderMeasureFields();document.getElementById('custModal').classList.remove('hidden');document.getElementById('cName').focus()}
+function closeCustModal(){document.getElementById('custModal').classList.add('hidden')}
 function addCustomer(){
  const name=document.getElementById('cName').value.trim(),phone=document.getElementById('cPhone').value.trim();
  if(!name||!phone)return alert('اكتب اسم العميل ورقم التليفون');
@@ -204,11 +206,11 @@ function addCustomer(){
  const measurements={};document.querySelectorAll('[data-measure]').forEach(i=>{if(i.value.trim())measurements[i.dataset.measure]=i.value.trim()});
  db.customers.unshift({id:Date.now(),name,phone,measureNo:document.getElementById('cMeasureNo').value.trim(),measurements});
  document.getElementById('cName').value='';document.getElementById('cPhone').value='';document.getElementById('cMeasureNo').value='';document.getElementById('dupAlert').innerHTML='';
- save();alert('تم حفظ العميل');showHistory(phone);
+ save();closeCustModal();alert('تم حفظ العميل');showHistory(phone);
 }
 function openOpModal(phone){document.getElementById('opPhone').value=phone;findOpCustomer();document.getElementById('opItems').innerHTML='';addItemRow();document.getElementById('opInvoice').value='';document.getElementById('opFitting').value='';document.getElementById('opDelivery').value='';document.getElementById('opPaid').value=0;document.getElementById('opNotes').value='';calcOp();document.getElementById('opModal').classList.remove('hidden')}
 function closeOpModal(){document.getElementById('opModal').classList.add('hidden')}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeOpModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeOpModal();closeCustModal()}});
 function removeItemRow(btn){if(document.querySelectorAll('#opItems .itemRow').length<=1)return alert('لازم منتج واحد على الأقل');btn.parentElement.remove();calcOp()}
 function addItemRow(){const d=document.createElement('div');d.className='itemRow';d.innerHTML=`<div><label>المنتج</label><select class="opItemProduct" onchange="calcOp()">${db.products.map((p,i)=>`<option value="${i}">${esc(p.name)} — ${money(p.price)} د.ك</option>`).join('')}</select></div><div><label>العدد</label><input class="opItemQty" type="number" min="1" value="1" oninput="calcOp()"></div><button class="warn small" onclick="removeItemRow(this)">حذف</button>`;document.getElementById('opItems').appendChild(d);calcOp()}
 function renderProducts(){
@@ -245,7 +247,7 @@ function renderMonthly(){
 }
 function checkDup(){
  const phone=document.getElementById('cPhone').value.trim(),c=customerByPhone(phone);
- document.getElementById('dupAlert').innerHTML=c?`<div class="card" style="background:#fdecea;border-color:#b42318">⚠️ الرقم ده مسجل من قبل باسم <b>${esc(c.name)}</b> <button class="small" onclick="showHistory('${esc(c.phone)}')">فتح صفحته</button></div>`:'';
+ document.getElementById('dupAlert').innerHTML=c?`<div class="card" style="background:#fdecea;border-color:#b42318">⚠️ الرقم ده مسجل من قبل باسم <b>${esc(c.name)}</b> <button class="small" onclick="closeCustModal();showHistory('${esc(c.phone)}')">فتح صفحته</button></div>`:'';
 }
 function saveMeasurements(phone){
  const c=customerByPhone(phone);if(!c)return;
