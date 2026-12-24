@@ -101,6 +101,7 @@ td{font-size:16px}
 .vipBadge{background:#128a47;color:#fff;border-radius:99px;padding:3px 14px;font-size:13px;font-weight:900}
 .pill{background:var(--goldSoft);color:color-mix(in srgb,var(--gold) 62%,#000);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:800}
 .modalOverlay{position:fixed;inset:0;background:color-mix(in srgb,var(--emerald) 86%,transparent);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:18px;z-index:50}
+.helpBody{line-height:1.9}.helpBody h3{margin:18px 0 6px}.helpBody ul{margin:4px 0;padding-inline-start:22px}.helpBody li{margin:3px 0}
 .modal{background:#fff;border-radius:24px;padding:22px;max-width:760px;width:100%;margin:auto;box-shadow:0 24px 60px #0007;border-top:5px solid var(--gold)}
 .itemRow{display:grid;grid-template-columns:2fr 1fr auto;gap:8px;align-items:end}
 .payments{margin:10px 0;padding:12px 14px;background:var(--ivory);border:1px solid var(--line);border-radius:16px}
@@ -144,6 +145,7 @@ input[type=color]{height:52px;padding:5px;cursor:pointer;background:#fff}
 <div class="sub"><span id="shopPhone"></span> · <span class="badge">نموذج تجريبي — بيانات تجريبية</span></div></div></div>
 <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
 <select id="langSwitch" onchange="setLang(this.value)" aria-label="اللغة"><option value="ar">🌐 العربية</option><option value="en">🌐 English</option><option value="hi">🌐 हिन्दी</option><option value="ur">🌐 اردو</option></select>
+<button class="alt small" onclick="openHelpModal()">📖 طريقة التشغيل</button>
 <div class="designerBox" aria-label="مصمم البرنامج">
 <svg viewBox="0 0 100 100" role="img" aria-label="شعار مصمم برامج"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8cf8a"/><stop offset=".55" stop-color="#c39a3f"/><stop offset="1" stop-color="#8f6b1d"/></linearGradient></defs><circle cx="50" cy="50" r="46" fill="#0a2e24" stroke="url(#lg)" stroke-width="3"/><circle cx="50" cy="50" r="39" fill="none" stroke="url(#lg)" stroke-width="1" stroke-dasharray="3 4" opacity=".8"/><path d="M36 34 L20 50 L36 66" fill="none" stroke="#f3e7c8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 34 L80 50 L64 66" fill="none" stroke="#f3e7c8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 28 L44 72" stroke="url(#lg)" stroke-width="5" stroke-linecap="round"/></svg>
 <span class="logoContact">للتواصل مع مصمم البرنامج</span>
@@ -299,6 +301,35 @@ input[type=color]{height:52px;padding:5px;cursor:pointer;background:#fff}
 <p class="muted" id="waTo"></p>
 <label>نص الرسالة</label><textarea id="waText" rows="5" placeholder="أدخل نص الرسالة..."></textarea>
 <button class="wa" onclick="sendManualWa()">إرسال عبر واتساب</button>
+</div></div>
+<!-- طريقة التشغيل: عند إضافة أو تعديل أي ميزة مستقبلاً، حدّث هذا القسم في نفس التعديل -->
+<div id="helpModal" class="modalOverlay hidden" onclick="if(event.target===this)closeHelpModal()">
+<div class="modal">
+<div class="row"><h2 style="margin:0">📖 طريقة التشغيل</h2><span class="spacer"></span><button class="alt small" onclick="closeHelpModal()">إغلاق ✕</button></div>
+<div class="helpBody">
+<h3>نظرة عامة</h3>
+<ul><li>البرنامج لإدارة عملاء محل الخياطة وقياساتهم وعملياتهم ومواعيدهم ودفعاتهم.</li><li>التبويبات الأساسية: العملاء، المواعيد، الإدارة. التبويب المفتوح يظهر باللون الأساسي.</li><li>الرسائل التأكيدية تظهر أسفل الشاشة وتختفي تلقائياً دون إيقاف العمل.</li></ul>
+<h3>العملاء</h3>
+<ul><li>ابحث برقم الهاتف أو الاسم أو رقم القياس، ويظهر العميل المطلوب فقط.</li><li>«إضافة عميل جديد» تفتح نافذة لإدخال الاسم والهاتف والدفتر ورقم القياس والقياسات وملاحظات القياس، مع تنبيه فوري إذا كان الهاتف مسجلاً.</li><li>من صفحة العميل يمكن تعديل الاسم ورقم الهاتف، بشرط ألا يكون الرقم مستخدماً لعميل آخر.</li><li>تعليم العميل بالأحمر يلوّن صفحته وبطاقته في البحث بالكامل، وتعليمه كعميل مميز يلوّنهما بالأخضر مع شارة «عميل مميز».</li></ul>
+<h3>القياسات</h3>
+<ul><li>لكل عميل دفتر ورقم قياس، وقياسات بحسب الخانات التي يحددها المدير في الإدارة، وملاحظات قياس قابلة للحفظ والتعديل.</li><li>لكل عملية أيضاً دفتر ورقم قياس اختياريان خاصان بها، وهما ما يظهر في طباعة القياس وكشف المواعيد.</li></ul>
+<h3>العمليات</h3>
+<ul><li>تُضاف العملية من داخل صفحة العميل فقط، ويمكن أن تضم أكثر من منتج وبكميات مختلفة، ويُحسب الإجمالي تلقائياً.</li><li>يُدخل رقم الفاتورة والدفتر ورقم القياس وموعد البروفة وتاريخ الاستلام والمبلغ المدفوع وملاحظات العملية، ومعظمها اختياري.</li><li>إذا أُضيفت عملية جديدة لنفس العميل وبنفس تاريخ الاستلام، تُدمج تلقائياً في أول عملية بنفس الموعد كأنها عملية واحدة، وتظهر كل إضافة بمنتجاتها ووقتها في قسم «الإضافات على العملية».</li><li>يمكن تعديل أي عملية أو حذفها بعد التأكيد، وتعليمها كجاهزة فتتلون بالكامل بالأخضر.</li><li>بطاقة العملية تعرض الإجمالي والمدفوع والمتبقي بوضوح، والمتبقي صفر يظهر بالأخضر.</li></ul>
+<h3>الدفعات</h3>
+<ul><li>سجّل كل دفعة من بطاقة العملية، وتظهر كل دفعة منفصلة بمبلغها وتاريخها ووقتها.</li><li>يُحدّث المدفوع والمتبقي تلقائياً بعد كل دفعة.</li></ul>
+<h3>المواعيد</h3>
+<ul><li>من دون فلترة تظهر كل العمليات، ويمكن تحديد فترة «من تاريخ» إلى «إلى تاريخ» لعرض مواعيد البروفة والاستلام داخلها.</li><li>يمكن البحث في العمليات برقم الهاتف أو الاسم أو رقم القياس، مع فلتر الفترة في الوقت نفسه.</li><li>ملخص المواعيد يعرض إجمالي عدد القطع وعدد مواعيد البروفة والاستلام للنتائج المعروضة.</li><li>نتائج المواعيد تظهر ببطاقات عمليات كاملة بكل أزرارها.</li><li>«طباعة كشف مواعيد اليوم» تطبع الفترة المختارة، وفيها عمودا خياط وقصّاص وعمود ملاحظات فارغ للكتابة اليدوية.</li></ul>
+<h3>الطباعة</h3>
+<ul><li>«طباعة القياس» تطبع في النصف العلوي من ورقة A4: العميل والهاتف وموعد البروفة والاستلام والمنتجات والقياسات والدفتر ورقم القياس وملاحظات العملية والقياس، وبلغة البرنامج المختارة.</li><li>عدد نسخ طباعة القياس يحدده المدير في الإدارة، وكل نسخة في نصف ورقة.</li><li>«طباعة الفاتورة» تطبع فاتورة العميل بالعربية دائماً، دون ملاحظات العملية.</li><li>في هذا النموذج تظهر معاينة طباعة المتصفح، أما البرنامج النهائي المثبت فيمكنه الطباعة مباشرة.</li></ul>
+<h3>واتساب</h3>
+<ul><li>لكل عملية ثلاث رسائل: البروفة جاهزة، الطلب جاهز للاستلام، ورسالة يدوية تُكتب ثم تُرسل.</li><li>يفتح واتساب والرسالة جاهزة لمراجعتها وإرسالها يدوياً.</li></ul>
+<h3>الإدارة</h3>
+<ul><li>صفحة الإدارة محمية بكلمة مرور المدير، وتُقفل تلقائياً عند مغادرتها.</li><li>منها تُضبط بيانات المحل وعدد نسخ الطباعة وكلمة مرور المدير وألوان البرنامج.</li><li>يمكن اختيار مجموعة ألوان جاهزة أو ألوان مخصصة، وتُحفظ وتُطبق مباشرة.</li><li>تُدار المنتجات وأسعارها وخانات القياس من الإدارة.</li><li>الملخص اليومي يعرض عدد القطع وقيمة العمليات المسجلة والمبالغ المحصلة في اليوم المختار، والملخص الشهري يعرض المدفوع والمتبقي بحسب الشهر.</li></ul>
+<h3>اللغة</h3>
+<ul><li>يدعم البرنامج العربية والإنجليزية والهندية والأردية من القائمة أعلى الصفحة، ويُحفظ الاختيار على الجهاز.</li><li>طباعة القياس وكشف المواعيد يتبعان لغة البرنامج، وطباعة الفاتورة بالعربية دائماً.</li></ul>
+<h3>البيانات التجريبية</h3>
+<ul><li>هذا نموذج تجريبي ببيانات وهمية للتجربة، وتُحفظ البيانات على نفس الجهاز أثناء التجربة.</li></ul>
+</div>
 </div></div>
 </main>
 <div id="printArea"></div>
@@ -489,7 +520,7 @@ function addCustomer(){
 let editingOpId=null,editingFrom='cust';
 function openOpModal(phone){editingOpId=null;document.getElementById('opModalTitle').textContent='عملية جديدة لهذا العميل';document.getElementById('opSaveBtn').textContent='حفظ العملية';document.getElementById('opPaid').disabled=false;document.getElementById('opPhone').value=phone;findOpCustomer();document.getElementById('opItems').innerHTML='';addItemRow();document.getElementById('opInvoice').value='';document.getElementById('opMeasureBook').value='';document.getElementById('opMeasureNo').value='';document.getElementById('opFitting').value='';document.getElementById('opDelivery').value='';document.getElementById('opPaid').value=0;document.getElementById('opNotes').value='';calcOp();document.getElementById('opModal').classList.remove('hidden')}
 function closeOpModal(){document.getElementById('opModal').classList.add('hidden')}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeOpModal();closeCustModal();closeWaModal()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeOpModal();closeCustModal();closeWaModal();closeHelpModal()}});
 function removeItemRow(btn){if(document.querySelectorAll('#opItems .itemRow').length<=1)return alert('يجب إضافة منتج واحد على الأقل');btn.parentElement.remove();calcOp()}
 function addItemRow(item){
  const d=document.createElement('div');d.className='itemRow';
@@ -567,6 +598,8 @@ function addOperation(){
  save();closeOpModal();showHistory(phone);alert('تم حفظ العملية');
 }
 
+function openHelpModal(){document.getElementById('helpModal').classList.remove('hidden')}
+function closeHelpModal(){document.getElementById('helpModal').classList.add('hidden')}
 function scheduleRange(){
  let from=document.getElementById('scheduleFrom')?.value||'';
  let to=document.getElementById('scheduleTo')?.value||'';
@@ -855,6 +888,7 @@ const T={
 "مدفوع":["Paid","भुगतान","ادا شدہ"],
 "المتبقي":["Remaining","बाकी","باقی"],
 "للتواصل مع مصمم البرنامج":["Contact the program designer","प्रोग्राम डिज़ाइनर से संपर्क करें","پروگرام ڈیزائنر سے رابطہ کریں"],
+"طريقة التشغيل":["How to use","उपयोग विधि","استعمال کا طریقہ"],
 "إغلاق":["Close","बंद करें","بند کریں"],
 "اسم العميل":["Customer name","ग्राहक का नाम","گاہک کا نام"],
 "رقم الهاتف":["Phone number","फ़ोन नंबर","فون نمبر"],
