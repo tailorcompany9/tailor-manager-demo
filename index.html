@@ -343,7 +343,7 @@ input[type=color]{height:52px;padding:5px;cursor:pointer;background:#fff}
 <div class="row"><h2 style="margin:0">📖 طريقة التشغيل</h2><span class="spacer"></span><button class="alt small" onclick="closeHelpModal()">إغلاق ✕</button></div>
 <div class="helpBody">
 <h3>نظرة عامة</h3>
-<ul><li>البرنامج لإدارة عملاء محل الخياطة وقياساتهم وعملياتهم ومواعيدهم ودفعاتهم.</li><li>التبويبات الأساسية: العملاء، المواعيد، الإدارة. التبويب المفتوح يظهر باللون الأساسي.</li><li>الرسائل التأكيدية تظهر أسفل الشاشة وتختفي تلقائياً دون إيقاف العمل.</li></ul>
+<ul><li>البرنامج لإدارة عملاء محل الخياطة وقياساتهم وعملياتهم ومواعيدهم ودفعاتهم.</li><li>التبويبات الأساسية: العملاء، المواعيد، الإدارة. التبويب المفتوح يظهر باللون الأساسي.</li><li>الرسائل التأكيدية تظهر أسفل الشاشة وتختفي تلقائياً دون إيقاف العمل.</li><li>بعد أي إجراء داخل الصفحة (تسجيل دفعة، تعليم كجاهز، حفظ، تعديل) يبقى موضع التمرير كما هو دون الرجوع إلى بداية الصفحة.</li></ul>
 <h3>العملاء</h3>
 <ul><li>ابحث برقم الهاتف أو الاسم أو رقم القياس، ويظهر العميل المطلوب فقط.</li><li>«إضافة عميل جديد» تفتح نافذة لإدخال الاسم والهاتف والدفتر ورقم القياس والقياسات وملاحظات القياس، مع تنبيه فوري إذا كان الهاتف مسجلاً.</li><li>من صفحة العميل يمكن تعديل الاسم ورقم الهاتف، بشرط ألا يكون الرقم مستخدماً لعميل آخر.</li><li>تعليم العميل بالأحمر يلوّن صفحته وبطاقته في البحث بالكامل، وتعليمه كعميل مميز يلوّنهما بالأخضر مع شارة «عميل مميز».</li></ul>
 <h3>القياسات</h3>
@@ -467,11 +467,12 @@ function normalizePayments(){db.operations.forEach(o=>{if(!Array.isArray(o.payme
 normalizePayments();
 function fmtDateTime(v){const d=new Date(v);return isNaN(d)?'':d.toLocaleString('ar-KW-u-nu-latn',{dateStyle:'medium',timeStyle:'short'})}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch{return structuredClone(seed)}}
-function save(){normalizePayments();localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function keepScroll(fn){const y=window.scrollY;const r=fn();window.scrollTo(0,y);requestAnimationFrame(()=>window.scrollTo(0,y));return r}
+function save(){keepScroll(()=>{normalizePayments();localStorage.setItem(KEY,JSON.stringify(db));renderAll()})}
 function money(n){return Number(n||0).toFixed(3)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function lockAdmin(){document.getElementById('adminBody').classList.add('hidden');document.getElementById('pinBox').classList.remove('hidden');document.getElementById('pin').value=''}
-function show(id){document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('activeTab',b.dataset.tab===(id==='operation'?'customers':id)));if(id!=='admin')lockAdmin();if(id!=='operation'){document.getElementById('operation').classList.remove('flaggedPage');document.getElementById('operation').classList.remove('vipPage')}['customers','schedule','operation','admin'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));window.scrollTo({top:0,behavior:'smooth'})}
+function show(id){document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('activeTab',b.dataset.tab===(id==='operation'?'customers':id)));if(id!=='admin')lockAdmin();if(id!=='operation'){document.getElementById('operation').classList.remove('flaggedPage');document.getElementById('operation').classList.remove('vipPage')}const wasVisible=!document.getElementById(id).classList.contains('hidden');['customers','schedule','operation','admin'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));if(!wasVisible)window.scrollTo({top:0,behavior:'smooth'})}
 function toggleFlag(phone){const c=customerByPhone(phone);if(!c)return;c.blacklisted=!c.blacklisted;save();renderCustomers();showHistory(phone)}
 function toggleVip(phone){const c=customerByPhone(phone);if(!c)return;c.distinguished=!c.distinguished;save();renderCustomers();showHistory(phone)}
 function findOpCustomer(){const phone=document.getElementById('opPhone').value.trim(),c=customerByPhone(phone);document.getElementById('opCustomer').textContent=c?('✅ '+c.name+' — '+c.phone):'';return c}
@@ -503,6 +504,8 @@ function renderCustomers(){
    <p class="muted">اختر لعرض سجل العميل الكامل</p></div>`}).join(''):'<p>لا يوجد عميل مطابق</p>';
 }
 function showHistory(phone){
+ const keepY=!document.getElementById('operation').classList.contains('hidden')?window.scrollY:null;
+ const finish=()=>{if(keepY!=null){window.scrollTo(0,keepY);requestAnimationFrame(()=>window.scrollTo(0,keepY))}};
  const c=customerByPhone(phone);if(!c)return;
  const ops=opsFor(phone);
  show('operation');
@@ -521,6 +524,7 @@ function showHistory(phone){
  <div><label>ملاحظات القياس</label><textarea id="editMeasureNotes" rows="2" placeholder="أدخل ملاحظة متعلقة بالقياس...">${esc(c.measureNotes||'')}</textarea></div></div>
  <button onclick="saveMeasurements('${esc(c.phone)}')">حفظ القياسات والملاحظات</button> <button onclick="openOpModal('${esc(c.phone)}')">➕ عملية جديدة</button></div>`;
  renderCustomerOps(phone);
+ finish();
 }
 function measureLabel(o){const parts=[];if(o.measureBook)parts.push('دفتر '+o.measureBook);if(o.measureNo)parts.push('رقم '+o.measureNo);return parts.join(' — ')}
 function opCard(o,src){
@@ -647,6 +651,8 @@ function scheduleRange(){
  return{from,to,has,inRange};
 }
 function renderSchedule(){
+ const _sy=!document.getElementById('schedule').classList.contains('hidden')?window.scrollY:null;
+ const _restore=()=>{if(_sy!=null){window.scrollTo(0,_sy);requestAnimationFrame(()=>window.scrollTo(0,_sy))}};
  if(!document.getElementById('scheduleFrom'))return;
  const{has,inRange}=scheduleRange();
  const q=(document.getElementById('scheduleSearch')?.value||'').trim().toLowerCase();
@@ -662,6 +668,7 @@ function renderSchedule(){
   const types=[(has?inRange(o.fitting):!!o.fitting)?'موعد بروفة':'',(has?inRange(o.delivery):!!o.delivery)?'موعد استلام':''].filter(Boolean).join(' + ');
   return `<div class="row" style="margin-top:14px"><b style="font-size:18px">${esc(c?c.name:o.phone)}</b><span>📞 ${esc(o.phone)}</span><span class="pill">${types}</span><span class="spacer"></span><button class="alt small" onclick="showHistory('${esc(o.phone)}')">عرض ملف العميل</button></div>`+opCard(o,'sched');
  }).join(''):q?'<p class="muted">لا توجد عمليات مطابقة للبحث</p>':has?'<p class="muted">لا توجد مواعيد بروفة أو استلام في هذه الفترة</p>':'<p class="muted">لا توجد عمليات مسجلة</p>';
+ _restore();
 }
 function renderRecent(){
  const phone=document.getElementById('opPhone').value.trim();
