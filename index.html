@@ -306,7 +306,7 @@ function printMeasurement(id){
  const w=window.open('','_blank');
  if(!w)return alert('اسمح بالنوافذ المنبثقة عشان الطباعة تفتح');
  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>قياس ${esc(c.name)}</title>
- <style>body{font-family:Tahoma,Arial,sans-serif;margin:24px;color:#111}h1{text-align:center;margin:0 0 4px}h2{margin:18px 0 8px}.shop{text-align:center;color:#444;margin-bottom:16px}table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border:1px solid #999;padding:9px;text-align:right;font-size:17px}.info{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;font-size:18px}.notes{border:1px solid #999;padding:10px;margin-top:12px;font-size:17px}@media print{button{display:none}}</style></head><body>
+ <style>@page{size:A4 portrait;margin:8mm}body{font-family:Tahoma,Arial,sans-serif;margin:0;color:#111}.sheet{height:140mm;overflow:hidden;border-bottom:1px dashed #999;padding-bottom:4mm}h1{text-align:center;margin:0;font-size:22px}h2{margin:8px 0 4px;font-size:16px}.shop{text-align:center;color:#444;margin-bottom:8px;font-size:14px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:4px 6px;text-align:right;font-size:14px}.info{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:15px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.notes{border:1px solid #999;padding:6px;margin-top:8px;font-size:14px}@media print{button{display:none}}</style></head><body><div class="sheet">
  <h1>${esc(db.shop.name)}</h1><div class="shop">${esc(db.shop.phone||'')}</div>
  <div class="info">
  <div><b>اسم العميل:</b> ${esc(c.name)}</div>
@@ -316,11 +316,12 @@ function printMeasurement(id){
  <div><b>تاريخ البروفة:</b> ${esc(o.fitting||'—')}</div>
  <div><b>تاريخ الاستلام:</b> ${esc(o.delivery||'—')}</div>
  </div>
- <h2>المنتجات</h2><table><tr><th>المنتج</th><th>العدد</th></tr>${products}</table>
- <h2>القياسات</h2><table><tr><th>القياس</th><th>المقاس</th></tr>${measures}</table>
+ <div class="cols"><div><h2>المنتجات</h2><table><tr><th>المنتج</th><th>العدد</th></tr>${products}</table></div>
+ <div><h2>القياسات</h2><table><tr><th>القياس</th><th>المقاس</th></tr>${measures}</table></div></div>
  ${c.measureNotes?`<div class="notes"><b>ملاحظات القياس:</b> ${esc(c.measureNotes)}</div>`:''}
  ${o.notes?`<div class="notes"><b>ملاحظات العملية:</b> ${esc(o.notes)}</div>`:''}
- <p style="text-align:center;margin-top:20px"><button onclick="window.print()" style="font-size:18px;padding:10px 24px">طباعة</button></p>
+ </div>
+ <p style="text-align:center;margin-top:12px"><button onclick="window.print()" style="font-size:18px;padding:10px 24px">طباعة</button></p>
  <script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script>
  </body></html>`);
  w.document.close();
