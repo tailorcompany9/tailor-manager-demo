@@ -9,7 +9,7 @@
 :root{--ink:#1e1a13;--muted:#7a7163;--emerald:#0f3d31;--emerald2:#14532d;--gold:#c39a3f;--goldSoft:#f3e7c8;--ivory:#f7f3ea;--line:#e6dcc6;--green:#177245;--red:#b42318;--onPrimary:#fff;--onAccent:#2a2110}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(180deg,color-mix(in srgb,var(--ivory) 90%,var(--gold)),var(--ivory) 320px);color:var(--ink);line-height:1.55}
 header{background:radial-gradient(900px 300px at 85% -60px,color-mix(in srgb,var(--emerald) 72%,#fff),transparent),linear-gradient(135deg,color-mix(in srgb,var(--emerald) 70%,#000),var(--emerald));color:var(--onPrimary);padding:26px 18px 22px;border-bottom:3px solid var(--gold)}
-.designerBox{display:flex;flex-direction:column;align-items:center;gap:2px;flex:0 0 auto;border:1px solid #ffffff38;border-radius:16px;padding:8px 14px;background:#ffffff14}
+.designerBox{pointer-events:none;user-select:none;display:flex;flex-direction:column;align-items:center;gap:2px;flex:0 0 auto;border:1px solid #ffffff38;border-radius:16px;padding:8px 14px;background:#ffffff14}
 .designerBox svg{width:44px;height:44px;filter:drop-shadow(0 4px 10px #00000055)}
 .logoPhone{color:var(--goldSoft);font-weight:900;font-size:14.5px;letter-spacing:.6px;text-decoration:none;direction:ltr;unicode-bidi:embed}
 .logoContact{color:#ffffffcc;font-size:11.5px;font-weight:700;text-align:center}
@@ -145,9 +145,9 @@ input[type=color]{height:52px;padding:5px;cursor:pointer;background:#fff}
 <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
 <select id="langSwitch" onchange="setLang(this.value)" aria-label="اللغة"><option value="ar">🌐 العربية</option><option value="en">🌐 English</option><option value="hi">🌐 हिन्दी</option><option value="ur">🌐 اردو</option></select>
 <div class="designerBox" aria-label="مصمم البرنامج">
-<svg viewBox="0 0 100 100" role="img" aria-label="شعار البرنامج"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8cf8a"/><stop offset=".55" stop-color="#c39a3f"/><stop offset="1" stop-color="#8f6b1d"/></linearGradient></defs><circle cx="50" cy="50" r="46" fill="#0a2e24" stroke="url(#lg)" stroke-width="3"/><circle cx="50" cy="50" r="39" fill="none" stroke="url(#lg)" stroke-width="1" stroke-dasharray="3 4" opacity=".8"/><path d="M28 74 C40 52,58 78,72 46" fill="none" stroke="url(#lg)" stroke-width="2.6" stroke-linecap="round"/><path d="M66 22 L40 62" stroke="#f3e7c8" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="67" cy="21" rx="4.6" ry="8" transform="rotate(34 67 21)" fill="none" stroke="#f3e7c8" stroke-width="2.6"/><path d="M50 84 l2.2 4.6 5 .7 -3.6 3.5 .9 5 -4.5-2.4 -4.5 2.4 .9-5 -3.6-3.5 5-.7z" fill="url(#lg)"/></svg>
+<svg viewBox="0 0 100 100" role="img" aria-label="شعار مصمم برامج"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8cf8a"/><stop offset=".55" stop-color="#c39a3f"/><stop offset="1" stop-color="#8f6b1d"/></linearGradient></defs><circle cx="50" cy="50" r="46" fill="#0a2e24" stroke="url(#lg)" stroke-width="3"/><circle cx="50" cy="50" r="39" fill="none" stroke="url(#lg)" stroke-width="1" stroke-dasharray="3 4" opacity=".8"/><path d="M36 34 L20 50 L36 66" fill="none" stroke="#f3e7c8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 34 L80 50 L64 66" fill="none" stroke="#f3e7c8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 28 L44 72" stroke="url(#lg)" stroke-width="5" stroke-linecap="round"/></svg>
 <span class="logoContact">للتواصل مع مصمم البرنامج</span>
-<a class="logoPhone" href="tel:94714518">94714518</a>
+<span class="logoPhone">94714518</span>
 </div></div>
 </div></header>
 
