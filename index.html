@@ -61,16 +61,16 @@ td{font-size:16px}
 .schedSummary{background:radial-gradient(600px 200px at 85% -60px,color-mix(in srgb,var(--emerald) 68%,#fff),transparent),linear-gradient(135deg,color-mix(in srgb,var(--emerald) 72%,#000),var(--emerald));color:var(--onPrimary);border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);border-top:4px solid var(--gold);border-radius:20px;padding:16px 18px 18px;margin:18px 0 8px;box-shadow:0 14px 34px color-mix(in srgb,var(--emerald) 30%,transparent)}
 .schedSummaryTitle{display:flex;align-items:center;gap:10px;font-weight:900;font-size:15px;letter-spacing:.4px;color:var(--goldSoft);margin-bottom:12px}
 .schedSummaryTitle::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#ffffff55)}
-.schedStats{display:grid;grid-template-columns:repeat(3,1fr)}
-.schedStat{text-align:center;padding:2px 8px}
-.schedStat+.schedStat{border-inline-start:1px solid #ffffff30}
-.schedStat .ic{display:block;font-size:20px;line-height:1.2}
-.schedStat span{display:block;font-size:13px;font-weight:800;color:#ffffffd9;margin:3px 0 1px}
-.schedStat b{font-size:36px;font-weight:900;line-height:1.15;color:#fff;text-shadow:0 2px 10px #0006}
+.schedStats{display:grid;grid-template-columns:1fr}
+.schedStat{display:grid;grid-template-columns:1fr minmax(72px,auto);align-items:center;gap:16px;padding:9px 4px;text-align:start}
+.schedStat+.schedStat{border-top:1px solid #ffffff30}
+.schedStat .ic{display:inline-block;font-size:18px;line-height:1;vertical-align:-2px;margin-inline-end:8px}
+.schedStat span{font-size:15px;font-weight:800;color:#ffffffd9}
+.schedStat b{font-size:30px;font-weight:900;line-height:1.1;color:#fff;text-shadow:0 2px 10px #0006;text-align:end;font-variant-numeric:tabular-nums}
 .schedStat.main b{color:var(--goldSoft)}
 .schedListHead{display:flex;align-items:center;gap:12px;margin:26px 0 2px;color:var(--emerald);font-weight:900;font-size:16px}
 .schedListHead::before,.schedListHead::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
-@media(max-width:640px){.schedStat b{font-size:27px}.schedStat span{font-size:11.5px}.schedSummary{padding:14px 10px 16px}}
+@media(max-width:640px){.schedStat{grid-template-columns:1fr minmax(56px,auto);padding:8px 2px}.schedStat b{font-size:25px}.schedStat span{font-size:13.5px}.schedSummary{padding:14px 12px 16px}}
 .opTitle{font-size:19px;font-weight:900;color:var(--ink)}
 .opCard{padding:16px}
 .opItems{display:grid;gap:6px;flex:1;min-width:0}
@@ -182,6 +182,58 @@ input[type=color]{height:52px;padding:5px;cursor:pointer;background:#fff}
  .logoPhone{font-size:12.5px;white-space:nowrap}
  .headerSide{gap:6px!important;align-items:flex-end!important}
 }
+/* استغلال المساحات: حواف وفراغات مضغوطة في كل الشاشات */
+header{padding:16px 16px 14px}
+.wrap{padding:12px 14px 28px}
+h2{margin:0 0 10px}
+h3{margin:12px 0 7px}
+.sub{margin-top:3px}
+nav{margin:10px 0;padding:4px}
+nav button{padding:9px 8px}
+button{padding:9px 16px}
+button.small{padding:7px 12px}
+.card{padding:14px;margin:10px 0;border-radius:16px}
+.grid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 10px}
+.printCopiesGrid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+input,select,textarea{padding:10px 12px;margin:3px 0 8px;border-radius:12px}
+#search{padding:12px 16px}
+th,td{padding:8px}
+.stats{gap:8px;margin:8px 0}
+.stat{padding:9px 10px;border-radius:13px}
+.schedSummary{padding:12px 14px 10px;margin:12px 0 6px;border-radius:16px}
+.schedSummaryTitle{margin-bottom:6px}
+.schedStat{padding:6px 2px}
+.schedListHead{margin:16px 0 0}
+.opCard{padding:12px}
+.opDates{gap:8px;margin:8px 0}
+.opDate{padding:9px 10px;border-radius:13px}
+.opActions{gap:6px;margin:8px 0}
+.opActions button{padding:8px 6px}
+.payments{margin:8px 0;padding:9px 11px;border-radius:13px}
+.paymentLine{padding:4px 0}
+.moneyBreakdown{padding:8px 12px;margin:6px 0}
+.modalOverlay{padding:10px}
+.modal{padding:16px;border-radius:18px}
+.helpBody{line-height:1.75}
+.helpBody h3{margin:12px 0 4px}
+.settingsGroup{padding:12px;margin:8px 0;border-radius:14px}
+.settingsGroup h3{margin:0 0 8px}
+.themePresets{margin:2px 0 10px;gap:6px}
+.presetBtn{padding:7px 11px}
+input[type=color]{height:42px}
+.designerBox{padding:6px 11px}
+.designerBox svg{width:36px;height:36px}
+@media(max-width:640px){
+ .wrap{padding:9px 8px 22px}
+ .card{padding:12px;margin:8px 0}
+ header{padding:10px}
+ nav{margin:8px 0}
+ input,select,textarea{margin:3px 0 7px}
+ .settingsGroup{padding:10px}
+ .modal{padding:13px}
+ .opCard{padding:11px}
+ .schedSummary{padding:11px 11px 8px}
+}
 </style>
 </head>
 <body>
@@ -233,7 +285,7 @@ input[type=color]{height:52px;padding:5px;cursor:pointer;background:#fff}
 <div class="card">
 <h2>مواعيد البروفة والاستلام</h2>
 <label>البحث في العمليات</label><input id="scheduleSearch" placeholder="أدخل رقم الهاتف أو الاسم أو رقم القياس" oninput="renderSchedule()" style="margin-bottom:12px">
-<div class="row"><div style="flex:1"><label>من تاريخ</label><input id="scheduleFrom" type="date" onchange="renderSchedule()"></div><div style="flex:1"><label>إلى تاريخ</label><input id="scheduleTo" type="date" onchange="renderSchedule()"></div></div><div class="row" style="margin-top:8px"><button class="alt" onclick="document.getElementById('scheduleFrom').value='';document.getElementById('scheduleTo').value='';document.getElementById('scheduleSearch').value='';renderSchedule()">إظهار الكل</button><button onclick="printSchedule()">🖨️ طباعة كشف المواعيد</button></div>
+<div class="row"><div style="flex:1"><label>من تاريخ</label><input id="scheduleFrom" type="date" onchange="renderSchedule()"></div><div style="flex:1"><label>إلى تاريخ</label><input id="scheduleTo" type="date" onchange="renderSchedule()"></div></div><div class="row" style="margin-top:8px"><button class="alt" onclick="document.getElementById('scheduleFrom').value='';document.getElementById('scheduleTo').value='';document.getElementById('scheduleSearch').value='';renderSchedule()">مسح الفترة والبحث</button><button onclick="printSchedule()">🖨️ طباعة كشف المواعيد</button></div>
 <div id="scheduleSummary" style="margin-top:12px"></div>
 <div id="scheduleList" style="margin-top:12px"></div>
 </div>
@@ -275,8 +327,10 @@ input[type=color]{height:52px;padding:5px;cursor:pointer;background:#fff}
 </div>
 <div class="settingsGroup">
 <h3>🖨️ الطباعة</h3>
-<div class="grid">
-<div><label>عدد نسخ طباعة القياس</label><input id="setPrintCopies" type="number" min="1" max="20" step="1"><p class="muted">عدد النسخ التي تُطبع عند اختيار «طباعة القياس».</p></div>
+<div class="grid printCopiesGrid">
+<div><label>عدد نسخ القياس</label><input id="setPrintCopies" type="number" min="1" max="20" step="1"></div>
+<div><label>عدد نسخ الفاتورة</label><input id="setInvoicePrintCopies" type="number" min="1" max="20" step="1"></div>
+<div><label>عدد نسخ كشف المواعيد</label><input id="setSchedulePrintCopies" type="number" min="1" max="20" step="1"></div>
 </div>
 </div>
 <div class="settingsGroup">
@@ -372,9 +426,9 @@ input[type=color]{height:52px;padding:5px;cursor:pointer;background:#fff}
 <h3>الدفعات</h3>
 <ul><li>سجّل كل دفعة من بطاقة العملية، وتظهر كل دفعة منفصلة بمبلغها وتاريخها ووقتها، ولا يقبل البرنامج دفعة أكبر من المتبقي.</li><li>يُحدّث المدفوع والمتبقي تلقائياً بعد كل دفعة.</li><li>عند تعديل العملية تظهر كل دفعة منفصلة بمبلغها وتاريخها ووقتها، ويمكن تعديل كل دفعة على حدة أو حذفها أو إضافة دفعة جديدة، ويُعاد حساب المدفوع والمتبقي تلقائياً عند الحفظ.</li></ul>
 <h3>المواعيد</h3>
-<ul><li>من دون فلترة تظهر كل العمليات، ويمكن تحديد فترة «من تاريخ» إلى «إلى تاريخ» لعرض مواعيد البروفة والاستلام داخلها.</li><li>يمكن البحث في العمليات برقم الهاتف أو الاسم أو رقم القياس، مع فلتر الفترة في الوقت نفسه.</li><li>ملخص المواعيد يعرض إجمالي عدد القطع وعدد مواعيد البروفة والاستلام للنتائج المعروضة.</li><li>نتائج المواعيد تظهر ببطاقات عمليات كاملة بكل أزرارها.</li><li>«طباعة كشف المواعيد» تطبع الفترة المختارة والبحث الحالي معاً، وفيها عمودا خياط وقصّاص وعمود ملاحظات فارغ للكتابة اليدوية.</li></ul>
+<ul><li>لا تظهر بيانات المواعيد ولا تُحسب إلا بعد تحديد فترة أكيدة «من تاريخ» و«إلى تاريخ» معاً، فتظهر مواعيد البروفة والاستلام داخل هذه الفترة فقط.</li><li>يمكن البحث في العمليات برقم الهاتف أو الاسم أو رقم القياس، مع فلتر الفترة في الوقت نفسه.</li><li>ملخص المواعيد يعرض إجمالي عدد القطع وعدد مواعيد البروفة والاستلام للفترة المحددة، بعناوين وأرقام منظمة في صفوف بمحاذاة واحدة.</li><li>نتائج المواعيد تظهر ببطاقات عمليات كاملة بكل أزرارها.</li><li>«طباعة كشف المواعيد» تطبع الفترة المحددة والبحث الحالي معاً، وفيها عمودا خياط وقصّاص وعمود ملاحظات فارغ للكتابة اليدوية، ولا تتم الطباعة قبل تحديد الفترة.</li></ul>
 <h3>الطباعة</h3>
-<ul><li>«طباعة القياس» تطبع في النصف العلوي من ورقة A4: العميل والهاتف وموعد البروفة والاستلام والمنتجات والقياسات والدفتر ورقم القياس وملاحظات العملية والقياس، وبلغة البرنامج المختارة.</li><li>عدد نسخ طباعة القياس يحدده المدير في الإدارة، وكل نسخة في نصف ورقة.</li><li>«طباعة الفاتورة» تطبع فاتورة العميل بالعربية دائماً، دون ملاحظات العملية.</li><li>في هذا النموذج تظهر معاينة طباعة المتصفح، أما البرنامج النهائي المثبت فيمكنه الطباعة مباشرة.</li></ul>
+<ul><li>«طباعة القياس» تطبع في النصف العلوي من ورقة A4: العميل والهاتف وموعد البروفة والاستلام والمنتجات والقياسات والدفتر ورقم القياس وملاحظات العملية والقياس، وبلغة البرنامج المختارة.</li><li>عدد نسخ طباعة القياس والفاتورة وكشف المواعيد يحددها المدير في إعدادات الطباعة بالإدارة، وكل نسخة قياس أو فاتورة في نصف ورقة.</li><li>«طباعة الفاتورة» تطبع فاتورة العميل بالعربية دائماً، دون ملاحظات العملية.</li><li>في هذا النموذج تظهر معاينة طباعة المتصفح، أما البرنامج النهائي المثبت فيمكنه الطباعة مباشرة.</li></ul>
 <h3>واتساب</h3>
 <ul><li>لكل عملية ثلاث رسائل: البروفة جاهزة، الطلب جاهز للاستلام، ورسالة يدوية تُكتب ثم تُرسل.</li><li>يفتح واتساب والرسالة جاهزة لمراجعتها وإرسالها يدوياً.</li></ul>
 <h3>الإدارة</h3>
@@ -397,6 +451,8 @@ const seed={
  shop:{name:'خياط الرجل الكريم — نموذج',phone:'90000000'},
  adminPin:'1234',
  printCopies:1,
+ invoicePrintCopies:1,
+ schedulePrintCopies:1,
  theme:{primary:'#0f3d31',accent:'#c39a3f',bg:'#f7f3ea'},
  products:[{name:'دشداشة',price:18},{name:'بدلة',price:45},{name:'تصليح',price:5},{name:'سروال',price:8},{name:'قميص',price:12},{name:'جاكيت',price:35}],
  measures:['الرقبة','الزند','الصدر','الطول','الكم'],
@@ -434,10 +490,13 @@ const seed={
  ]
 };
 let db=load();
-if(db.demoSeedVersion!==3){const keep={};['shop','adminPin','printCopies','theme'].forEach(k=>{if(db[k]!==undefined)keep[k]=db[k]});db=structuredClone(seed);Object.assign(db,keep);db.demoSeedVersion=3;localStorage.setItem(KEY,JSON.stringify(db))}
+if(db.demoSeedVersion!==3){const keep={};['shop','adminPin','printCopies','invoicePrintCopies','schedulePrintCopies','theme'].forEach(k=>{if(db[k]!==undefined)keep[k]=db[k]});db=structuredClone(seed);Object.assign(db,keep);db.demoSeedVersion=3;localStorage.setItem(KEY,JSON.stringify(db))}
 if(!db.adminPin)db.adminPin='1234';
-function printCopies(){const n=Math.round(Number(db.printCopies));return Number.isFinite(n)?Math.min(20,Math.max(1,n)):1}
-db.printCopies=printCopies();
+function copiesOf(key){const n=Math.round(Number(db[key]));return Number.isFinite(n)?Math.min(20,Math.max(1,n)):1}
+function printCopies(){return copiesOf('printCopies')}
+function invoicePrintCopies(){return copiesOf('invoicePrintCopies')}
+function schedulePrintCopies(){return copiesOf('schedulePrintCopies')}
+db.printCopies=printCopies();db.invoicePrintCopies=invoicePrintCopies();db.schedulePrintCopies=schedulePrintCopies();
 const THEME_PRESETS={
  emerald:{name:'زمردي وذهبي',primary:'#0f3d31',accent:'#c39a3f',bg:'#f7f3ea'},
  navy:{name:'كحلي وفضي',primary:'#12355b',accent:'#9fb3c8',bg:'#f2f5f8'},
@@ -711,7 +770,7 @@ function scheduleRange(){
  let from=document.getElementById('scheduleFrom')?.value||'';
  let to=document.getElementById('scheduleTo')?.value||'';
  if(from&&to&&from>to){const t=from;from=to;to=t;const fe=document.getElementById('scheduleFrom'),te=document.getElementById('scheduleTo');if(fe&&te){fe.value=from;te.value=to}}
- const has=!!(from||to);
+ const has=!!(from&&to);
  const inRange=d=>!!d&&(!from||d>=from)&&(!to||d<=to);
  return{from,to,has,inRange};
 }
@@ -720,6 +779,7 @@ function renderSchedule(){
  const _restore=()=>{if(_sy!=null){window.scrollTo(0,_sy);requestAnimationFrame(()=>window.scrollTo(0,_sy))}};
  if(!document.getElementById('scheduleFrom'))return;
  const{has,inRange}=scheduleRange();
+ if(!has){document.getElementById('scheduleSummary').innerHTML='';document.getElementById('scheduleList').innerHTML='<p class="muted" style="text-align:center;padding:18px 0">حدد الفترة من تاريخ إلى تاريخ لعرض المواعيد</p>';_restore();return}
  const q=(document.getElementById('scheduleSearch')?.value||'').trim().toLowerCase();
  const matches=o=>{if(!q)return true;const c=customerByPhone(o.phone);return o.phone.toLowerCase().includes(q)||(c&&c.name.toLowerCase().includes(q))||String(o.measureNo||'').toLowerCase().includes(q)||String(o.measureBook||'').toLowerCase().includes(q)||(c&&(String(c.measureNo||'').toLowerCase().includes(q)||String(c.measureBook||'').toLowerCase().includes(q)))};
  const list=db.operations.filter(o=>(!has||inRange(o.fitting)||inRange(o.delivery))&&matches(o)).slice().reverse();
@@ -727,7 +787,7 @@ function renderSchedule(){
  const totalPieces=list.reduce((s,o)=>s+qtyOf(o),0);
  const fittingCount=list.filter(o=>has?inRange(o.fitting):!!o.fitting).length;
  const deliveryCount=list.filter(o=>has?inRange(o.delivery):!!o.delivery).length;
- document.getElementById('scheduleSummary').innerHTML=`<div class="schedSummary"><div class="schedSummaryTitle">📊 ملخص المواعيد</div><div class="schedStats"><div class="schedStat main"><span class="ic">🧵</span><span>إجمالي عدد القطع</span><b>${totalPieces}</b></div><div class="schedStat"><span class="ic">📏</span><span>عدد مواعيد البروفة</span><b>${fittingCount}</b></div><div class="schedStat"><span class="ic">✅</span><span>عدد مواعيد الاستلام</span><b>${deliveryCount}</b></div></div></div>`;
+ document.getElementById('scheduleSummary').innerHTML=`<div class="schedSummary"><div class="schedSummaryTitle">📊 ملخص المواعيد</div><div class="schedStats"><div class="schedStat main"><span><span class="ic">🧵</span>إجمالي عدد القطع</span><b>${totalPieces}</b></div><div class="schedStat"><span><span class="ic">📏</span>عدد مواعيد البروفة</span><b>${fittingCount}</b></div><div class="schedStat"><span><span class="ic">✅</span>عدد مواعيد الاستلام</span><b>${deliveryCount}</b></div></div></div>`;
  document.getElementById('scheduleList').innerHTML=list.length?'<div class="schedListHead">العمليات</div>'+list.map(o=>{
   const c=customerByPhone(o.phone);
   const types=[(has?inRange(o.fitting):!!o.fitting)?'موعد بروفة':'',(has?inRange(o.delivery):!!o.delivery)?'موعد استلام':''].filter(Boolean).join(' + ');
@@ -742,16 +802,21 @@ function renderRecent(){
 }
 async function unlock(){
  const v=document.getElementById('pin').value;
- let ok=v!==''&&v===db.adminPin;
- if(!ok){try{ok=await sha256Hex(v)===DEV_HASH}catch{ok=false}}
- if(!ok)return alert('كلمة المرور غير صحيحة');
+ // كود المطور يُفحص أولاً ويفتح صفحة المطور المنفصلة، لا صفحة الإدارة
+ let dev=false;try{dev=v!==''&&await sha256Hex(v)===DEV_HASH}catch{dev=false}
  document.getElementById('pin').value='';
- document.getElementById('setShop').value=db.shop.name;
- document.getElementById('setPhone').value=db.shop.phone;
- document.getElementById('setPrintCopies').value=printCopies();
- document.getElementById('pinBox').classList.add('hidden');document.getElementById('adminBody').classList.remove('hidden');
+ if(dev){document.getElementById('adminBody').classList.add('hidden');document.getElementById('pinBox').classList.remove('hidden');return openDeveloper()}
+ if(v!==''&&v===db.adminPin){
+  document.getElementById('setShop').value=db.shop.name;
+  document.getElementById('setPhone').value=db.shop.phone;
+  document.getElementById('setPrintCopies').value=printCopies();
+  document.getElementById('setInvoicePrintCopies').value=invoicePrintCopies();
+  document.getElementById('setSchedulePrintCopies').value=schedulePrintCopies();
+  document.getElementById('pinBox').classList.add('hidden');document.getElementById('adminBody').classList.remove('hidden');return;
+ }
+ alert('كلمة المرور غير صحيحة');
 }
-function saveSettings(){saveCustomTheme();db.printCopies=Math.min(20,Math.max(1,Math.round(Number(document.getElementById('setPrintCopies').value)||1)));db.shop.name=document.getElementById('setShop').value.trim()||db.shop.name;db.shop.phone=document.getElementById('setPhone').value.trim();const np=document.getElementById('setAdminPin').value;if(np&&np.length<4)return alert('كلمة مرور المدير يجب ألا تقل عن 4 خانات');if(np){db.adminPin=np;document.getElementById('setAdminPin').value=''}save();alert('تم حفظ الإعدادات')}
+function saveSettings(){saveCustomTheme();db.printCopies=Math.min(20,Math.max(1,Math.round(Number(document.getElementById('setPrintCopies').value)||1)));db.invoicePrintCopies=Math.min(20,Math.max(1,Math.round(Number(document.getElementById('setInvoicePrintCopies').value)||1)));db.schedulePrintCopies=Math.min(20,Math.max(1,Math.round(Number(document.getElementById('setSchedulePrintCopies').value)||1)));db.shop.name=document.getElementById('setShop').value.trim()||db.shop.name;db.shop.phone=document.getElementById('setPhone').value.trim();const np=document.getElementById('setAdminPin').value;if(np&&np.length<4)return alert('كلمة مرور المدير يجب ألا تقل عن 4 خانات');if(np){db.adminPin=np;document.getElementById('setAdminPin').value=''}save();alert('تم حفظ الإعدادات')}
 function addProduct(){const name=document.getElementById('newProduct').value.trim(),priceRaw=document.getElementById('newPrice').value,price=Number(priceRaw);if(!name||priceRaw===''||!(price>=0))return alert('يرجى إدخال اسم المنتج والسعر');if(db.products.some(p=>p.name===name))return alert('هذا المنتج مسجل مسبقاً');db.products.push({name,price});document.getElementById('newProduct').value='';document.getElementById('newPrice').value='';save()}
 function deleteProduct(i){if(db.products.length<=1)return alert('يجب بقاء منتج واحد على الأقل');if(confirm('هل تريد حذف المنتج؟')){db.products.splice(i,1);save()}}
 function renderMeasureNames(){document.getElementById('measureNames').innerHTML=db.measures.map((m,i)=>`<div class="row"><b style="flex:1">${esc(m)}</b><button class="small warn" onclick="deleteMeasure(${i})">حذف</button></div>`).join('')}
@@ -855,7 +920,7 @@ function deleteOp(id,src){
 }
 function printSchedule(){
  let{from,to,has,inRange}=scheduleRange();
- if(!has){const n=new Date();from=to=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');document.getElementById('scheduleFrom').value=from;document.getElementById('scheduleTo').value=to;renderSchedule();({from,to,has,inRange}=scheduleRange())}
+ if(!has)return alert('حدد الفترة من تاريخ إلى تاريخ أولاً');
  const q=(document.getElementById('scheduleSearch')?.value||'').trim().toLowerCase();
  const matches=o=>{if(!q)return true;const c=customerByPhone(o.phone);return o.phone.toLowerCase().includes(q)||(c&&c.name.toLowerCase().includes(q))||String(o.measureNo||'').toLowerCase().includes(q)||String(o.measureBook||'').toLowerCase().includes(q)||(c&&(String(c.measureNo||'').toLowerCase().includes(q)||String(c.measureBook||'').toLowerCase().includes(q)))};
  const list=db.operations.filter(o=>(inRange(o.fitting)||inRange(o.delivery))&&matches(o)).slice().sort((a,b)=>{const da=[a.fitting,a.delivery].filter(inRange).sort()[0]||'';const db2=[b.fitting,b.delivery].filter(inRange).sort()[0]||'';return da<db2?-1:da>db2?1:0});
@@ -877,7 +942,7 @@ function printSchedule(){
  ${list.length?`<table><thead><tr><th>#</th><th>اسم العميل</th><th>رقم الهاتف</th><th>الدفتر / رقم القياس</th><th>نوع الموعد</th><th>المنتجات</th><th>عدد القطع</th><th>خياط</th><th>قصّاص</th><th>ملاحظات</th></tr></thead><tbody>${rows}</tbody></table>`:'<p style="text-align:center">لا توجد مواعيد بروفة أو استلام في هذه الفترة</p>'}
  </div>`;
  const area=document.getElementById('printArea');
- area.innerHTML=sheet;
+ area.innerHTML=sheet.repeat(schedulePrintCopies());
  if(window.applyLangNow)applyLangNow();
  const cleanup=()=>{area.innerHTML='';window.removeEventListener('afterprint',cleanup)};
  window.addEventListener('afterprint',cleanup);
@@ -934,7 +999,7 @@ function printInvoice(id){
  <div class="printThanks">شكراً لزيارتكم ${esc(db.shop.name)}</div>
  </div>`;
  const area=document.getElementById('printArea');
- area.innerHTML=sheet;
+ area.innerHTML=sheet.repeat(invoicePrintCopies());
  /* الفاتورة عربي دائماً: لا تُترجم */
  const cleanup=()=>{area.innerHTML='';window.removeEventListener('afterprint',cleanup)};
  window.addEventListener('afterprint',cleanup);
@@ -976,6 +1041,9 @@ const T={
 "طباعة كشف المواعيد":["Print schedule list","समय-सारणी सूची छापें","اوقات کی فہرست چھاپیں"],
 "لا توجد مواعيد بروفة أو استلام في هذه الفترة":["No fitting or pickup appointments in this period","इस अवधि में कोई फिटिंग या डिलीवरी अपॉइंटमेंट नहीं","اس مدت میں کوئی فٹنگ یا وصولی ملاقات نہیں"],
 "إظهار الكل":["Show all","सभी दिखाएं","سب دکھائیں"],
+"مسح الفترة والبحث":["Clear period and search","अवधि और खोज साफ़ करें","مدت اور تلاش صاف کریں"],
+"حدد الفترة من تاريخ إلى تاريخ لعرض المواعيد":["Select the period from date to date to view appointments","अपॉइंटमेंट देखने के लिए तारीख से तारीख तक की अवधि चुनें","ملاقاتیں دیکھنے کے لیے تاریخ سے تاریخ تک کی مدت منتخب کریں"],
+"حدد الفترة من تاريخ إلى تاريخ أولاً":["Select the period from date to date first","पहले तारीख से तारीख तक की अवधि चुनें","پہلے تاریخ سے تاریخ تک کی مدت منتخب کریں"],
 "البحث في العمليات":["Search operations","ऑर्डर खोजें","آرڈرز تلاش کریں"],
 "لا توجد عمليات مطابقة للبحث":["No operations match the search","खोज से कोई ऑर्डर मेल नहीं खाता","تلاش سے کوئی آرڈر میل نہیں کھاتا"],
 "لا توجد عمليات مسجلة":["No operations recorded","कोई ऑर्डर दर्ज नहीं","کوئی آرڈر درج نہیں"],
@@ -1075,6 +1143,9 @@ const T={
 "اسم المحل":["Shop name","दुकान का नाम","دکان کا نام"],
 "رقم هاتف المحل":["Shop phone","दुकान फ़ोन","دکان فون"],
 "عدد نسخ طباعة القياس":["Measurement print copies","नाप छपाई प्रतियां","ناپ چھپائی کاپیاں"],
+"عدد نسخ القياس":["Measurement copies","नाप प्रतियां","ناپ کاپیاں"],
+"عدد نسخ الفاتورة":["Invoice copies","चालान प्रतियां","انوائس کاپیاں"],
+"عدد نسخ كشف المواعيد":["Schedule list copies","समय-सारणी सूची प्रतियां","اوقات فہرست کاپیاں"],
 "عدد النسخ التي تُطبع عند اختيار «طباعة القياس»":["Copies printed each time you print measurements","हर बार नाप छापने पर प्रतियों की संख्या","ہر بار ناپ چھاپنے پر کاپیوں کی تعداد"],
 "كلمة مرور المدير (تُترك فارغة للإبقاء عليها)":["Manager password (leave blank to keep)","प्रबंधक पासवर्ड (रखने के लिए खाली छोड़ें)","مینیجر پاس ورڈ (رکھنے کے لیے خالی چھوڑیں)"],
 "كلمة مرور جديدة للمدير":["New manager password","नया प्रबंधक पासवर्ड","نیا مینیجر پاس ورڈ"],
@@ -1227,6 +1298,93 @@ window.alert=m=>{let t=document.getElementById('toast');if(!t){t=document.create
 window.confirm=m=>_confirm(tr(String(m)));
 obs=new MutationObserver(()=>apply());
 apply();
+})();
+</script>
+
+<script>
+// صفحة المطور المنفصلة (في البرنامج المثبت تتولاها واجهة سطح المكتب/أندرويد)
+(function(){
+  if(document.getElementById('devModal'))return;
+  const modal=document.createElement('div');
+  modal.id='devModal';
+  modal.className='modalOverlay hidden';
+  modal.innerHTML=`<div class="modal" style="max-width:820px">
+    <div class="row"><h2 style="margin:0">🛠️ صفحة المطور</h2><span class="spacer"></span>
+    <button class="alt small" onclick="closeDeveloper()">إغلاق ✕</button></div>
+    <div id="devInfo" class="muted" style="margin:12px 0">…</div>
+    <div class="row" style="gap:10px">
+      <button onclick="devAct('backup')">نسخة احتياطية الآن</button>
+      <button class="alt" onclick="devAct('export')">تصدير البيانات</button>
+      <button class="alt" onclick="devAct('import')">استيراد / استعادة بيانات</button>
+      <button class="alt" onclick="devAct('folder')">فتح فولدر البيانات</button>
+    </div>
+    <h3>🔑 تغيير كلمة مرور المدير</h3>
+    <div class="grid">
+      <label>كلمة مرور المدير الجديدة<input id="devManagerPin" type="password" autocomplete="new-password" placeholder="اكتب كلمة المرور الجديدة"></label>
+      <label>تأكيد كلمة المرور<input id="devManagerPinConfirm" type="password" autocomplete="new-password" placeholder="أعد كتابة كلمة السر"></label>
+    </div>
+    <div class="row"><button onclick="devChangeManagerPin()">تغيير كلمة مرور المدير</button></div>
+    <h3>النسخ الاحتياطية</h3><div id="devBackups" class="muted">…</div>
+    <h3>تعديل البيانات الخام (JSON)</h3>
+    <textarea id="devRaw" rows="10" dir="ltr" style="font-family:monospace;font-size:12px"></textarea>
+    <div class="row"><button onclick="devSaveRaw()">حفظ التعديل</button>
+    <button class="warn" onclick="devReset()">تصفير كل البيانات</button></div>
+  </div>`;
+  document.body.appendChild(modal);
+  modal.addEventListener('click',e=>{if(e.target===modal)closeDeveloper()});
+  function downloadDb(){
+    const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='tailor-manager-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  }
+  window.openDeveloper=function(){
+    document.getElementById('adminBody').classList.add('hidden');
+    modal.classList.remove('hidden');
+    document.getElementById('devInfo').innerHTML='عدد العملاء: <b>'+db.customers.length+'</b> · عدد العمليات: <b>'+db.operations.length+'</b><br>حجم البيانات: '+Math.max(1,Math.round(JSON.stringify(db).length/1024))+' KB';
+    document.getElementById('devBackups').textContent='لا توجد نسخ احتياطية بعد';
+    document.getElementById('devRaw').value=JSON.stringify(db,null,2);
+  };
+  window.closeDeveloper=function(){modal.classList.add('hidden')};
+  window.devChangeManagerPin=function(){
+    const pin=document.getElementById('devManagerPin').value;
+    const confirmPin=document.getElementById('devManagerPinConfirm').value;
+    if(!pin)return alert('اكتب كلمة مرور المدير الجديدة');
+    if(pin.length<4)return alert('كلمة مرور المدير يجب ألا تقل عن 4 خانات');
+    if(pin!==confirmPin)return alert('كلمة المرور وتأكيدها غير متطابقين');
+    db.adminPin=pin;save();
+    document.getElementById('devManagerPin').value='';
+    document.getElementById('devManagerPinConfirm').value='';
+    alert('تم تغيير كلمة مرور المدير بنجاح');
+  };
+  window.devAct=function(a){
+    if(a==='backup'||a==='export'){downloadDb();alert('تم حفظ النسخة الاحتياطية')}
+    if(a==='folder')alert('فولدر البيانات متاح في البرنامج المثبت على الجهاز');
+    if(a==='import'){
+      const input=document.createElement('input');input.type='file';input.accept='application/json,.json';
+      input.onchange=async()=>{
+        try{
+          const parsed=JSON.parse(await input.files[0].text());
+          if(!Array.isArray(parsed.customers)||!Array.isArray(parsed.operations))throw new Error('invalid');
+          db=parsed;if(!db.adminPin)db.adminPin='1234';save();openDeveloper();alert('تمت الاستعادة');
+        }catch{alert('البيانات غير صالحة')}
+      };
+      input.click();
+    }
+  };
+  window.devRestore=function(){};
+  window.devSaveRaw=function(){
+    try{
+      const parsed=JSON.parse(document.getElementById('devRaw').value);
+      if(!Array.isArray(parsed.customers)||!Array.isArray(parsed.operations))throw new Error('invalid');
+      db=parsed;if(!db.adminPin)db.adminPin='1234';save();openDeveloper();alert('تم حفظ التعديل');
+    }catch(e){alert('البيانات غير صالحة: '+e.message)}
+  };
+  window.devReset=function(){
+    if(!confirm('تصفير كل البيانات؟ سيُحفظ نسخة احتياطية أولاً'))return;
+    downloadDb();
+    const keep={};['shop','adminPin','printCopies','invoicePrintCopies','schedulePrintCopies','theme'].forEach(k=>{if(db[k]!==undefined)keep[k]=db[k]});
+    db=structuredClone(seed);Object.assign(db,keep);save();openDeveloper();alert('تم تصفير البيانات');
+  };
 })();
 </script>
 </body>
