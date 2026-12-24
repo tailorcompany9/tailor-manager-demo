@@ -153,6 +153,7 @@ input[type=color]{height:52px;padding:5px;cursor:pointer;background:#fff}
 <div class="grid" style="margin-top:12px">
 <div><label>اسم العميل</label><input id="cName" placeholder="مثال: محمد أحمد"></div>
 <div><label>رقم الهاتف *</label><input id="cPhone" inputmode="tel" placeholder="مثال: 90000000" oninput="checkDup()"><div id="dupAlert"></div></div>
+<div><label>الدفتر (اختياري)</label><input id="cMeasureBook" placeholder="مثال: 2"></div>
 <div><label>رقم القياس (اختياري)</label><input id="cMeasureNo" placeholder="مثال: 125"></div>
 </div>
 <h3>أو إدخال القياسات مباشرة</h3>
@@ -292,7 +293,7 @@ const seed={
  products:[{name:'دشداشة',price:18},{name:'بدلة',price:45},{name:'تصليح',price:5},{name:'سروال',price:8}],
  measures:['الرقبة','الزند','الصدر','الطول','الكم'],
  customers:[
-  {id:1,name:'عميل تجريبي ١',phone:'90000001',measureNo:'125',measurements:{'الرقبة':'15','الزند':'24','الصدر':'42','الطول':'58','الكم':'24'},measureNotes:'ملاحظة قياس تجريبية'},
+  {id:1,name:'عميل تجريبي ١',phone:'90000001',measureBook:'2',measureNo:'125',measurements:{'الرقبة':'15','الزند':'24','الصدر':'42','الطول':'58','الكم':'24'},measureNotes:'ملاحظة قياس تجريبية'},
   {id:2,name:'عميل تجريبي ٢',phone:'90000002',measureNo:'',measurements:{'الرقبة':'16','الصدر':'44','الطول':'60'}}
  ],
  operations:[
@@ -379,7 +380,7 @@ function renderCustomers(){
   const ops=opsFor(c.phone),paid=ops.reduce((s,o)=>s+o.paid,0),rem=ops.reduce((s,o)=>s+(o.total-o.paid),0);
   return `<div class="card customer${c.blacklisted?' flaggedCard':''}" onclick="showHistory('${esc(c.phone)}')">
    <h3>${esc(c.name)}</h3><div>📞 ${esc(c.phone)}</div>
-   <div class="muted">${c.measureNo?'رقم القياس: '+esc(c.measureNo):'القياسات مسجلة بالتفصيل'}</div>
+   <div class="muted">${measureLabel(c)?'الدفتر / رقم القياس: '+esc(measureLabel(c)):'القياسات مسجلة بالتفصيل'}</div>
    <div class="row" style="margin-top:8px"><span class="pill">${ops.length} عملية</span></div>
    <div class="stats" style="grid-template-columns:1fr 1fr"><div class="stat stPaid"><span>مدفوع</span><b>${money(paid)}</b></div><div class="stat stRemain${rem<=0?' zero':''}"><span>المتبقي</span><b>${money(rem)}</b></div></div>
    <p class="muted">اختر لعرض سجل العميل الكامل</p></div>`}).join(''):'<p>لا يوجد عميل مطابق</p>';
@@ -397,7 +398,7 @@ function showHistory(phone){
  </div>
  <button onclick="saveCustomerInfo('${esc(c.phone)}')">حفظ بيانات العميل</button>
  <h3>قياسات العميل</h3>
- <div class="grid"><div><label>رقم القياس</label><input id="editMeasureNo" value="${esc(c.measureNo||'')}"></div>
+ <div class="grid"><div><label>الدفتر</label><input id="editMeasureBook" value="${esc(c.measureBook||'')}"></div><div><label>رقم القياس</label><input id="editMeasureNo" value="${esc(c.measureNo||'')}"></div>
  ${db.measures.map(m=>`<div><label>${esc(m)}</label><input data-edit-measure="${esc(m)}" value="${esc((c.measurements||{})[m]||'')}"></div>`).join('')}
  <div><label>ملاحظات القياس</label><textarea id="editMeasureNotes" rows="2" placeholder="أدخل ملاحظة متعلقة بالقياس...">${esc(c.measureNotes||'')}</textarea></div></div>
  <button onclick="saveMeasurements('${esc(c.phone)}')">حفظ القياسات والملاحظات</button> <button onclick="openOpModal('${esc(c.phone)}')">➕ عملية جديدة</button></div>`;
@@ -424,15 +425,15 @@ function renderCustomerOps(phone){
  const ops=opsFor(phone);
  document.getElementById('recentOps').innerHTML=ops.length?ops.slice().reverse().map(o=>opCard(o,'cust')).join(''):'<p>لا توجد عمليات مسجلة لهذا العميل</p>';
 }
-function openCustModal(){document.getElementById('cName').value='';document.getElementById('cPhone').value='';document.getElementById('cMeasureNo').value='';document.getElementById('cMeasureNotes').value='';document.getElementById('dupAlert').innerHTML='';renderMeasureFields();document.getElementById('custModal').classList.remove('hidden');document.getElementById('cName').focus()}
+function openCustModal(){document.getElementById('cName').value='';document.getElementById('cPhone').value='';document.getElementById('cMeasureBook').value='';document.getElementById('cMeasureNo').value='';document.getElementById('cMeasureNotes').value='';document.getElementById('dupAlert').innerHTML='';renderMeasureFields();document.getElementById('custModal').classList.remove('hidden');document.getElementById('cName').focus()}
 function closeCustModal(){document.getElementById('custModal').classList.add('hidden')}
 function addCustomer(){
  const name=document.getElementById('cName').value.trim(),phone=document.getElementById('cPhone').value.trim();
  if(!name||!phone)return alert('يرجى إدخال اسم العميل ورقم الهاتف');
  if(customerByPhone(phone))return alert('رقم الهاتف مسجل مسبقاً');
  const measurements={};document.querySelectorAll('[data-measure]').forEach(i=>{if(i.value.trim())measurements[i.dataset.measure]=i.value.trim()});
- db.customers.unshift({id:Date.now(),name,phone,measureNo:document.getElementById('cMeasureNo').value.trim(),measurements,measureNotes:document.getElementById('cMeasureNotes').value.trim(),blacklisted:false});
- document.getElementById('cName').value='';document.getElementById('cPhone').value='';document.getElementById('cMeasureNo').value='';document.getElementById('cMeasureNotes').value='';document.getElementById('dupAlert').innerHTML='';
+ db.customers.unshift({id:Date.now(),name,phone,measureBook:document.getElementById('cMeasureBook').value.trim(),measureNo:document.getElementById('cMeasureNo').value.trim(),measurements,measureNotes:document.getElementById('cMeasureNotes').value.trim(),blacklisted:false});
+ document.getElementById('cName').value='';document.getElementById('cPhone').value='';document.getElementById('cMeasureBook').value='';document.getElementById('cMeasureNo').value='';document.getElementById('cMeasureNotes').value='';document.getElementById('dupAlert').innerHTML='';
  save();closeCustModal();alert('تم حفظ العميل');showHistory(phone);
 }
 let editingOpId=null,editingFrom='cust';
@@ -588,6 +589,7 @@ function checkDup(){
 }
 function saveMeasurements(phone){
  const c=customerByPhone(phone);if(!c)return;
+ c.measureBook=document.getElementById('editMeasureBook').value.trim();
  c.measureNo=document.getElementById('editMeasureNo').value.trim();
  c.measureNotes=document.getElementById('editMeasureNotes').value.trim();
  c.measurements=c.measurements||{};
@@ -762,6 +764,7 @@ const T={
 "لا يوجد عميل مطابق":["No matching customer","कोई मिलता-जुलता ग्राहक नहीं","کوئی ملتا جلتا گاہک نہیں"],
 "اختر لعرض سجل العميل الكامل":["Tap to view full customer history","पूरा इतिहास देखने के लिए दबाएं","مکمل تاریخ دیکھنے کے لیے دبائیں"],
 "القياسات مسجلة بالتفصيل":["Measurements saved in detail","नाप विस्तार से दर्ज है","ناپ تفصیل سے درج ہے"],
+"الدفتر":["Book","बही","دفتر"],
 "الدفتر (اختياري)":["Book (optional)","बही (वैकल्पिक)","دفتر (اختیاری)"],
 "الدفتر / رقم القياس":["Book / Measurement no.","बही / नाप नंबर","دفتر / ناپ نمبر"],
 "رقم القياس (اختياري)":["Measurement no. (optional)","नाप नंबर (वैकल्पिक)","ناپ نمبر (اختیاری)"],
