@@ -173,7 +173,8 @@ input[type=color]{height:52px;padding:5px;cursor:pointer;background:#fff}
 <section id="schedule" class="hidden">
 <div class="card">
 <h2>مواعيد البروفة والاستلام</h2>
-<label>التاريخ (اختياري)</label><div class="row"><input id="scheduleDay" type="date" onchange="renderSchedule()" style="flex:1"><button class="alt" onclick="document.getElementById('scheduleDay').value='';renderSchedule()">إظهار الكل</button><button onclick="printSchedule()">🖨️ طباعة كشف مواعيد اليوم</button></div>
+<label>البحث في العمليات</label><input id="scheduleSearch" placeholder="أدخل رقم الهاتف أو الاسم أو رقم القياس" oninput="renderSchedule()" style="margin-bottom:12px">
+<label>التاريخ (اختياري)</label><div class="row"><input id="scheduleDay" type="date" onchange="renderSchedule()" style="flex:1"><button class="alt" onclick="document.getElementById('scheduleDay').value='';document.getElementById('scheduleSearch').value='';renderSchedule()">إظهار الكل</button><button onclick="printSchedule()">🖨️ طباعة كشف مواعيد اليوم</button></div>
 <div id="scheduleSummary" style="margin-top:12px"></div>
 <div id="scheduleList" style="margin-top:12px"></div>
 </div>
@@ -527,7 +528,9 @@ function addOperation(){
 function renderSchedule(){
  const input=document.getElementById('scheduleDay');if(!input)return;
  const day=input.value;
- const list=(day?db.operations.filter(o=>o.fitting===day||o.delivery===day):db.operations.slice()).slice().reverse();
+ const q=(document.getElementById('scheduleSearch')?.value||'').trim().toLowerCase();
+ const matches=o=>{if(!q)return true;const c=customerByPhone(o.phone);return o.phone.toLowerCase().includes(q)||(c&&c.name.toLowerCase().includes(q))||String(o.measureNo||'').toLowerCase().includes(q)||String(o.measureBook||'').toLowerCase().includes(q)||(c&&(String(c.measureNo||'').toLowerCase().includes(q)||String(c.measureBook||'').toLowerCase().includes(q)))};
+ const list=db.operations.filter(o=>(!day||o.fitting===day||o.delivery===day)&&matches(o)).slice().reverse();
  const qtyOf=o=>o.items?o.items.reduce((s,i)=>s+Number(i.qty||0),0):Number(o.qty||0);
  const totalPieces=list.reduce((s,o)=>s+qtyOf(o),0);
  const fittingCount=list.filter(o=>day?o.fitting===day:!!o.fitting).length;
@@ -537,7 +540,7 @@ function renderSchedule(){
   const c=customerByPhone(o.phone);
   const types=[(day?o.fitting===day:!!o.fitting)?'موعد بروفة':'',(day?o.delivery===day:!!o.delivery)?'موعد استلام':''].filter(Boolean).join(' + ');
   return `<div class="row" style="margin-top:14px"><b style="font-size:18px">${esc(c?c.name:o.phone)}</b><span>📞 ${esc(o.phone)}</span><span class="pill">${types}</span><span class="spacer"></span><button class="alt small" onclick="showHistory('${esc(o.phone)}')">عرض ملف العميل</button></div>`+opCard(o,'sched');
- }).join(''):day?'<p class="muted">لا توجد مواعيد بروفة أو استلام في هذا التاريخ</p>':'<p class="muted">لا توجد عمليات مسجلة</p>';
+ }).join(''):q?'<p class="muted">لا توجد عمليات مطابقة للبحث</p>':day?'<p class="muted">لا توجد مواعيد بروفة أو استلام في هذا التاريخ</p>':'<p class="muted">لا توجد عمليات مسجلة</p>';
 }
 function renderRecent(){
  const phone=document.getElementById('opPhone').value.trim();
@@ -765,6 +768,8 @@ const T={
 "مواعيد البروفة والاستلام":["Fitting & pickup schedule","फिटिंग और डिलीवरी समय-सारणी","فٹنگ اور وصولی کے اوقات"],
 "التاريخ (اختياري)":["Date (optional)","तारीख (वैकल्पिक)","تاریخ (اختیاری)"],
 "إظهار الكل":["Show all","सभी दिखाएं","سب دکھائیں"],
+"البحث في العمليات":["Search operations","ऑर्डर खोजें","آرڈرز تلاش کریں"],
+"لا توجد عمليات مطابقة للبحث":["No operations match the search","खोज से कोई ऑर्डर मेल नहीं खाता","تلاش سے کوئی آرڈر میل نہیں کھاتا"],
 "لا توجد عمليات مسجلة":["No operations recorded","कोई ऑर्डर दर्ज नहीं","کوئی آرڈر درج نہیں"],
 "موعد بروفة":["Fitting appointment","फिटिंग अपॉइंटमेंट","فٹنگ ملاقات"],
 "موعد استلام":["Pickup appointment","डिलीवरी अपॉइंटमेंट","وصولی ملاقات"],
