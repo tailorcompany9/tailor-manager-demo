@@ -20,6 +20,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 .modalOverlay{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:18px;z-index:50}
 .modal{background:#fff;border-radius:18px;padding:18px;max-width:760px;width:100%;margin:auto;box-shadow:0 10px 40px #0005}
 .itemRow{display:grid;grid-template-columns:2fr 1fr auto;gap:8px;align-items:end}
+.payments{margin:10px 0;padding:10px 12px;background:#f6f1e7;border-radius:12px}.paymentLine{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #d8cbb2}.paymentLine:last-child{border-bottom:0}
 @media(max-width:640px){h1{font-size:23px}button{flex:1}.wrap{padding:10px}.itemRow{grid-template-columns:1fr 80px auto}}
 </style>
 </head>
@@ -138,11 +139,14 @@ const seed={
   {id:2,name:'عميل تجريبي ٢',phone:'90000002',measureNo:'',measurements:{'الرقبة':'16','الصدر':'44','الطول':'60'}}
  ],
  operations:[
-  {id:1,phone:'90000001',product:'دشداشة',qty:2,total:36,paid:20,invoice:'1001',fitting:'',delivery:'',notes:'بيانات تجريبية',date:new Date().toISOString()},
-  {id:2,phone:'90000002',product:'تصليح',qty:1,total:5,paid:5,invoice:'',fitting:'',delivery:'',notes:'بيانات تجريبية',date:new Date().toISOString()}
+  {id:1,phone:'90000001',product:'دشداشة',qty:2,total:36,paid:20,invoice:'1001',fitting:'',delivery:'',notes:'بيانات تجريبية',date:new Date().toISOString(),payments:[{amount:20,date:new Date().toISOString()}]},
+  {id:2,phone:'90000002',product:'تصليح',qty:1,total:5,paid:5,invoice:'',fitting:'',delivery:'',notes:'بيانات تجريبية',date:new Date().toISOString(),payments:[{amount:5,date:new Date().toISOString()}]}
  ]
 };
 let db=load();
+function normalizePayments(){db.operations.forEach(o=>{if(!Array.isArray(o.payments)){o.payments=Number(o.paid)>0?[{amount:Number(o.paid),date:o.date||new Date().toISOString()}]:[]}o.paid=o.payments.reduce((sum,x)=>sum+Number(x.amount||0),0)})}
+normalizePayments();
+function fmtDateTime(v){const d=new Date(v);return isNaN(d)?'':d.toLocaleString('ar-KW-u-nu-latn',{dateStyle:'medium',timeStyle:'short'})}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch{return structuredClone(seed)}}
 function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
 function money(n){return Number(n||0).toFixed(3)}
@@ -188,8 +192,10 @@ function showHistory(phone){
 function renderCustomerOps(phone){
  const ops=opsFor(phone);
  document.getElementById('recentOps').innerHTML=ops.length?ops.slice().reverse().map(o=>`<div class="card">
- <div class="row"><b>${o.items?o.items.map(i=>esc(i.product)+' × '+i.qty).join(' + '):esc(o.product)+' × '+o.qty}</b><span>${new Date(o.date).toLocaleDateString('ar-KW')}</span><span class="spacer"></span>
+ <div class="row"><b>${o.items?o.items.map(i=>esc(i.product)+' × '+i.qty).join(' + '):esc(o.product)+' × '+o.qty}</b><span class="spacer"></span>
  <span>الإجمالي ${money(o.total)}</span><span class="paid">مدفوع ${money(o.paid)}</span><span class="remain">باقي ${money(o.total-o.paid)}</span></div>
+ <div class="muted">📅 تاريخ تنفيذ العملية: <b>${fmtDateTime(o.date)}</b></div>
+ <div class="payments"><b>عمليات السداد</b>${(o.payments&&o.payments.length)?o.payments.map((x,i)=>`<div class="paymentLine"><span>سداد ${i+1}: <b class="paid">${money(x.amount)} د.ك</b></span><span class="muted">📅 ${fmtDateTime(x.date)}</span></div>`).join(''):'<div class="muted">لا يوجد سداد بعد</div>'}</div>
  ${o.invoice?`<div class="muted">رقم الفاتورة: ${esc(o.invoice)}</div>`:''}
  ${o.fitting?`<div class="muted">البروفة: ${esc(o.fitting)}</div>`:''}
  ${o.delivery?`<div class="muted">الاستلام: ${esc(o.delivery)}</div>`:''}
@@ -218,7 +224,7 @@ function renderProducts(){
 }
 function opItemsList(){return [...document.querySelectorAll('#opItems .itemRow')].map(r=>{const p=db.products[Number(r.querySelector('.opItemProduct').value)];const qty=Math.max(1,Number(r.querySelector('.opItemQty').value||1));return p?{product:p.name,price:p.price,qty,lineTotal:p.price*qty}:null}).filter(Boolean)}
 function calcOp(){const total=opItemsList().reduce((s,i)=>s+i.lineTotal,0);const paid=Number(document.getElementById('opPaid').value||0);document.getElementById('opTotal').textContent=money(total);document.getElementById('opRemain').textContent=money(total-paid);return total}
-function addOperation(){const phone=document.getElementById('opPhone').value.trim(),c=customerByPhone(phone);if(!c)return alert('اختر عميلاً مسجلاً أولاً');const items=opItemsList();if(!items.length)return alert('أضف منتجاً واحداً على الأقل');const total=items.reduce((s,i)=>s+i.lineTotal,0),paid=Number(document.getElementById('opPaid').value||0);db.operations.push({id:Date.now(),phone,items,product:items.map(i=>i.product).join(' + '),qty:items.reduce((s,i)=>s+i.qty,0),total,paid,invoice:document.getElementById('opInvoice').value.trim(),fitting:document.getElementById('opFitting').value,delivery:document.getElementById('opDelivery').value,notes:document.getElementById('opNotes').value.trim(),date:new Date().toISOString()});save();closeOpModal();showHistory(phone);alert('تم حفظ العملية')}
+function addOperation(){const phone=document.getElementById('opPhone').value.trim(),c=customerByPhone(phone);if(!c)return alert('اختر عميلاً مسجلاً أولاً');const items=opItemsList();if(!items.length)return alert('أضف منتجاً واحداً على الأقل');const total=items.reduce((s,i)=>s+i.lineTotal,0),paid=Number(document.getElementById('opPaid').value||0);db.operations.push({id:Date.now(),phone,items,product:items.map(i=>i.product).join(' + '),qty:items.reduce((s,i)=>s+i.qty,0),total,paid,invoice:document.getElementById('opInvoice').value.trim(),fitting:document.getElementById('opFitting').value,delivery:document.getElementById('opDelivery').value,notes:document.getElementById('opNotes').value.trim(),date:new Date().toISOString(),payments:paid>0?[{amount:paid,date:new Date().toISOString()}]:[]});save();closeOpModal();showHistory(phone);alert('تم حفظ العملية')}
 function renderRecent(){
  const phone=document.getElementById('opPhone').value.trim();
  if(!phone||document.getElementById('operation').classList.contains('hidden'))return;
@@ -235,7 +241,10 @@ function renderMeasureNames(){document.getElementById('measureNames').innerHTML=
 function addMeasure(){const v=document.getElementById('newMeasure').value.trim();if(!v)return;db.measures.push(v);save()}
 function deleteMeasure(i){if(confirm('حذف اسم القياس؟')){db.measures.splice(i,1);save()}}
 function renderMonthly(){
- const map={};db.operations.forEach(o=>{const k=o.date.slice(0,7);map[k]=map[k]||{total:0,paid:0,count:0};map[k].total+=o.total;map[k].paid+=o.paid;map[k].count++});
+ const map={};const ensure=k=>map[k]=map[k]||{total:0,paid:0,count:0};
+ db.operations.forEach(o=>{const k=String(o.date).slice(0,7);ensure(k);map[k].total+=o.total;map[k].count++;
+  const pays=Array.isArray(o.payments)&&o.payments.length?o.payments:(o.paid>0?[{amount:o.paid,date:o.date}]:[]);
+  pays.forEach(x=>{const pk=String(x.date).slice(0,7);ensure(pk);map[pk].paid+=Number(x.amount||0)})});
  const months=Object.keys(map).sort().reverse();
  const sel=document.getElementById('monthSel');
  const cur=sel?sel.value:(months[0]||'');
@@ -260,9 +269,9 @@ function payOp(id){
  const o=db.operations.find(x=>x.id===id);if(!o)return;
  const amt=Number(document.getElementById('pay-'+id).value||0);
  if(!(amt>0))return alert('اكتب مبلغ السداد');
- o.paid+=amt;save();showHistory(o.phone);alert('تم السداد');
+ if(!Array.isArray(o.payments))o.payments=o.paid>0?[{amount:o.paid,date:o.date}]:[];o.payments.push({amount:amt,date:new Date().toISOString()});o.paid=o.payments.reduce((sum,x)=>sum+Number(x.amount||0),0);save();showHistory(o.phone);alert('تم السداد');
 }
-function resetDemo(){if(confirm('إعادة البيانات التجريبية؟')){db=structuredClone(seed);save();alert('تمت الإعادة')}}
+function resetDemo(){if(confirm('إعادة البيانات التجريبية؟')){db=structuredClone(seed);normalizePayments();save();alert('تمت الإعادة')}}
 renderAll();
 </script>
 </body>
