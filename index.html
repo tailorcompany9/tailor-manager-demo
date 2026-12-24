@@ -73,7 +73,8 @@ td{font-size:16px}
 @media(max-width:640px){.schedStat b{font-size:27px}.schedStat span{font-size:11.5px}.schedSummary{padding:14px 10px 16px}}
 .opTitle{font-size:19px;font-weight:900;color:var(--ink)}
 .opCard{border-inline-start:5px solid var(--gold)}
-.opCard.readyCard{border-inline-start:5px solid #1d9e57;background:linear-gradient(180deg,#eafaf0,#fff 55%)}
+.opCard.readyCard{background:#c9f2d6;border:2px solid #1d9e57;border-inline-start:6px solid #128a47}
+.opCard.readyCard .payments{background:#e6f9ec;border-color:#8fd8ab}
 .readyBadge{background:#1d9e57;color:#fff;border-radius:99px;padding:3px 14px;font-size:13px;font-weight:900}
 #operation.flaggedPage{background:#f6c1c1;border:2px solid var(--red);border-radius:24px;padding:6px 14px;margin-top:12px}
 #operation.flaggedPage .card{background:#ffe4e4;border-color:#d92d20}
@@ -82,6 +83,11 @@ td{font-size:16px}
 .customer h3{margin:0 0 4px;font-size:20px;color:var(--ink)}
 .customer.flaggedCard{background:#ffe1e1;border:2px solid #d92d20}
 .customer.flaggedCard:hover{border-color:var(--red)}
+#operation.vipPage{background:#b9ecc9;border:2px solid #1d9e57;border-radius:24px;padding:6px 14px;margin-top:12px}
+#operation.vipPage .card{background:#dcf7e4;border-color:#1d9e57}
+.customer.vipCard{background:#c9f2d6;border:2px solid #1d9e57}
+.customer.vipCard:hover{border-color:#128a47}
+.vipBadge{background:#128a47;color:#fff;border-radius:99px;padding:3px 14px;font-size:13px;font-weight:900}
 .pill{background:var(--goldSoft);color:color-mix(in srgb,var(--gold) 62%,#000);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:800}
 .modalOverlay{position:fixed;inset:0;background:color-mix(in srgb,var(--emerald) 86%,transparent);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:18px;z-index:50}
 .modal{background:#fff;border-radius:24px;padding:22px;max-width:760px;width:100%;margin:auto;box-shadow:0 24px 60px #0007;border-top:5px solid var(--gold)}
@@ -357,8 +363,9 @@ function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
 function money(n){return Number(n||0).toFixed(3)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function lockAdmin(){document.getElementById('adminBody').classList.add('hidden');document.getElementById('pinBox').classList.remove('hidden');document.getElementById('pin').value=''}
-function show(id){document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('activeTab',b.dataset.tab===(id==='operation'?'customers':id)));if(id!=='admin')lockAdmin();if(id!=='operation')document.getElementById('operation').classList.remove('flaggedPage');['customers','schedule','operation','admin'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));window.scrollTo({top:0,behavior:'smooth'})}
+function show(id){document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('activeTab',b.dataset.tab===(id==='operation'?'customers':id)));if(id!=='admin')lockAdmin();if(id!=='operation'){document.getElementById('operation').classList.remove('flaggedPage');document.getElementById('operation').classList.remove('vipPage')}['customers','schedule','operation','admin'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));window.scrollTo({top:0,behavior:'smooth'})}
 function toggleFlag(phone){const c=customerByPhone(phone);if(!c)return;c.blacklisted=!c.blacklisted;save();renderCustomers();showHistory(phone)}
+function toggleVip(phone){const c=customerByPhone(phone);if(!c)return;c.distinguished=!c.distinguished;save();renderCustomers();showHistory(phone)}
 function findOpCustomer(){const phone=document.getElementById('opPhone').value.trim(),c=customerByPhone(phone);document.getElementById('opCustomer').textContent=c?('✅ '+c.name+' — '+c.phone):'';return c}
 function customerByPhone(p){return db.customers.find(c=>c.phone===String(p).trim())}
 function opsFor(p){return db.operations.filter(o=>o.phone===p)}
@@ -380,8 +387,8 @@ function renderCustomers(){
  const list=db.customers.filter(c=>c.phone.includes(q)||c.name.includes(q)||String(c.measureNo||'').includes(q)||String(c.measureBook||'').includes(q)||opsFor(c.phone).some(o=>String(o.measureNo||'').includes(q)||String(o.measureBook||'').includes(q)));
  document.getElementById('customerList').innerHTML=list.length?list.map(c=>{
   const ops=opsFor(c.phone),paid=ops.reduce((s,o)=>s+o.paid,0),rem=ops.reduce((s,o)=>s+(o.total-o.paid),0);
-  return `<div class="card customer${c.blacklisted?' flaggedCard':''}" onclick="showHistory('${esc(c.phone)}')">
-   <h3>${esc(c.name)}</h3><div>📞 ${esc(c.phone)}</div>
+  return `<div class="card customer${c.blacklisted?' flaggedCard':c.distinguished?' vipCard':''}" onclick="showHistory('${esc(c.phone)}')">
+   <h3>${esc(c.name)}${c.distinguished?' <span class="vipBadge">⭐ عميل مميز</span>':''}</h3><div>📞 ${esc(c.phone)}</div>
    <div class="muted">${measureLabel(c)?'الدفتر / رقم القياس: '+esc(measureLabel(c)):'القياسات مسجلة بالتفصيل'}</div>
    <div class="row" style="margin-top:8px"><span class="pill">${ops.length} عملية</span></div>
    <div class="stats" style="grid-template-columns:1fr 1fr"><div class="stat stPaid"><span>مدفوع</span><b>${money(paid)}</b></div><div class="stat stRemain${rem<=0?' zero':''}"><span>المتبقي</span><b>${money(rem)}</b></div></div>
@@ -392,8 +399,9 @@ function showHistory(phone){
  const ops=opsFor(phone);
  show('operation');
  document.getElementById('operation').classList.toggle('flaggedPage',!!c.blacklisted);
+ document.getElementById('operation').classList.toggle('vipPage',!c.blacklisted&&!!c.distinguished);
  document.getElementById('opPhone').value=phone;findOpCustomer();
- document.getElementById('customerPage').innerHTML=`<div class="card"><div class="row"><button class="alt small" onclick="show('customers')">⬅ العودة إلى العملاء</button><span class="spacer"></span><button class="${c.blacklisted?'alt':'warn'} small" onclick="toggleFlag('${esc(c.phone)}')">${c.blacklisted?'إزالة العلامة':'⚑ وضع علامة على العميل'}</button></div><h2>${esc(c.name)}</h2>
+ document.getElementById('customerPage').innerHTML=`<div class="card"><div class="row"><button class="alt small" onclick="show('customers')">⬅ العودة إلى العملاء</button><span class="spacer"></span><button class="${c.distinguished?'alt':'wa'} small" onclick="toggleVip('${esc(c.phone)}')">${c.distinguished?'إزالة تمييز العميل':'⭐ تعليم كعميل مميز'}</button> <button class="${c.blacklisted?'alt':'warn'} small" onclick="toggleFlag('${esc(c.phone)}')">${c.blacklisted?'إزالة العلامة':'⚑ وضع علامة على العميل'}</button></div><h2>${esc(c.name)}</h2>
  <div class="grid" style="margin-top:12px">
  <div><label>اسم العميل</label><input id="editCustName" value="${esc(c.name)}"></div>
  <div><label>رقم الهاتف</label><input id="editCustPhone" inputmode="tel" value="${esc(c.phone)}" oninput="checkEditDup('${esc(c.phone)}')"><div id="editDupAlert"></div></div>
@@ -819,6 +827,9 @@ const T={
 "تاريخ التعليم كجاهز:":["Marked ready on:","तैयार चिह्नित तिथि:","تیار نشان کی تاریخ:"],
 "تم تعليم العملية كجاهزة":["Operation marked as ready","ऑर्डर तैयार चिह्नित हुआ","آرڈر تیار نشان زد ہوا"],
 "تم إلغاء تعليم الجاهز":["Ready mark removed","तैयार निशान हटाया गया","تیار نشان ہٹا دیا گیا"],
+"⭐ عميل مميز":["⭐ Distinguished customer","⭐ विशिष्ट ग्राहक","⭐ ممتاز گاہک"],
+"⭐ تعليم كعميل مميز":["⭐ Mark as distinguished","⭐ विशिष्ट ग्राहक चिह्नित करें","⭐ ممتاز گاہک نشان لگائیں"],
+"إزالة تمييز العميل":["Remove distinguished mark","विशिष्ट निशान हटाएं","ممتاز نشان ہٹائیں"],
 "واتساب: رسالة يدوية":["WhatsApp: manual message","WhatsApp: अपना संदेश","WhatsApp: اپنا پیغام"],
 "مبلغ الدفعة":["Payment amount","भुगतान राशि","ادائیگی کی رقم"],
 "مدفوعة بالكامل":["Fully paid","पूरा भुगतान हो गया","مکمل ادا شدہ"],
