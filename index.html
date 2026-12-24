@@ -349,6 +349,20 @@ header .alt.small{padding:5px 11px;font-size:12px}
  .logoGet{white-space:normal;line-height:1.4}
 }
 </style>
+<style>
+/* شارة المصمم: اللوجو والرقم، و«احصل على برنامجك الخاص» تحت الرقم */
+header .designerBox{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:6px 10px;padding:8px 13px 9px;border-radius:15px;min-width:176px;max-width:none}
+header .designerBox svg{width:30px;height:30px}
+header .designerText{align-items:center;justify-content:center}
+header .logoPhone{font-size:15.5px;font-weight:900;letter-spacing:.4px;color:#fff;direction:ltr;unicode-bidi:isolate;white-space:nowrap;text-shadow:0 2px 8px #00000066}
+header .logoGet{grid-column:1/-1;font-size:12px;padding:3px 14px;white-space:nowrap}
+@media(max-width:640px){
+ header .designerBox{min-width:160px;padding:6px 10px 7px;gap:5px 8px;border-radius:13px}
+ header .designerBox svg{width:24px;height:24px}
+ header .logoPhone{font-size:13.5px}
+ header .logoGet{font-size:11px;padding:2px 11px;white-space:nowrap}
+}
+</style>
 </head>
 <body>
 <header><div class="wrap" style="padding:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
@@ -360,7 +374,7 @@ header .alt.small{padding:5px 11px;font-size:12px}
 <button class="alt small" onclick="openHelpModal()">📖 طريقة التشغيل</button>
 <div class="designerBox" aria-label="مصمم البرنامج">
 <svg viewBox="0 0 100 100" role="img" aria-label="شعار مصمم برامج"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8cf8a"/><stop offset=".55" stop-color="#c39a3f"/><stop offset="1" stop-color="#8f6b1d"/></linearGradient></defs><circle cx="50" cy="50" r="46" fill="#0a2e24" stroke="url(#lg)" stroke-width="3"/><circle cx="50" cy="50" r="39" fill="none" stroke="url(#lg)" stroke-width="1" stroke-dasharray="3 4" opacity=".8"/><path d="M36 34 L20 50 L36 66" fill="none" stroke="#f3e7c8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 34 L80 50 L64 66" fill="none" stroke="#f3e7c8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 28 L44 72" stroke="url(#lg)" stroke-width="5" stroke-linecap="round"/></svg>
-<span class="designerText"><span class="logoContact">للتواصل مع مصمم البرنامج</span><span class="logoPhone">+965 94714518</span></span>
+<span class="designerText"><span class="logoPhone" dir="ltr">+965 94714518</span></span>
 <span class="logoGet">احصل على برنامجك الخاص</span>
 </div></div>
 </div></header>
@@ -1187,7 +1201,6 @@ const T={
 "عمليات":["operations","ऑर्डर","آرڈر"],
 "مدفوع":["Paid","भुगतान","ادا شدہ"],
 "المتبقي":["Remaining","बाकी","باقی"],
-"للتواصل مع مصمم البرنامج":["Contact the program designer","प्रोग्राम डिज़ाइनर से संपर्क करें","پروگرام ڈیزائنر سے رابطہ کریں"],
 "احصل على برنامجك الخاص":["Get your own program","अपना खुद का प्रोग्राम पाएं","اپنا ذاتی پروگرام حاصل کریں"],
 "طريقة التشغيل":["How to use","उपयोग विधि","استعمال کا طریقہ"],
 "إغلاق":["Close","बंद करें","بند کریں"],
