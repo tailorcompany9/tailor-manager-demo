@@ -112,7 +112,7 @@ td{font-size:16px}
 .printSheet{height:140mm;overflow:hidden;border-bottom:1px dashed #999;padding-bottom:4mm;page-break-inside:avoid;font-family:Tahoma,Arial,sans-serif;color:#111}
 .printSheet h1{text-align:center;margin:0;font-size:22px}.printSheet h2{margin:8px 0 4px;font-size:16px;border:0;padding:0}
 .printShop{text-align:center;color:#444;margin-bottom:8px;font-size:14px}
-.printSheet table{width:100%;border-collapse:collapse}.printSheet th,.printSheet td{border:1px solid #999;padding:4px 6px;text-align:right;font-size:14px;background:#fff}
+.printSheet table{width:100%;border-collapse:collapse}.printSheet th,.printSheet td{border:1px solid #999;padding:4px 6px;text-align:start;font-size:14px;background:#fff}
 .printInfo{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:15px}
 .printCols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
 .printNotes{border:1px solid #999;padding:6px;margin-top:8px;font-size:14px;white-space:pre-wrap}
@@ -120,7 +120,7 @@ td{font-size:16px}
 .printTotals div{border:1px solid #999;padding:6px}.printThanks{text-align:center;margin-top:8px;font-size:14px}
 .printFull{font-family:Tahoma,Arial,sans-serif;color:#111}
 .printFull h1{text-align:center;margin:0;font-size:22px}.printFull h2{text-align:center;margin:6px 0;font-size:18px;border:0;padding:0}
-.printFull table{width:100%;border-collapse:collapse}.printFull th,.printFull td{border:1px solid #999;padding:5px 6px;text-align:right;font-size:13px;vertical-align:top;background:#fff}
+.printFull table{width:100%;border-collapse:collapse}.printFull th,.printFull td{border:1px solid #999;padding:5px 6px;text-align:start;font-size:13px;vertical-align:top;background:#fff}
 .printFull thead{display:table-header-group}.printFull tr{page-break-inside:avoid}
 #langSwitch{width:auto;margin:0;padding:9px 14px;border-radius:99px;background:#ffffff1f;color:var(--onPrimary);border:1px solid #ffffff59;font-size:14px;font-weight:800;cursor:pointer}
 #langSwitch option{color:#241d16}
@@ -690,6 +690,7 @@ function printSchedule(){
  </div>`;
  const area=document.getElementById('printArea');
  area.innerHTML=sheet;
+ if(window.applyLangNow)applyLangNow();
  const cleanup=()=>{area.innerHTML='';window.removeEventListener('afterprint',cleanup)};
  window.addEventListener('afterprint',cleanup);
  window.print();
@@ -716,6 +717,7 @@ function printMeasurement(id){
  </div>`;
  const area=document.getElementById('printArea');
  area.innerHTML=sheet.repeat(printCopies());
+ if(window.applyLangNow)applyLangNow();
  const cleanup=()=>{area.innerHTML='';window.removeEventListener('afterprint',cleanup)};
  window.addEventListener('afterprint',cleanup);
  window.print();
@@ -744,6 +746,7 @@ function printInvoice(id){
  </div>`;
  const area=document.getElementById('printArea');
  area.innerHTML=sheet;
+ if(window.applyLangNow)applyLangNow();
  const cleanup=()=>{area.innerHTML='';window.removeEventListener('afterprint',cleanup)};
  window.addEventListener('afterprint',cleanup);
  window.print();
@@ -797,6 +800,8 @@ const T={
 "اختر لعرض سجل العميل الكامل":["Tap to view full customer history","पूरा इतिहास देखने के लिए दबाएं","مکمل تاریخ دیکھنے کے لیے دبائیں"],
 "القياسات مسجلة بالتفصيل":["Measurements saved in detail","नाप विस्तार से दर्ज है","ناپ تفصیل سے درج ہے"],
 "الدفتر":["Book","बही","دفتر"],
+"رقم":["No.","नंबर","نمبر"],
+"دفتر":["Book","बही","دفتر"],
 "الدفتر (اختياري)":["Book (optional)","बही (वैकल्पिक)","دفتر (اختیاری)"],
 "الدفتر / رقم القياس":["Book / Measurement no.","बही / नाप नंबर","دفتر / ناپ نمبر"],
 "رقم القياس (اختياري)":["Measurement no. (optional)","नाप नंबर (वैकल्पिक)","ناپ نمبر (اختیاری)"],
@@ -999,6 +1004,7 @@ function apply(){
  if(obs)obs.observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 window.setLang=function(l){lang=l;localStorage.setItem('tailorLang',l);apply()};
+window.applyLangNow=apply;
 const _confirm=window.confirm;
 let toastTimer;
 window.alert=m=>{let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=tr(String(m));t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)};
