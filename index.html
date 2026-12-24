@@ -163,7 +163,8 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY))||structuredClon
 function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
 function money(n){return Number(n||0).toFixed(3)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function show(id){['customers','operation','admin'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));window.scrollTo({top:0,behavior:'smooth'})}
+function lockAdmin(){document.getElementById('adminBody').classList.add('hidden');document.getElementById('pinBox').classList.remove('hidden');document.getElementById('pin').value=''}
+function show(id){if(id!=='admin')lockAdmin();['customers','operation','admin'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));window.scrollTo({top:0,behavior:'smooth'})}
 function findOpCustomer(){const phone=document.getElementById('opPhone').value.trim(),c=customerByPhone(phone);document.getElementById('opCustomer').textContent=c?('✅ '+c.name+' — '+c.phone):'';return c}
 function customerByPhone(p){return db.customers.find(c=>c.phone===String(p).trim())}
 function opsFor(p){return db.operations.filter(o=>o.phone===p)}
