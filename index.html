@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مدير محل الخياطة — نموذج تجريبي</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f6f1e7;color:#241d16}
+header{background:#173f35;color:#fff;padding:18px}.wrap{max-width:1100px;margin:auto;padding:16px}
+h1{margin:0;font-size:28px}.sub{opacity:.85;margin-top:5px}.badge{display:inline-block;background:#f2c14e;color:#241d16;border-radius:99px;padding:3px 10px;font-weight:700;font-size:13px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}button{border:0;border-radius:12px;padding:12px 16px;background:#173f35;color:#fff;font-weight:700;cursor:pointer;font-size:16px}
+button.alt{background:#e7dcc8;color:#241d16}button.warn{background:#a63d2f}button.small{padding:8px 11px;font-size:14px}
+.card{background:#fff;border:1px solid #e2d5bd;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 3px 14px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbbfa7;border-radius:12px;font-size:16px;background:#fff;margin:5px 0 12px}
+label{font-weight:700}.muted{color:#756a5c}.money{font-size:22px;font-weight:800}.paid{color:#177245}.remain{color:#b42318}
+table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #eee;text-align:right}
+.hidden{display:none}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.spacer{flex:1}
+.customer{cursor:pointer}.customer:hover{border-color:#173f35}.pill{background:#eef5f1;border-radius:99px;padding:3px 9px;font-size:13px}
+@media(max-width:640px){h1{font-size:23px}button{flex:1}.wrap{padding:10px}}
+</style>
+</head>
+<body>
+<header><div class="wrap" style="padding:0">
+<h1 id="shopName">محل الخياطة</h1>
+<div class="sub"><span id="shopPhone"></span> · <span class="badge">نموذج تجريبي — بيانات تجريبية</span></div>
+</div></header>
+
+<main class="wrap">
+<nav>
+<button onclick="show('customers')">العملاء</button>
+<button onclick="show('operation')">عملية جديدة</button>
+<button class="alt" onclick="show('admin')">الإدارة 🔒</button>
+</nav>
+
+<section id="customers">
+<div class="card">
+<h2>بحث برقم التليفون</h2>
+<input id="search" placeholder="اكتب رقم التليفون أو الاسم" oninput="renderCustomers()">
+<div id="customerList" class="grid"></div>
+</div>
+
+<div class="card">
+<h2>إضافة عميل</h2>
+<div class="grid">
+<div><label>اسم العميل</label><input id="cName" placeholder="مثال: محمد أحمد"></div>
+<div><label>رقم التليفون *</label><input id="cPhone" inputmode="tel" placeholder="مثال: 90000000"></div>
+<div><label>رقم القياس (اختياري)</label><input id="cMeasureNo" placeholder="مثال: 125"></div>
+</div>
+<h3>أو تسجيل القياس نفسه</h3>
+<div id="measureFields" class="grid"></div>
+<button onclick="addCustomer()">حفظ العميل</button>
+</div>
+
+<div id="history"></div>
+</section>
+
+<section id="operation" class="hidden">
+<div class="card">
+<h2>عملية / فاتورة جديدة</h2>
+<label>تليفون العميل *</label>
+<input id="opPhone" inputmode="tel" placeholder="اكتب التليفون وسيظهر العميل" oninput="findOpCustomer()">
+<div id="opCustomer" class="muted">لم يتم اختيار عميل بعد</div>
+<div class="grid">
+<div><label>المنتج</label><select id="opProduct" onchange="calcOp()"></select></div>
+<div><label>العدد</label><input id="opQty" type="number" min="1" value="1" oninput="calcOp()"></div>
+<div><label>رقم الفاتورة (اختياري)</label><input id="opInvoice" placeholder="اتركه فارغاً إن لم يوجد"></div>
+<div><label>تاريخ البروفة</label><input id="opFitting" type="date"></div>
+<div><label>تاريخ الاستلام</label><input id="opDelivery" type="date"></div>
+<div><label>المدفوع الآن</label><input id="opPaid" type="number" min="0" step="0.001" value="0" oninput="calcOp()"></div>
+</div>
+<label>ملاحظات</label><textarea id="opNotes" rows="2"></textarea>
+<div class="row"><span>الإجمالي: <b id="opTotal">0.000</b> د.ك</span><span>الباقي: <b id="opRemain" class="remain">0.000</b> د.ك</span></div>
+<br><button onclick="addOperation()">حفظ العملية</button>
+</div>
+<div class="card"><h2>آخر العمليات</h2><div id="recentOps"></div></div>
+</section>
+
+<section id="admin" class="hidden">
+<div class="card" id="pinBox">
+<h2>صفحة الإدارة</h2>
+<p class="muted">الرقم السري التجريبي: <b>1234</b></p>
+<label>الرقم السري</label><input id="pin" type="password" inputmode="numeric" placeholder="1234">
+<button onclick="unlock()">دخول الإدارة</button>
+</div>
+
+<div id="adminBody" class="hidden">
+<div class="card">
+<h2>إعدادات المحل</h2>
+<div class="grid">
+<div><label>اسم المحل</label><input id="setShop"></div>
+<div><label>رقم تليفون المحل</label><input id="setPhone"></div>
+</div>
+<button onclick="saveSettings()">حفظ الإعدادات</button>
+</div>
+
+<div class="card">
+<h2>المنتجات والأسعار</h2>
+<div id="products"></div>
+<div class="grid">
+<div><label>منتج جديد</label><input id="newProduct" placeholder="مثال: دشداشة"></div>
+<div><label>السعر</label><input id="newPrice" type="number" min="0" step="0.001"></div>
+</div>
+<button onclick="addProduct()">إضافة منتج</button>
+</div>
+
+<div class="card">
+<h2>أسماء القياسات</h2>
+<p class="muted">المدير يحدد أسماء القياس التي تظهر عند إضافة عميل.</p>
+<div id="measureNames"></div>
+<div class="row"><input id="newMeasure" placeholder="مثال: الرقبة" style="flex:1"><button onclick="addMeasure()">إضافة قياس</button></div>
+</div>
+
+<div class="card">
+<h2>الإيراد الشهري</h2>
+<div id="monthly"></div>
+</div>
+
+<div class="card">
+<h2>بيانات النموذج</h2>
+<button class="warn" onclick="resetDemo()">إعادة البيانات التجريبية</button>
+</div>
+</div>
+</section>
+</main>
+
+<script>
+const KEY='tailor-manager-demo-v1';
+const seed={
+ shop:{name:'خياط الرجل الكريم — نموذج',phone:'90000000'},
+ products:[{name:'دشداشة',price:18},{name:'بدلة',price:45},{name:'تصليح',price:5},{name:'سروال',price:8}],
+ measures:['الرقبة','الزند','الصدر','الطول','الكم'],
+ customers:[
+  {id:1,name:'عميل تجريبي ١',phone:'90000001',measureNo:'125',measurements:{'الرقبة':'15','الزند':'24','الصدر':'42','الطول':'58','الكم':'24'}},
+  {id:2,name:'عميل تجريبي ٢',phone:'90000002',measureNo:'',measurements:{'الرقبة':'16','الصدر':'44','الطول':'60'}}
+ ],
+ operations:[
+  {id:1,phone:'90000001',product:'دشداشة',qty:2,total:36,paid:20,invoice:'1001',fitting:'',delivery:'',notes:'بيانات تجريبية',date:new Date().toISOString()},
+  {id:2,phone:'90000002',product:'تصليح',qty:1,total:5,paid:5,invoice:'',fitting:'',delivery:'',notes:'بيانات تجريبية',date:new Date().toISOString()}
+ ]
+};
+let db=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch{return structuredClone(seed)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function money(n){return Number(n||0).toFixed(3)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function show(id){['customers','operation','admin'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));window.scrollTo({top:0,behavior:'smooth'})}
+function customerByPhone(p){return db.customers.find(c=>c.phone===String(p).trim())}
+function opsFor(p){return db.operations.filter(o=>o.phone===p)}
+function renderAll(){
+ document.getElementById('shopName').textContent=db.shop.name;
+ document.getElementById('shopPhone').textContent=db.shop.phone;
+ document.getElementById('setShop').value=db.shop.name;
+ document.getElementById('setPhone').value=db.shop.phone;
+ renderMeasureFields();renderCustomers();renderProducts();renderMeasureNames();renderMonthly();renderRecent();calcOp();
+}
+function renderMeasureFields(){
+ document.getElementById('measureFields').innerHTML=db.measures.map(m=>`<div><label>${esc(m)}</label><input data-measure="${esc(m)}" placeholder="${esc(m)}"></div>`).join('');
+}
+function renderCustomers(){
+ const q=document.getElementById('search').value.trim();
+ const list=db.customers.filter(c=>!q||c.phone.includes(q)||c.name.includes(q));
+ document.getElementById('customerList').innerHTML=list.length?list.map(c=>{
+  const ops=opsFor(c.phone),paid=ops.reduce((s,o)=>s+o.paid,0),rem=ops.reduce((s,o)=>s+(o.total-o.paid),0);
+  return `<div class="card customer" onclick="showHistory('${esc(c.phone)}')">
+   <h3>${esc(c.name)}</h3><div>📞 ${esc(c.phone)}</div>
+   <div class="muted">${c.measureNo?'رقم القياس: '+esc(c.measureNo):'القياس مسجل بالتفصيل'}</div>
+   <div class="row"><span class="pill">${ops.length} عملية</span><span class="paid">مدفوع ${money(paid)}</span><span class="remain">باقي ${money(rem)}</span></div>
+   <p class="muted">اضغط لعرض تاريخ العميل كله</p></div>`}).join(''):'<p>لا يوجد عميل مطابق</p>';
+}
+function showHistory(phone){
+ const c=customerByPhone(phone),ops=opsFor(phone);
+ const meas=Object.entries(c.measurements||{}).filter(([,v])=>v).map(([k,v])=>`<span class="pill">${esc(k)}: ${esc(v)}</span>`).join(' ');
+ document.getElementById('history').innerHTML=`<div class="card"><h2>تاريخ ${esc(c.name)}</h2>
+ <p>📞 ${esc(c.phone)} ${c.measureNo?'· رقم القياس '+esc(c.measureNo):''}</p><p>${meas||'لا توجد قياسات مفصلة'}</p>
+ <button class="small" onclick="newOpFor('${esc(c.phone)}')">عملية جديدة لهذا العميل</button>
+ ${ops.length?`<table><tr><th>التاريخ</th><th>المنتج</th><th>فاتورة</th><th>الإجمالي</th><th>المدفوع</th><th>الباقي</th></tr>
+ ${ops.slice().reverse().map(o=>`<tr><td>${new Date(o.date).toLocaleDateString('ar-KW')}</td><td>${esc(o.product)} × ${o.qty}</td><td>${esc(o.invoice||'—')}</td><td>${money(o.total)}</td><td class="paid">${money(o.paid)}</td><td class="remain">${money(o.total-o.paid)}</td></tr>`).join('')}</table>`:'<p>لا توجد عمليات بعد</p>'}
+ </div>`;
+ document.getElementById('history').scrollIntoView({behavior:'smooth'});
+}
+function addCustomer(){
+ const name=document.getElementById('cName').value.trim(),phone=document.getElementById('cPhone').value.trim();
+ if(!name||!phone)return alert('اكتب اسم العميل ورقم التليفون');
+ if(customerByPhone(phone))return alert('رقم التليفون مسجل من قبل');
+ const measurements={};document.querySelectorAll('[data-measure]').forEach(i=>{if(i.value.trim())measurements[i.dataset.measure]=i.value.trim()});
+ db.customers.unshift({id:Date.now(),name,phone,measureNo:document.getElementById('cMeasureNo').value.trim(),measurements});
+ save();alert('تم حفظ العميل');showHistory(phone);
+}
+function newOpFor(phone){show('operation');document.getElementById('opPhone').value=phone;findOpCustomer()}
+function findOpCustomer(){
+ const c=customerByPhone(document.getElementById('opPhone').value.trim());
+ document.getElementById('opCustomer').innerHTML=c?`✅ ${esc(c.name)} — ${esc(c.phone)}`:'لم يتم اختيار عميل بعد';
+}
+function renderProducts(){
+ document.getElementById('opProduct').innerHTML=db.products.map((p,i)=>`<option value="${i}">${esc(p.name)} — ${money(p.price)} د.ك</option>`).join('');
+ document.getElementById('products').innerHTML=db.products.map((p,i)=>`<div class="row"><b style="flex:1">${esc(p.name)}</b><span>${money(p.price)} د.ك</span><button class="small warn" onclick="deleteProduct(${i})">حذف</button></div>`).join('');
+}
+function calcOp(){
+ const p=db.products[Number(document.getElementById('opProduct').value||0)]||{price:0};
+ const total=p.price*Math.max(1,Number(document.getElementById('opQty').value||1));
+ const paid=Number(document.getElementById('opPaid').value||0);
+ document.getElementById('opTotal').textContent=money(total);
+ document.getElementById('opRemain').textContent=money(total-paid);
+ return total;
+}
+function addOperation(){
+ const phone=document.getElementById('opPhone').value.trim(),c=customerByPhone(phone);
+ if(!c)return alert('اكتب تليفون عميل مسجل أولاً');
+ const p=db.products[Number(document.getElementById('opProduct').value)],qty=Math.max(1,Number(document.getElementById('opQty').value||1));
+ const total=p.price*qty,paid=Number(document.getElementById('opPaid').value||0);
+ db.operations.push({id:Date.now(),phone,product:p.name,qty,total,paid,invoice:document.getElementById('opInvoice').value.trim(),fitting:document.getElementById('opFitting').value,delivery:document.getElementById('opDelivery').value,notes:document.getElementById('opNotes').value.trim(),date:new Date().toISOString()});
+ save();alert('تم حفظ العملية');
+}
+function renderRecent(){
+ document.getElementById('recentOps').innerHTML=db.operations.slice().reverse().slice(0,10).map(o=>{
+ const c=customerByPhone(o.phone);return `<div class="row"><b>${esc(c?c.name:o.phone)}</b><span>${esc(o.product)} × ${o.qty}</span><span class="spacer"></span><span>${money(o.total)} د.ك</span><span class="remain">باقي ${money(o.total-o.paid)}</span></div>`}).join('')||'لا توجد عمليات';
+}
+function unlock(){
+ if(document.getElementById('pin').value!=='1234')return alert('الرقم السري غير صحيح');
+ document.getElementById('pinBox').classList.add('hidden');document.getElementById('adminBody').classList.remove('hidden');
+}
+function saveSettings(){db.shop.name=document.getElementById('setShop').value.trim()||db.shop.name;db.shop.phone=document.getElementById('setPhone').value.trim();save();alert('تم حفظ الإعدادات')}
+function addProduct(){const name=document.getElementById('newProduct').value.trim(),price=Number(document.getElementById('newPrice').value);if(!name||!(price>=0))return alert('اكتب المنتج والسعر');db.products.push({name,price});save()}
+function deleteProduct(i){if(confirm('حذف المنتج؟')){db.products.splice(i,1);save()}}
+function renderMeasureNames(){document.getElementById('measureNames').innerHTML=db.measures.map((m,i)=>`<div class="row"><b style="flex:1">${esc(m)}</b><button class="small warn" onclick="deleteMeasure(${i})">حذف</button></div>`).join('')}
+function addMeasure(){const v=document.getElementById('newMeasure').value.trim();if(!v)return;db.measures.push(v);save()}
+function deleteMeasure(i){if(confirm('حذف اسم القياس؟')){db.measures.splice(i,1);save()}}
+function renderMonthly(){
+ const map={};db.operations.forEach(o=>{const k=o.date.slice(0,7);map[k]=map[k]||{total:0,paid:0,count:0};map[k].total+=o.total;map[k].paid+=o.paid;map[k].count++});
+ document.getElementById('monthly').innerHTML=`<table><tr><th>الشهر</th><th>عمليات</th><th>الإيراد</th><th>المدفوع</th><th>الباقي</th></tr>
+ ${Object.entries(map).sort().reverse().map(([k,v])=>`<tr><td>${k}</td><td>${v.count}</td><td>${money(v.total)}</td><td class="paid">${money(v.paid)}</td><td class="remain">${money(v.total-v.paid)}</td></tr>`).join('')}</table>`;
+}
+function resetDemo(){if(confirm('إعادة البيانات التجريبية؟')){db=structuredClone(seed);save();alert('تمت الإعادة')}}
+renderAll();
+</script>
+</body>
+</html>
