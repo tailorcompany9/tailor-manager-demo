@@ -722,7 +722,7 @@ function printSchedule(){
   const c=customerByPhone(o.phone);
   const types=[inRange(o.fitting)?'موعد بروفة: '+esc(o.fitting):'',inRange(o.delivery)?'موعد استلام: '+esc(o.delivery):''].filter(Boolean).join('<br>');
   const products=o.items&&o.items.length?o.items.map(x=>esc(x.product)+' × '+esc(x.qty)).join(' + '):esc(o.product||'')+' × '+esc(o.qty||1);
-  return `<tr><td>${i+1}</td><td><b>${esc(c?c.name:'')}</b></td><td>${esc(o.phone)}</td><td>${esc(measureLabel(o)||'—')}</td><td>${types}</td><td>${products}</td><td>${qtyOf(o)}</td><td style="min-width:70px"></td><td style="min-width:70px"></td><td>${esc(o.notes||'')}</td></tr>`;
+  return `<tr><td>${i+1}</td><td><b>${esc(c?c.name:'')}</b></td><td>${esc(o.phone)}</td><td>${esc(measureLabel(o)||'—')}</td><td>${types}</td><td>${products}</td><td>${qtyOf(o)}</td><td style="min-width:70px"></td><td style="min-width:70px"></td><td style="min-width:110px"></td></tr>`;
  }).join('');
  const sheet=`<div class="printFull">
  <h1>${esc(db.shop.name)}</h1><div class="printShop">${esc(db.shop.phone||'')}</div>
