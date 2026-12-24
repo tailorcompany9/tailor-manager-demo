@@ -624,14 +624,14 @@ function printSchedule(){
   const c=customerByPhone(o.phone);
   const types=[o.fitting===day?'موعد بروفة':'',o.delivery===day?'موعد استلام':''].filter(Boolean).join(' + ');
   const products=o.items&&o.items.length?o.items.map(x=>esc(x.product)+' × '+esc(x.qty)).join(' + '):esc(o.product||'')+' × '+esc(o.qty||1);
-  return `<tr><td>${i+1}</td><td><b>${esc(c?c.name:'')}</b></td><td>${esc(o.phone)}</td><td>${types}</td><td>${products}</td><td>${qtyOf(o)}</td><td style="min-width:70px"></td><td style="min-width:70px"></td><td class="remain${o.total-o.paid<=0?' zero':''}">${money(o.total-o.paid)} د.ك</td><td>${esc(o.notes||'')}</td></tr>`;
+  return `<tr><td>${i+1}</td><td><b>${esc(c?c.name:'')}</b></td><td>${esc(o.phone)}</td><td>${esc(c&&c.measureNo?c.measureNo:'—')}</td><td>${types}</td><td>${products}</td><td>${qtyOf(o)}</td><td style="min-width:70px"></td><td style="min-width:70px"></td><td>${esc(o.notes||'')}</td></tr>`;
  }).join('');
  const sheet=`<div class="printFull">
  <h1>${esc(db.shop.name)}</h1><div class="printShop">${esc(db.shop.phone||'')}</div>
  <h2>كشف مواعيد البروفة والاستلام</h2>
  <div class="printInfo" style="margin-bottom:8px"><div><b>التاريخ:</b> ${esc(day)}</div><div><b>إجمالي عدد القطع:</b> ${totalPieces}</div>
  <div><b>عدد مواعيد البروفة:</b> ${fittingCount}</div><div><b>عدد مواعيد الاستلام:</b> ${deliveryCount}</div></div>
- ${list.length?`<table><thead><tr><th>#</th><th>اسم العميل</th><th>رقم الهاتف</th><th>نوع الموعد</th><th>المنتجات</th><th>عدد القطع</th><th>خياط</th><th>قصّاص</th><th>المتبقي</th><th>ملاحظات</th></tr></thead><tbody>${rows}</tbody></table>`:'<p style="text-align:center">لا توجد مواعيد بروفة أو استلام في هذا التاريخ</p>'}
+ ${list.length?`<table><thead><tr><th>#</th><th>اسم العميل</th><th>رقم الهاتف</th><th>رقم القياس</th><th>نوع الموعد</th><th>المنتجات</th><th>عدد القطع</th><th>خياط</th><th>قصّاص</th><th>ملاحظات</th></tr></thead><tbody>${rows}</tbody></table>`:'<p style="text-align:center">لا توجد مواعيد بروفة أو استلام في هذا التاريخ</p>'}
  </div>`;
  const area=document.getElementById('printArea');
  area.innerHTML=sheet;
