@@ -9,7 +9,7 @@
 header{background:#173f35;color:#fff;padding:18px}.wrap{max-width:1100px;margin:auto;padding:16px}
 h1{margin:0;font-size:28px}.sub{opacity:.85;margin-top:5px}.badge{display:inline-block;background:#f2c14e;color:#241d16;border-radius:99px;padding:3px 10px;font-weight:700;font-size:13px}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}button{border:0;border-radius:12px;padding:12px 16px;background:#173f35;color:#fff;font-weight:700;cursor:pointer;font-size:16px}
-button.alt{background:#e7dcc8;color:#241d16}button.warn{background:#a63d2f}button.small{padding:8px 11px;font-size:14px}
+button.alt{background:#e7dcc8;color:#241d16}button.warn{background:#a63d2f}button.small{padding:8px 11px;font-size:14px}button.wa{background:#1faa55}
 .card{background:#fff;border:1px solid #e2d5bd;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 3px 14px #0001}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 input,select,textarea{width:100%;padding:12px;border:1px solid #cbbfa7;border-radius:12px;font-size:16px;background:#fff;margin:5px 0 12px}
@@ -126,6 +126,13 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <div class="row"><span>الإجمالي: <b id="opTotal">0.000</b> د.ك</span><span>الباقي: <b id="opRemain" class="remain">0.000</b> د.ك</span></div>
 <br><button onclick="addOperation()">حفظ العملية</button>
 </div></div>
+<div id="waModal" class="modalOverlay hidden" onclick="if(event.target===this)closeWaModal()">
+<div class="modal">
+<div class="row"><h2 style="margin:0">رسالة واتساب يدوية</h2><span class="spacer"></span><button class="alt small" onclick="closeWaModal()">إغلاق ✕</button></div>
+<p class="muted" id="waTo"></p>
+<label>اكتب الرسالة</label><textarea id="waText" rows="5" placeholder="اكتب رسالتك هنا..."></textarea>
+<button class="wa" onclick="sendManualWa()">فتح واتساب وإرسال</button>
+</div></div>
 </main>
 
 <script>
@@ -200,6 +207,7 @@ function renderCustomerOps(phone){
  ${o.fitting?`<div class="muted">البروفة: ${esc(o.fitting)}</div>`:''}
  ${o.delivery?`<div class="muted">الاستلام: ${esc(o.delivery)}</div>`:''}
  ${o.notes?`<div class="muted">${esc(o.notes)}</div>`:''}
+ <div class="row" style="margin:10px 0"><button class="wa small" onclick="sendWa(${o.id},'fitting')">واتساب: بروفة جاهزة</button><button class="wa small" onclick="sendWa(${o.id},'pickup')">واتساب: استلام جاهز</button><button class="alt small" onclick="openWaModal(${o.id})">واتساب: رسالة يدوية</button></div>
  ${o.total-o.paid>0?`<div class="row"><input id="pay-${o.id}" type="number" min="0" step="0.001" placeholder="مبلغ السداد" style="flex:1"><button class="small" onclick="payOp(${o.id})">سداد</button></div>`:'<p class="paid">مسددة بالكامل ✅</p>'}
  </div>`).join(''):'<p>لا توجد عمليات بعد لهذا الزبون</p>';
 }
@@ -216,7 +224,7 @@ function addCustomer(){
 }
 function openOpModal(phone){document.getElementById('opPhone').value=phone;findOpCustomer();document.getElementById('opItems').innerHTML='';addItemRow();document.getElementById('opInvoice').value='';document.getElementById('opFitting').value='';document.getElementById('opDelivery').value='';document.getElementById('opPaid').value=0;document.getElementById('opNotes').value='';calcOp();document.getElementById('opModal').classList.remove('hidden')}
 function closeOpModal(){document.getElementById('opModal').classList.add('hidden')}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeOpModal();closeCustModal()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeOpModal();closeCustModal();closeWaModal()}});
 function removeItemRow(btn){if(document.querySelectorAll('#opItems .itemRow').length<=1)return alert('لازم منتج واحد على الأقل');btn.parentElement.remove();calcOp()}
 function addItemRow(){const d=document.createElement('div');d.className='itemRow';d.innerHTML=`<div><label>المنتج</label><select class="opItemProduct" onchange="calcOp()">${db.products.map((p,i)=>`<option value="${i}">${esc(p.name)} — ${money(p.price)} د.ك</option>`).join('')}</select></div><div><label>العدد</label><input class="opItemQty" type="number" min="1" value="1" oninput="calcOp()"></div><button class="warn small" onclick="removeItemRow(this)">حذف</button>`;document.getElementById('opItems').appendChild(d);calcOp()}
 function renderProducts(){
@@ -271,6 +279,17 @@ function payOp(id){
  if(!(amt>0))return alert('اكتب مبلغ السداد');
  if(!Array.isArray(o.payments))o.payments=o.paid>0?[{amount:o.paid,date:o.date}]:[];o.payments.push({amount:amt,date:new Date().toISOString()});o.paid=o.payments.reduce((sum,x)=>sum+Number(x.amount||0),0);save();showHistory(o.phone);alert('تم السداد');
 }
+let waOpId=null;
+function waNumber(phone){let d=String(phone||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.length===8)d='965'+d;return d}
+function openWaLink(phone,text){window.open('https://wa.me/'+waNumber(phone)+'?text='+encodeURIComponent(text),'_blank')}
+function sendWa(id,type){const o=db.operations.find(x=>x.id===id);if(!o)return;const c=customerByPhone(o.phone);const name=c?c.name:'';const shop=db.shop.name;const inv=o.invoice?(' رقم الفاتورة: '+o.invoice+'.'):'';
+ const text=type==='fitting'
+  ?`هلا ${name}، بروفتك جاهزة. حياك الله تعال قِسها، وبعد ما تأكّدها نكمّل خياطة باقي الخامات.${inv} ${shop}`
+  :`هلا ${name}، دشاديشك جاهزة للاستلام.${inv} حياك الله. ${shop}`;
+ openWaLink(o.phone,text)}
+function openWaModal(id){const o=db.operations.find(x=>x.id===id);if(!o)return;waOpId=id;const c=customerByPhone(o.phone);document.getElementById('waTo').textContent='إلى: '+((c?c.name+' — ':'')+o.phone);document.getElementById('waText').value='';document.getElementById('waModal').classList.remove('hidden');document.getElementById('waText').focus()}
+function closeWaModal(){document.getElementById('waModal').classList.add('hidden')}
+function sendManualWa(){const o=db.operations.find(x=>x.id===waOpId);if(!o)return;const text=document.getElementById('waText').value.trim();if(!text)return alert('اكتب الرسالة أولاً');closeWaModal();openWaLink(o.phone,text)}
 function resetDemo(){if(confirm('إعادة البيانات التجريبية؟')){db=structuredClone(seed);normalizePayments();save();alert('تمت الإعادة')}}
 renderAll();
 </script>
