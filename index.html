@@ -141,8 +141,8 @@ input[type=color]{height:52px;padding:5px;cursor:pointer;background:#fff}
 
 <section id="customers">
 <div class="card">
-<div class="row"><h2 style="margin:0">البحث برقم الهاتف</h2><span class="spacer"></span><button onclick="openCustModal()">➕ إضافة عميل جديد</button></div>
-<input id="search" placeholder="أدخل رقم الهاتف أو الاسم" oninput="renderCustomers()" style="margin-top:12px">
+<div class="row"><h2 style="margin:0">البحث عن عميل</h2><span class="spacer"></span><button onclick="openCustModal()">➕ إضافة عميل جديد</button></div>
+<input id="search" placeholder="أدخل رقم الهاتف أو الاسم أو رقم القياس" oninput="renderCustomers()" style="margin-top:12px">
 <div id="customerList" class="grid"></div>
 </div>
 </section>
@@ -374,8 +374,8 @@ function renderMeasureFields(){
 }
 function renderCustomers(){
  const q=document.getElementById('search').value.trim();
- if(!q){document.getElementById('customerList').innerHTML='<p class="muted">أدخل رقم الهاتف أو الاسم لعرض العميل المطلوب</p>';return}
- const list=db.customers.filter(c=>c.phone.includes(q)||c.name.includes(q));
+ if(!q){document.getElementById('customerList').innerHTML='<p class="muted">أدخل رقم الهاتف أو الاسم أو رقم القياس لعرض العميل المطلوب</p>';return}
+ const list=db.customers.filter(c=>c.phone.includes(q)||c.name.includes(q)||String(c.measureNo||'').includes(q)||String(c.measureBook||'').includes(q)||opsFor(c.phone).some(o=>String(o.measureNo||'').includes(q)||String(o.measureBook||'').includes(q)));
  document.getElementById('customerList').innerHTML=list.length?list.map(c=>{
   const ops=opsFor(c.phone),paid=ops.reduce((s,o)=>s+o.paid,0),rem=ops.reduce((s,o)=>s+(o.total-o.paid),0);
   return `<div class="card customer${c.blacklisted?' flaggedCard':''}" onclick="showHistory('${esc(c.phone)}')">
@@ -757,10 +757,10 @@ const T={
 "قصّاص":["Cutter","कटर","کٹر"],
 "لا توجد مواعيد بروفة أو استلام في هذا التاريخ":["No fitting or pickup appointments on this date","इस तारीख पर कोई फिटिंग या डिलीवरी अपॉइंटमेंट नहीं","اس تاریخ پر کوئی فٹنگ یا وصولی ملاقات نہیں"],
 "الإدارة":["Admin","प्रबंधन","انتظامیہ"],
-"البحث برقم الهاتف":["Search by phone number","फ़ोन नंबर से खोजें","فون نمبر سے تلاش"],
+"البحث عن عميل":["Search customers","ग्राहक खोजें","گاہک تلاش کریں"],
 "إضافة عميل جديد":["Add new customer","नया ग्राहक जोड़ें","نیا گاہک شامل کریں"],
-"أدخل رقم الهاتف أو الاسم لعرض العميل المطلوب":["Type the phone number or name to show the customer","ग्राहक देखने के लिए फ़ोन नंबर या नाम लिखें","گاہک دیکھنے کے لیے فون نمبر یا نام لکھیں"],
-"أدخل رقم الهاتف أو الاسم":["Type phone number or name","फ़ोन नंबर या नाम लिखें","فون نمبر یا نام لکھیں"],
+"أدخل رقم الهاتف أو الاسم أو رقم القياس لعرض العميل المطلوب":["Type the phone number, name or measurement no. to show the customer","ग्राहक देखने के लिए फ़ोन नंबर, नाम या नाप नंबर लिखें","گاہک دیکھنے کے لیے فون نمبر، نام یا ناپ نمبر لکھیں"],
+"أدخل رقم الهاتف أو الاسم أو رقم القياس":["Type phone number, name or measurement no.","फ़ोन नंबर, नाम या नाप नंबर लिखें","فون نمبر، نام یا ناپ نمبر لکھیں"],
 "لا يوجد عميل مطابق":["No matching customer","कोई मिलता-जुलता ग्राहक नहीं","کوئی ملتا جلتا گاہک نہیں"],
 "اختر لعرض سجل العميل الكامل":["Tap to view full customer history","पूरा इतिहास देखने के लिए दबाएं","مکمل تاریخ دیکھنے کے لیے دبائیں"],
 "القياسات مسجلة بالتفصيل":["Measurements saved in detail","नाप विस्तार से दर्ज है","ناپ تفصیل سے درج ہے"],
