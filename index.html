@@ -9,7 +9,7 @@
 header{background:#173f35;color:#fff;padding:18px}.wrap{max-width:1100px;margin:auto;padding:16px}
 h1{margin:0;font-size:28px}.sub{opacity:.85;margin-top:5px}.badge{display:inline-block;background:#f2c14e;color:#241d16;border-radius:99px;padding:3px 10px;font-weight:700;font-size:13px}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}button{border:0;border-radius:12px;padding:12px 16px;background:#173f35;color:#fff;font-weight:700;cursor:pointer;font-size:16px}
-button.alt{background:#e7dcc8;color:#241d16}button.warn{background:#a63d2f}button.small{padding:8px 11px;font-size:14px}button.wa{background:#1faa55}
+button.alt{background:#e7dcc8;color:#241d16}nav button{background:#e7dcc8;color:#241d16}nav button.activeTab{background:#173f35;color:#fff}button.warn{background:#a63d2f}button.small{padding:8px 11px;font-size:14px}button.wa{background:#1faa55}
 .card{background:#fff;border:1px solid #e2d5bd;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 3px 14px #0001}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 input,select,textarea{width:100%;padding:12px;border:1px solid #cbbfa7;border-radius:12px;font-size:16px;background:#fff;margin:5px 0 12px}
@@ -50,9 +50,9 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 
 <main class="wrap">
 <nav>
-<button onclick="show('customers')">العملاء</button>
-<button class="alt" onclick="show('schedule')">المواعيد</button>
-<button class="alt" onclick="show('admin')">الإدارة 🔒</button>
+<button data-tab="customers" class="activeTab" onclick="show('customers')">العملاء</button>
+<button data-tab="schedule" onclick="show('schedule')">المواعيد</button>
+<button data-tab="admin" onclick="show('admin')">الإدارة 🔒</button>
 </nav>
 
 <section id="customers">
@@ -216,7 +216,7 @@ function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
 function money(n){return Number(n||0).toFixed(3)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function lockAdmin(){document.getElementById('adminBody').classList.add('hidden');document.getElementById('pinBox').classList.remove('hidden');document.getElementById('pin').value=''}
-function show(id){if(id!=='admin')lockAdmin();if(id!=='operation')document.getElementById('operation').classList.remove('flaggedPage');['customers','schedule','operation','admin'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));window.scrollTo({top:0,behavior:'smooth'})}
+function show(id){document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('activeTab',b.dataset.tab===(id==='operation'?'customers':id)));if(id!=='admin')lockAdmin();if(id!=='operation')document.getElementById('operation').classList.remove('flaggedPage');['customers','schedule','operation','admin'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));window.scrollTo({top:0,behavior:'smooth'})}
 function toggleFlag(phone){const c=customerByPhone(phone);if(!c)return;c.blacklisted=!c.blacklisted;save();renderCustomers();showHistory(phone)}
 function findOpCustomer(){const phone=document.getElementById('opPhone').value.trim(),c=customerByPhone(phone);document.getElementById('opCustomer').textContent=c?('✅ '+c.name+' — '+c.phone):'';return c}
 function customerByPhone(p){return db.customers.find(c=>c.phone===String(p).trim())}
