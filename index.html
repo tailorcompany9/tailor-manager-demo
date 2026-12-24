@@ -249,6 +249,7 @@ input[type=color]{height:52px;padding:5px;cursor:pointer;background:#fff}
 <button class="alt" onclick="addItemRow()">➕ إضافة منتج آخر</button>
 <div class="grid" style="margin-top:12px">
 <div><label>رقم الفاتورة (اختياري)</label><input id="opInvoice" placeholder="يُترك فارغاً عند عدم توفره"></div>
+<div><label>الدفتر (اختياري)</label><input id="opMeasureBook" placeholder="يُترك فارغاً عند عدم توفره"></div>
 <div><label>رقم القياس (اختياري)</label><input id="opMeasureNo" placeholder="يُترك فارغاً عند عدم توفره"></div>
 <div><label>موعد البروفة</label><input id="opFitting" type="date"></div>
 <div><label>تاريخ الاستلام</label><input id="opDelivery" type="date"></div>
@@ -389,6 +390,7 @@ function showHistory(phone){
  <button onclick="saveMeasurements('${esc(c.phone)}')">حفظ القياسات والملاحظات</button> <button onclick="openOpModal('${esc(c.phone)}')">➕ عملية جديدة</button></div>`;
  renderCustomerOps(phone);
 }
+function measureLabel(o){const parts=[];if(o.measureBook)parts.push('دفتر '+o.measureBook);if(o.measureNo)parts.push('رقم '+o.measureNo);return parts.join(' — ')}
 function opCard(o,src){
  const payId='pay-'+src+'-'+o.id;
  return `<div class="card opCard">
@@ -397,7 +399,7 @@ function opCard(o,src){
  <div class="muted">📅 تاريخ تسجيل العملية: <b>${fmtDateTime(o.date)}</b></div>
  <div class="payments"><b>الدفعات المسجلة</b>${(o.payments&&o.payments.length)?o.payments.map((x,i)=>`<div class="paymentLine"><span>دفعة ${i+1}: <b class="paid">${money(x.amount)} د.ك</b></span><span class="muted">📅 ${fmtDateTime(x.date)}</span></div>`).join(''):'<div class="muted">لا توجد دفعات مسجلة</div>'}</div>
  ${o.invoice?`<div class="muted">رقم الفاتورة: ${esc(o.invoice)}</div>`:''}
- ${o.measureNo?`<div class="muted">رقم القياس: ${esc(o.measureNo)}</div>`:''}
+ ${measureLabel(o)?`<div class="muted">رقم القياس: ${esc(measureLabel(o))}</div>`:''}
  ${o.fitting?`<div class="muted">موعد البروفة: ${esc(o.fitting)}</div>`:''}
  ${o.delivery?`<div class="muted">موعد الاستلام: ${esc(o.delivery)}</div>`:''}
  ${o.notes?`<div class="payments">📝 <b>ملاحظات العملية:</b> ${esc(o.notes)}</div>`:''}
@@ -421,7 +423,7 @@ function addCustomer(){
  save();closeCustModal();alert('تم حفظ العميل');showHistory(phone);
 }
 let editingOpId=null,editingFrom='cust';
-function openOpModal(phone){editingOpId=null;document.getElementById('opModalTitle').textContent='عملية جديدة لهذا العميل';document.getElementById('opSaveBtn').textContent='حفظ العملية';document.getElementById('opPaid').disabled=false;document.getElementById('opPhone').value=phone;findOpCustomer();document.getElementById('opItems').innerHTML='';addItemRow();document.getElementById('opInvoice').value='';document.getElementById('opMeasureNo').value='';document.getElementById('opFitting').value='';document.getElementById('opDelivery').value='';document.getElementById('opPaid').value=0;document.getElementById('opNotes').value='';calcOp();document.getElementById('opModal').classList.remove('hidden')}
+function openOpModal(phone){editingOpId=null;document.getElementById('opModalTitle').textContent='عملية جديدة لهذا العميل';document.getElementById('opSaveBtn').textContent='حفظ العملية';document.getElementById('opPaid').disabled=false;document.getElementById('opPhone').value=phone;findOpCustomer();document.getElementById('opItems').innerHTML='';addItemRow();document.getElementById('opInvoice').value='';document.getElementById('opMeasureBook').value='';document.getElementById('opMeasureNo').value='';document.getElementById('opFitting').value='';document.getElementById('opDelivery').value='';document.getElementById('opPaid').value=0;document.getElementById('opNotes').value='';calcOp();document.getElementById('opModal').classList.remove('hidden')}
 function closeOpModal(){document.getElementById('opModal').classList.add('hidden')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeOpModal();closeCustModal();closeWaModal()}});
 function removeItemRow(btn){if(document.querySelectorAll('#opItems .itemRow').length<=1)return alert('يجب إضافة منتج واحد على الأقل');btn.parentElement.remove();calcOp()}
@@ -442,6 +444,7 @@ function openEditOp(id,src){
  const items=o.items&&o.items.length?o.items:[{product:o.product,qty:o.qty||1,price:o.qty?o.total/o.qty:o.total}];
  items.forEach(i=>addItemRow(i));
  document.getElementById('opInvoice').value=o.invoice||'';
+ document.getElementById('opMeasureBook').value=o.measureBook||'';
  document.getElementById('opMeasureNo').value=o.measureNo||'';
  document.getElementById('opFitting').value=o.fitting||'';
  document.getElementById('opDelivery').value=o.delivery||'';
@@ -463,6 +466,7 @@ function addOperation(){
   const o=db.operations.find(x=>x.id===editingOpId);if(!o)return;
   o.items=items;o.product=items.map(i=>i.product).join(' + ');o.qty=items.reduce((s,i)=>s+i.qty,0);o.total=total;
   o.invoice=document.getElementById('opInvoice').value.trim();
+  o.measureBook=document.getElementById('opMeasureBook').value.trim();
   o.measureNo=document.getElementById('opMeasureNo').value.trim();
   o.fitting=document.getElementById('opFitting').value;
   o.delivery=document.getElementById('opDelivery').value;
@@ -486,11 +490,12 @@ function addOperation(){
   existing.paid=existing.payments.reduce((s,x)=>s+Number(x.amount||0),0);
   const inv=document.getElementById('opInvoice').value.trim();if(inv&&!existing.invoice)existing.invoice=inv;
   const mno=document.getElementById('opMeasureNo').value.trim();if(mno&&!existing.measureNo)existing.measureNo=mno;
+  const mbk=document.getElementById('opMeasureBook').value.trim();if(mbk&&!existing.measureBook)existing.measureBook=mbk;
   const fit=document.getElementById('opFitting').value;if(fit&&!existing.fitting)existing.fitting=fit;
   const note=document.getElementById('opNotes').value.trim();if(note)existing.notes=existing.notes?existing.notes+'\n'+note:note;
   save();closeOpModal();showHistory(phone);alert('تمت إضافة المنتجات إلى العملية القائمة بنفس تاريخ الاستلام');return;
  }
- db.operations.push({id:Date.now(),phone,items,product:items.map(i=>i.product).join(' + '),qty:items.reduce((s,i)=>s+i.qty,0),total,paid,invoice:document.getElementById('opInvoice').value.trim(),measureNo:document.getElementById('opMeasureNo').value.trim(),fitting:document.getElementById('opFitting').value,delivery,notes:document.getElementById('opNotes').value.trim(),date:new Date().toISOString(),payments:paid>0?[{amount:paid,date:new Date().toISOString()}]:[]});
+ db.operations.push({id:Date.now(),phone,items,product:items.map(i=>i.product).join(' + '),qty:items.reduce((s,i)=>s+i.qty,0),total,paid,invoice:document.getElementById('opInvoice').value.trim(),measureBook:document.getElementById('opMeasureBook').value.trim(),measureNo:document.getElementById('opMeasureNo').value.trim(),fitting:document.getElementById('opFitting').value,delivery,notes:document.getElementById('opNotes').value.trim(),date:new Date().toISOString(),payments:paid>0?[{amount:paid,date:new Date().toISOString()}]:[]});
  save();closeOpModal();showHistory(phone);alert('تم حفظ العملية');
 }
 
@@ -629,14 +634,14 @@ function printSchedule(){
   const c=customerByPhone(o.phone);
   const types=[o.fitting===day?'موعد بروفة':'',o.delivery===day?'موعد استلام':''].filter(Boolean).join(' + ');
   const products=o.items&&o.items.length?o.items.map(x=>esc(x.product)+' × '+esc(x.qty)).join(' + '):esc(o.product||'')+' × '+esc(o.qty||1);
-  return `<tr><td>${i+1}</td><td><b>${esc(c?c.name:'')}</b></td><td>${esc(o.phone)}</td><td>${esc(o.measureNo||'—')}</td><td>${types}</td><td>${products}</td><td>${qtyOf(o)}</td><td style="min-width:70px"></td><td style="min-width:70px"></td><td>${esc(o.notes||'')}</td></tr>`;
+  return `<tr><td>${i+1}</td><td><b>${esc(c?c.name:'')}</b></td><td>${esc(o.phone)}</td><td>${esc(measureLabel(o)||'—')}</td><td>${types}</td><td>${products}</td><td>${qtyOf(o)}</td><td style="min-width:70px"></td><td style="min-width:70px"></td><td>${esc(o.notes||'')}</td></tr>`;
  }).join('');
  const sheet=`<div class="printFull">
  <h1>${esc(db.shop.name)}</h1><div class="printShop">${esc(db.shop.phone||'')}</div>
  <h2>كشف مواعيد البروفة والاستلام</h2>
  <div class="printInfo" style="margin-bottom:8px"><div><b>التاريخ:</b> ${esc(day)}</div><div><b>إجمالي عدد القطع:</b> ${totalPieces}</div>
  <div><b>عدد مواعيد البروفة:</b> ${fittingCount}</div><div><b>عدد مواعيد الاستلام:</b> ${deliveryCount}</div></div>
- ${list.length?`<table><thead><tr><th>#</th><th>اسم العميل</th><th>رقم الهاتف</th><th>رقم القياس</th><th>نوع الموعد</th><th>المنتجات</th><th>عدد القطع</th><th>خياط</th><th>قصّاص</th><th>ملاحظات</th></tr></thead><tbody>${rows}</tbody></table>`:'<p style="text-align:center">لا توجد مواعيد بروفة أو استلام في هذا التاريخ</p>'}
+ ${list.length?`<table><thead><tr><th>#</th><th>اسم العميل</th><th>رقم الهاتف</th><th>الدفتر / رقم القياس</th><th>نوع الموعد</th><th>المنتجات</th><th>عدد القطع</th><th>خياط</th><th>قصّاص</th><th>ملاحظات</th></tr></thead><tbody>${rows}</tbody></table>`:'<p style="text-align:center">لا توجد مواعيد بروفة أو استلام في هذا التاريخ</p>'}
  </div>`;
  const area=document.getElementById('printArea');
  area.innerHTML=sheet;
@@ -655,7 +660,7 @@ function printMeasurement(id){
  <div class="printInfo">
  <div><b>اسم العميل:</b> ${esc(c.name)}</div>
  <div><b>رقم الهاتف:</b> ${esc(c.phone)}</div>
- ${o.measureNo?`<div><b>رقم القياس:</b> ${esc(o.measureNo)}</div>`:''}
+ ${measureLabel(o)?`<div><b>رقم القياس:</b> ${esc(measureLabel(o))}</div>`:''}
  ${o.invoice?`<div><b>رقم الفاتورة:</b> ${esc(o.invoice)}</div>`:''}
  <div><b>موعد البروفة:</b> ${esc(o.fitting||'—')}</div>
  <div><b>تاريخ الاستلام:</b> ${esc(o.delivery||'—')}</div>
@@ -684,7 +689,7 @@ function printInvoice(id){
  <div><b>اسم العميل:</b> ${esc(c.name)}</div>
  <div><b>رقم الهاتف:</b> ${esc(c.phone)}</div>
  ${o.invoice?`<div><b>رقم الفاتورة:</b> ${esc(o.invoice)}</div>`:''}
- ${o.measureNo?`<div><b>رقم القياس:</b> ${esc(o.measureNo)}</div>`:''}
+ ${measureLabel(o)?`<div><b>رقم القياس:</b> ${esc(measureLabel(o))}</div>`:''}
  <div><b>تاريخ العملية:</b> ${esc(fmtDateTime(o.date))}</div>
  <div><b>موعد البروفة:</b> ${esc(o.fitting||'—')}</div>
  <div><b>تاريخ الاستلام:</b> ${esc(o.delivery||'—')}</div>
@@ -743,6 +748,8 @@ const T={
 "لا يوجد عميل مطابق":["No matching customer","कोई मिलता-जुलता ग्राहक नहीं","کوئی ملتا جلتا گاہک نہیں"],
 "اختر لعرض سجل العميل الكامل":["Tap to view full customer history","पूरा इतिहास देखने के लिए दबाएं","مکمل تاریخ دیکھنے کے لیے دبائیں"],
 "القياسات مسجلة بالتفصيل":["Measurements saved in detail","नाप विस्तार से दर्ज है","ناپ تفصیل سے درج ہے"],
+"الدفتر (اختياري)":["Book (optional)","बही (वैकल्पिक)","دفتر (اختیاری)"],
+"الدفتر / رقم القياس":["Book / Measurement no.","बही / नाप नंबर","دفتر / ناپ نمبر"],
 "رقم القياس (اختياري)":["Measurement no. (optional)","नाप नंबर (वैकल्पिक)","ناپ نمبر (اختیاری)"],
 "رقم القياس":["Measurement no.","नाप नंबर","ناپ نمبر"],
 "عملية":["operation","ऑर्डर","آرڈر"],
