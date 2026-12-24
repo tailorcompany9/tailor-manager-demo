@@ -36,6 +36,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 .printNotes{border:1px solid #999;padding:6px;margin-top:8px;font-size:14px}
 .printTotals{margin-top:8px;font-size:16px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
 .printTotals div{border:1px solid #999;padding:6px}.printThanks{text-align:center;margin-top:8px;font-size:14px}
+#langSwitch{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}#langSwitch button{background:#ffffff22;color:#fff;padding:7px 12px;font-size:14px;border:1px solid #ffffff55}#langSwitch button.langActive{background:#f2c14e;color:#241d16;border-color:#f2c14e}
 @media(max-width:640px){h1{font-size:23px}button{flex:1}.wrap{padding:10px}.itemRow{grid-template-columns:1fr 80px auto}}
 </style>
 </head>
@@ -43,6 +44,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <header><div class="wrap" style="padding:0">
 <h1 id="shopName">محل الخياطة</h1>
 <div class="sub"><span id="shopPhone"></span> · <span class="badge">نموذج تجريبي — بيانات تجريبية</span></div>
+<div id="langSwitch"><button data-lang="ar" onclick="setLang('ar')">العربية</button><button data-lang="en" onclick="setLang('en')">English</button><button data-lang="hi" onclick="setLang('hi')">हिन्दी</button><button data-lang="ur" onclick="setLang('ur')">اردو</button></div>
 </div></header>
 
 <main class="wrap">
@@ -93,7 +95,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <div><label>اسم المحل</label><input id="setShop"></div>
 <div><label>رقم تليفون المحل</label><input id="setPhone"></div>
 <div><label>عدد نسخ طباعة القياس</label><input id="setPrintCopies" type="number" min="1" max="20" step="1"><p class="muted">عدد النسخ اللي هتتطبع كل مرة تدوس طباعة القياس.</p></div>
-<div><label>كلمة سر المدير (اتركها فارغة للإبقاء عليها)</label><input id="setAdminPin" type="password" placeholder="كلمة سر جديدة للمدير"><p class="muted">التغيير هنا يغيّر كلمة سر المدير فقط، وكلمة سر المطور ثابتة لا تتغير.</p></div>
+<div><label>كلمة سر المدير (اتركها فارغة للإبقاء عليها)</label><input id="setAdminPin" type="password" placeholder="كلمة سر جديدة للمدير"></div>
 </div>
 <button onclick="saveSettings()">حفظ الإعدادات</button>
 </div>
@@ -384,6 +386,179 @@ function closeWaModal(){document.getElementById('waModal').classList.add('hidden
 function sendManualWa(){const o=db.operations.find(x=>x.id===waOpId);if(!o)return;const text=document.getElementById('waText').value.trim();if(!text)return alert('اكتب الرسالة أولاً');closeWaModal();openWaLink(o.phone,text)}
 function resetDemo(){if(confirm('إعادة البيانات التجريبية؟')){db=structuredClone(seed);normalizePayments();save();alert('تمت الإعادة')}}
 renderAll();
+</script>
+<script>
+(function(){
+const T={
+"مدير محل الخياطة — نموذج تجريبي":["Tailor Shop Manager — Demo","दर्जी दुकान प्रबंधक — डेमो","درزی دکان مینیجر — ڈیمو"],
+"نموذج تجريبي — بيانات تجريبية":["Demo — sample data","डेमो — नमूना डेटा","ڈیمو — نمونہ ڈیٹا"],
+"خياط الرجل الكريم — نموذج":["Al Rajul Al Kareem Tailor — Demo","अल रजुल अल करीम दर्जी — डेमो","الرجل الکریم درزی — ڈیمو"],
+"محل الخياطة":["Tailor Shop","दर्जी दुकान","درزی دکان"],
+"العملاء":["Customers","ग्राहक","گاہک"],
+"الإدارة":["Admin","प्रबंधन","انتظامیہ"],
+"بحث برقم التليفون":["Search by phone number","फ़ोन नंबर से खोजें","فون نمبر سے تلاش"],
+"إضافة عميل جديد":["Add new customer","नया ग्राहक जोड़ें","نیا گاہک شامل کریں"],
+"اكتب رقم التليفون أو الاسم ليظهر العميل اللي بتبحث عنه":["Type the phone number or name to show the customer","ग्राहक देखने के लिए फ़ोन नंबर या नाम लिखें","گاہک دیکھنے کے لیے فون نمبر یا نام لکھیں"],
+"اكتب رقم التليفون أو الاسم":["Type phone number or name","फ़ोन नंबर या नाम लिखें","فون نمبر یا نام لکھیں"],
+"لا يوجد عميل مطابق":["No matching customer","कोई मिलता-जुलता ग्राहक नहीं","کوئی ملتا جلتا گاہک نہیں"],
+"اضغط لعرض تاريخ العميل كله":["Tap to view full customer history","पूरा इतिहास देखने के लिए दबाएं","مکمل تاریخ دیکھنے کے لیے دبائیں"],
+"القياس مسجل بالتفصيل":["Measurements saved in detail","नाप विस्तार से दर्ज है","ناپ تفصیل سے درج ہے"],
+"رقم القياس":["Measurement no.","नाप नंबर","ناپ نمبر"],
+"عملية":["operation","ऑर्डर","آرڈر"],
+"عمليات":["operations","ऑर्डर","آرڈر"],
+"مدفوع":["Paid","भुगतान","ادا شدہ"],
+"باقي":["Remaining","बाकी","باقی"],
+"إغلاق":["Close","बंद करें","بند کریں"],
+"اسم العميل":["Customer name","ग्राहक का नाम","گاہک کا نام"],
+"رقم التليفون":["Phone number","फ़ोन नंबर","فون نمبر"],
+"مثال: محمد أحمد":["e.g. Mohammed Ahmed","उदा. मोहम्मद अहमद","مثال: محمد احمد"],
+"مثال:":["e.g.","उदा.","مثال:"],
+"أو تسجيل القياس نفسه":["Or enter the measurements","या नाप दर्ज करें","یا ناپ درج کریں"],
+"ملاحظات القياس":["Measurement notes","नाप नोट्स","ناپ نوٹس"],
+"اكتب أي ملاحظة جنب القياس":["Write a note beside the measurements","नाप के साथ नोट लिखें","ناپ کے ساتھ نوٹ لکھیں"],
+"حفظ العميل":["Save customer","ग्राहक सहेजें","گاہک محفوظ کریں"],
+"رجوع للعملاء":["Back to customers","ग्राहकों पर वापस","گاہکوں پر واپس"],
+"تمييز العميل":["Flag customer","ग्राहक चिह्नित करें","گاہک کو نشان زد کریں"],
+"إلغاء التمييز":["Remove flag","चिह्न हटाएं","نشان ہٹائیں"],
+"قياساته":["His measurements","उसके नाप","اس کے ناپ"],
+"حفظ القياسات والملاحظات":["Save measurements & notes","नाप और नोट्स सहेजें","ناپ اور نوٹس محفوظ کریں"],
+"عملية جديدة لهذا الزبون":["New operation for this customer","इस ग्राहक के लिए नया ऑर्डर","اس گاہک کے لیے نیا آرڈر"],
+"عملية جديدة":["New operation","नया ऑर्डर","نیا آرڈر"],
+"عمليات الزبون":["Customer operations","ग्राहक के ऑर्डर","گاہک کے آرڈر"],
+"تاريخ تنفيذ العملية":["Operation date","ऑर्डर की तारीख","آرڈر کی تاریخ"],
+"عمليات السداد":["Payments","भुगतान","ادائیگیاں"],
+"لا يوجد سداد بعد":["No payments yet","अभी कोई भुगतान नहीं","ابھی کوئی ادائیگی نہیں"],
+"سداد":["Payment","भुगतान","ادائیگی"],
+"رقم الفاتورة":["Invoice no.","बिल नंबर","بل نمبر"],
+"البروفة":["Fitting","फिटिंग","فٹنگ"],
+"الاستلام":["Pickup","डिलीवरी","وصولی"],
+"ملاحظات العملية":["Operation notes","ऑर्डर नोट्स","آرڈر نوٹس"],
+"طباعة القياس":["Print measurements","नाप छापें","ناپ چھاپیں"],
+"طباعة الفاتورة":["Print invoice","बिल छापें","بل چھاپیں"],
+"واتساب: بروفة جاهزة":["WhatsApp: fitting ready","WhatsApp: फिटिंग तैयार","WhatsApp: فٹنگ تیار"],
+"واتساب: استلام جاهز":["WhatsApp: pickup ready","WhatsApp: डिलीवरी तैयार","WhatsApp: وصولی تیار"],
+"واتساب: رسالة يدوية":["WhatsApp: manual message","WhatsApp: अपना संदेश","WhatsApp: اپنا پیغام"],
+"مبلغ السداد":["Payment amount","भुगतान राशि","ادائیگی کی رقم"],
+"مسددة بالكامل":["Fully paid","पूरा भुगतान हो गया","مکمل ادا شدہ"],
+"لا توجد عمليات بعد لهذا الزبون":["No operations yet for this customer","इस ग्राहक का अभी कोई ऑर्डर नहीं","اس گاہک کا ابھی کوئی آرڈر نہیں"],
+"الإجمالي":["Total","कुल","کل"],
+"المدفوع الآن":["Paid now","अभी भुगतान","ابھی ادائیگی"],
+"الباقي":["Remaining","बाकी","باقی"],
+"المنتج":["Product","उत्पाद","پروڈکٹ"],
+"العدد":["Qty","संख्या","تعداد"],
+"حذف":["Delete","हटाएं","حذف کریں"],
+"إضافة منتج آخر":["Add another product","एक और उत्पाद जोड़ें","ایک اور پروڈکٹ شامل کریں"],
+"رقم الفاتورة (اختياري)":["Invoice no. (optional)","बिल नंबर (वैकल्पिक)","بل نمبر (اختیاری)"],
+"تاريخ البروفة":["Fitting date","फिटिंग तारीख","فٹنگ تاریخ"],
+"تاريخ الاستلام":["Pickup date","डिलीवरी तारीख","وصولی تاریخ"],
+"ملاحظات العملية (اختياري)":["Operation notes (optional)","ऑर्डर नोट्स (वैकल्पिक)","آرڈر نوٹس (اختیاری)"],
+"اكتب ملاحظة مع العملية":["Write a note for this operation","ऑर्डर के लिए नोट लिखें","آرڈر کے لیے نوٹ لکھیں"],
+"حفظ العملية":["Save operation","ऑर्डर सहेजें","آرڈر محفوظ کریں"],
+"صفحة الإدارة":["Admin page","प्रबंधन पृष्ठ","انتظامی صفحہ"],
+"ادخل كلمة سر المدير أو كلمة سر المطور":["Enter manager or developer password","प्रबंधक या डेवलपर पासवर्ड डालें","مینیجر یا ڈویلپر پاس ورڈ ڈالیں"],
+"كلمة السر":["Password","पासवर्ड","پاس ورڈ"],
+"دخول الإدارة":["Enter admin","प्रबंधन में जाएं","انتظامیہ میں جائیں"],
+"إعدادات المحل":["Shop settings","दुकान सेटिंग","دکان کی ترتیبات"],
+"اسم المحل":["Shop name","दुकान का नाम","دکان کا نام"],
+"رقم تليفون المحل":["Shop phone","दुकान फ़ोन","دکان فون"],
+"عدد نسخ طباعة القياس":["Measurement print copies","नाप छपाई प्रतियां","ناپ چھپائی کاپیاں"],
+"عدد النسخ اللي هتتطبع كل مرة تدوس طباعة القياس":["Copies printed each time you print measurements","हर बार नाप छापने पर प्रतियों की संख्या","ہر بار ناپ چھاپنے پر کاپیوں کی تعداد"],
+"كلمة سر المدير (اتركها فارغة للإبقاء عليها)":["Manager password (leave blank to keep)","प्रबंधक पासवर्ड (रखने के लिए खाली छोड़ें)","مینیجر پاس ورڈ (رکھنے کے لیے خالی چھوڑیں)"],
+"كلمة سر جديدة للمدير":["New manager password","नया प्रबंधक पासवर्ड","نیا مینیجر پاس ورڈ"],
+"حفظ الإعدادات":["Save settings","सेटिंग सहेजें","ترتیبات محفوظ کریں"],
+"المنتجات والأسعار":["Products & prices","उत्पाद और कीमतें","پروڈکٹس اور قیمتیں"],
+"منتج جديد":["New product","नया उत्पाद","نیا پروڈکٹ"],
+"مثال: دشداشة":["e.g. Dishdasha","उदा. दिशदाशा","مثال: دشداشہ"],
+"السعر":["Price","कीमत","قیمت"],
+"إضافة منتج":["Add product","उत्पाद जोड़ें","پروڈکٹ شامل کریں"],
+"أسماء القياسات":["Measurement names","नाप के नाम","ناپ کے نام"],
+"المدير يحدد أسماء القياس التي تظهر عند إضافة عميل":["Manager sets measurement names shown when adding a customer","ग्राहक जोड़ते समय दिखने वाले नाप नाम प्रबंधक तय करता है","گاہک شامل کرتے وقت نظر آنے والے ناپ نام مینیجر مقرر کرتا ہے"],
+"إضافة قياس":["Add measurement","नाप जोड़ें","ناپ شامل کریں"],
+"مثال: الرقبة":["e.g. Neck","उदा. गर्दन","مثال: گردن"],
+"الإيراد الشهري":["Monthly revenue","मासिक आय","ماہانہ آمدنی"],
+"اختر الشهر":["Choose month","महीना चुनें","مہینہ منتخب کریں"],
+"الإيراد":["Revenue","आय","آمدنی"],
+"المدفوع":["Paid","भुगतान","ادا شدہ"],
+"بيانات النموذج":["Demo data","डेमो डेटा","ڈیمو ڈیٹا"],
+"إعادة البيانات التجريبية":["Reset demo data","डेमो डेटा रीसेट करें","ڈیمو ڈیٹا ری سیٹ کریں"],
+"القياسات":["Measurements","नाप","ناپ"],
+"المنتجات":["Products","उत्पाद","پروڈکٹس"],
+"القياس":["Measurement","नाप","ناپ"],
+"المقاس":["Size","साइज़","سائز"],
+"فاتورة":["Invoice","बिल","بل"],
+"تاريخ العملية":["Operation date","ऑर्डर की तारीख","آرڈر کی تاریخ"],
+"ملاحظات":["Notes","नोट्स","نوٹس"],
+"شكراً لزيارتكم":["Thank you for visiting","आने के लिए धन्यवाद","تشریف لانے کا شکریہ"],
+"رسالة واتساب يدوية":["Manual WhatsApp message","अपना WhatsApp संदेश","اپنا WhatsApp پیغام"],
+"إلى":["To","को","کو"],
+"اكتب رسالتك هنا":["Write your message here","अपना संदेश यहां लिखें","اپنا پیغام یہاں لکھیں"],
+"اكتب الرسالة":["Write the message","संदेश लिखें","پیغام لکھیں"],
+"فتح واتساب وإرسال":["Open WhatsApp & send","WhatsApp खोलकर भेजें","WhatsApp کھول کر بھیجیں"],
+"الرقم ده مسجل من قبل باسم":["This number is already registered as","यह नंबर पहले से दर्ज है:","یہ نمبر پہلے سے درج ہے:"],
+"فتح صفحته":["Open his page","उसका पृष्ठ खोलें","اس کا صفحہ کھولیں"],
+"الرقبة":["Neck","गर्दन","گردن"],
+"الزند":["Arm","बाज़ू","بازو"],
+"الصدر":["Chest","छाती","چھاتی"],
+"الطول":["Length","लंबाई","لمبائی"],
+"الكم":["Sleeve","आस्तीन","آستین"],
+"دشداشة":["Dishdasha","दिशदाशा","دشداشہ"],
+"بدلة":["Suit","सूट","سوٹ"],
+"سروال":["Trousers","पैंट","پتلون"],
+"تصليح":["Repair","मरम्मत","مرمت"],
+"عميل تجريبي ١":["Demo customer 1","डेमो ग्राहक 1","ڈیمو گاہک 1"],
+"عميل تجريبي ٢":["Demo customer 2","डेमो ग्राहक 2","ڈیمو گاہک 2"],
+"بيانات تجريبية":["Demo data","डेमो डेटा","ڈیمو ڈیٹا"],
+"ملاحظة قياس تجريبية":["Demo measurement note","डेमो नाप नोट","ڈیمو ناپ نوٹ"],
+"د.ك":["KWD","दीनार","دینار"],
+"اكتب اسم العميل ورقم التليفون":["Enter customer name and phone","ग्राहक का नाम और फ़ोन लिखें","گاہک کا نام اور فون لکھیں"],
+"رقم التليفون مسجل من قبل":["Phone already registered","फ़ोन पहले से दर्ज है","فون پہلے سے درج ہے"],
+"تم حفظ العميل":["Customer saved","ग्राहक सहेजा गया","گاہک محفوظ ہو گیا"],
+"اختر عميلاً مسجلاً أولاً":["Choose a registered customer first","पहले दर्ज ग्राहक चुनें","پہلے درج گاہک منتخب کریں"],
+"أضف منتجاً واحداً على الأقل":["Add at least one product","कम से कम एक उत्पाद जोड़ें","کم از کم ایک پروڈکٹ شامل کریں"],
+"لازم منتج واحد على الأقل":["At least one product is required","कम से कम एक उत्पाद ज़रूरी है","کم از کم ایک پروڈکٹ ضروری ہے"],
+"تم حفظ العملية":["Operation saved","ऑर्डर सहेजा गया","آرڈر محفوظ ہو گیا"],
+"كلمة السر غير صحيحة":["Wrong password","गलत पासवर्ड","غلط پاس ورڈ"],
+"تم حفظ الإعدادات":["Settings saved","सेटिंग सहेजी गई","ترتیبات محفوظ ہو گئیں"],
+"اكتب المنتج والسعر":["Enter product and price","उत्पाद और कीमत लिखें","پروڈکٹ اور قیمت لکھیں"],
+"حذف المنتج؟":["Delete product?","उत्पाद हटाएं?","پروڈکٹ حذف کریں؟"],
+"حذف اسم القياس؟":["Delete measurement name?","नाप नाम हटाएं?","ناپ نام حذف کریں؟"],
+"تم حفظ القياسات":["Measurements saved","नाप सहेजे गए","ناپ محفوظ ہو گئے"],
+"اكتب مبلغ السداد":["Enter payment amount","भुगतान राशि लिखें","ادائیگی کی رقم لکھیں"],
+"تم السداد":["Payment done","भुगतान हो गया","ادائیگی ہو گئی"],
+"اكتب الرسالة أولاً":["Write the message first","पहले संदेश लिखें","پہلے پیغام لکھیں"],
+"إعادة البيانات التجريبية؟":["Reset demo data?","डेमो डेटा रीसेट करें?","ڈیمو ڈیٹا ری سیٹ کریں؟"],
+"تمت الإعادة":["Reset done","रीसेट हो गया","ری سیٹ ہو گیا"]
+};
+const idx={en:0,hi:1,ur:2};
+let lang=localStorage.getItem('tailorLang')||'ar';
+if(!['ar','en','hi','ur'].includes(lang))lang='ar';
+const keys=Object.keys(T).sort((a,b)=>b.length-a.length);
+function tr(s){if(lang==='ar'||typeof s!=='string')return s;let out=s;for(const k of keys){if(out.includes(k))out=out.split(k).join(T[k][idx[lang]])}return out}
+const orig=new WeakMap(),origAttr=new WeakMap(),lastSet=new WeakMap();
+function translateNode(n){
+ if(n.nodeType===3){if(!orig.has(n)||lastSet.get(n)!==n.nodeValue)orig.set(n,n.nodeValue);const v=tr(orig.get(n));lastSet.set(n,v);if(n.nodeValue!==v)n.nodeValue=v;return}
+ if(n.nodeType!==1)return;
+ if(n.id==='langSwitch')return;
+ for(const a of ['placeholder','title']){if(n.hasAttribute&&n.hasAttribute(a)){let m=origAttr.get(n);if(!m){m={};origAttr.set(n,m)}if(!(a in m))m[a]=n.getAttribute(a);const v=tr(m[a]);if(n.getAttribute(a)!==v)n.setAttribute(a,v)}}
+ n.childNodes.forEach(translateNode);
+}
+let obs;
+function apply(){
+ document.documentElement.lang=lang;
+ document.documentElement.dir=(lang==='ar'||lang==='ur')?'rtl':'ltr';
+ document.title=tr('مدير محل الخياطة — نموذج تجريبي');
+ document.querySelectorAll('#langSwitch button').forEach(b=>b.classList.toggle('langActive',b.dataset.lang===lang));
+ if(obs)obs.disconnect();
+ translateNode(document.body);
+ if(obs)obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+}
+window.setLang=function(l){lang=l;localStorage.setItem('tailorLang',l);apply()};
+const _alert=window.alert,_confirm=window.confirm;
+window.alert=m=>_alert(tr(String(m)));
+window.confirm=m=>_confirm(tr(String(m)));
+obs=new MutationObserver(()=>apply());
+apply();
+})();
 </script>
 </body>
 </html>
