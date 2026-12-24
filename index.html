@@ -167,7 +167,21 @@ td{font-size:16px}
 input[type=color]{height:52px;padding:5px;cursor:pointer;background:#fff}
 #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:linear-gradient(180deg,color-mix(in srgb,var(--emerald) 82%,#fff),var(--emerald));color:var(--onPrimary);border:1px solid var(--gold);border-radius:99px;padding:12px 22px;font-weight:800;font-size:15px;box-shadow:0 14px 36px #0005;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:200;max-width:min(92vw,560px);text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:640px){h1{font-size:24px}.wrap{padding:12px 10px 32px}.card{padding:16px}.stat b{font-size:17px}.stats{gap:7px}.stat{padding:10px 6px}nav{top:6px}}
+@media(max-width:640px){.wrap{padding:12px 10px 32px}.card{padding:16px}.stat b{font-size:17px}.stats{gap:7px}.stat{padding:10px 6px}nav{top:6px}}
+@media(max-width:640px){
+ header{padding:12px 12px 10px}
+ header .wrap{gap:8px!important;flex-wrap:nowrap!important;align-items:center!important}
+ h1{font-size:19px;line-height:1.25}
+ .sub{font-size:12.5px;margin-top:2px}
+ .badge{font-size:10.5px;padding:2px 8px}
+ #langSwitch{padding:6px 8px;font-size:12.5px}
+ header .alt.small{padding:6px 10px;font-size:12.5px;white-space:nowrap}
+ .designerBox{flex-direction:row;padding:5px 9px;gap:7px;border-radius:12px}
+ .designerBox svg{width:26px;height:26px}
+ .logoContact{display:none}
+ .logoPhone{font-size:12.5px;white-space:nowrap}
+ .headerSide{gap:6px!important;align-items:flex-end!important}
+}
 </style>
 </head>
 <body>
@@ -175,13 +189,13 @@ input[type=color]{height:52px;padding:5px;cursor:pointer;background:#fff}
 <div style="display:flex;align-items:flex-start;gap:14px">
 <div><h1 id="shopName">محل الخياطة</h1>
 <div class="sub"><span id="shopPhone"></span> · <span class="badge">نموذج تجريبي — بيانات تجريبية</span></div></div></div>
-<div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+<div class="headerSide" style="display:flex;flex-direction:column;align-items:center;gap:10px">
 <select id="langSwitch" onchange="setLang(this.value)" aria-label="اللغة"><option value="ar">🌐 العربية</option><option value="en">🌐 English</option><option value="hi">🌐 हिन्दी</option><option value="ur">🌐 اردو</option></select>
 <button class="alt small" onclick="openHelpModal()">📖 طريقة التشغيل</button>
 <div class="designerBox" aria-label="مصمم البرنامج">
 <svg viewBox="0 0 100 100" role="img" aria-label="شعار مصمم برامج"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8cf8a"/><stop offset=".55" stop-color="#c39a3f"/><stop offset="1" stop-color="#8f6b1d"/></linearGradient></defs><circle cx="50" cy="50" r="46" fill="#0a2e24" stroke="url(#lg)" stroke-width="3"/><circle cx="50" cy="50" r="39" fill="none" stroke="url(#lg)" stroke-width="1" stroke-dasharray="3 4" opacity=".8"/><path d="M36 34 L20 50 L36 66" fill="none" stroke="#f3e7c8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 34 L80 50 L64 66" fill="none" stroke="#f3e7c8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 28 L44 72" stroke="url(#lg)" stroke-width="5" stroke-linecap="round"/></svg>
 <span class="logoContact">للتواصل مع مصمم البرنامج</span>
-<span class="logoPhone">94714518</span>
+<span class="logoPhone">+965 94714518</span>
 </div></div>
 </div></header>
 
