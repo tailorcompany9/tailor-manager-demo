@@ -424,27 +424,31 @@ header .logoGet{grid-column:1/-1;font-size:12px;padding:3px 14px;white-space:now
 }
 </style>
 <style>
-/* واجهة الهيدر النهائية: اسم المحل سطر واحد، والباقي صغير منظم */
+/* واجهة الهيدر النهائية: اسم المحل مزخرف واجهة، والثانويون على جنب تحت بعض */
 header{padding:14px 14px 12px}
-header .wrap{display:grid!important;grid-template-columns:minmax(0,1fr);gap:8px!important;padding:0!important;justify-items:stretch;align-items:center!important}
-.shopBlock{min-width:0;text-align:center}
-#shopName{font-size:clamp(27px,4.6vw,44px);line-height:1.25;white-space:nowrap;overflow:hidden;text-align:center}
-#shopName::after{margin:6px auto 0;width:72px}
-header .sub{justify-content:center;margin-top:4px;font-size:12.5px}
-.headerSide{display:flex!important;flex-direction:row!important;flex-wrap:wrap;justify-content:center;align-items:center!important;gap:6px!important}
-#langSwitch{min-height:34px;padding:5px 10px;font-size:12px}
-header .alt.small{min-height:34px;padding:5px 12px;font-size:12px;white-space:nowrap}
-header .designerBox{min-width:0;max-width:100%;padding:5px 10px 6px;gap:3px 8px;border-radius:12px}
-header .designerBox svg{width:24px;height:24px}
-header .logoPhone{font-size:13px}
-header .logoGet{font-size:11px;padding:2px 11px}
+header .wrap{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:10px!important;padding:0!important;align-items:center!important}
+.shopBlock{min-width:0;text-align:center;padding:4px 2px}
+#shopName{font-size:clamp(30px,5vw,48px);font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-align:center;background:linear-gradient(180deg,#fff8e6,#f3e7c8 45%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 10px #00000066)}
+#shopName::after{content:"◆ ◆ ◆";display:block;margin:2px auto 0;width:auto;height:auto;background:none;color:var(--gold);font-size:11px;letter-spacing:14px;text-indent:14px;line-height:1}
+header .sub{justify-content:center;margin-top:5px;font-size:12.5px}
+.headerSide{display:flex!important;flex-direction:column!important;flex-wrap:nowrap;justify-content:center;align-items:stretch!important;gap:5px!important;width:158px}
+#langSwitch{width:100%;min-height:32px;padding:4px 10px;font-size:12px;text-align:center}
+header .alt.small{width:100%;min-height:32px;padding:4px 10px;font-size:12px;white-space:nowrap}
+header .designerBox{min-width:0;max-width:100%;padding:5px 8px 6px;gap:3px 7px;border-radius:12px;justify-content:center}
+header .designerBox svg{width:22px;height:22px}
+header .logoPhone{font-size:12.5px}
+header .logoGet{font-size:10.5px;padding:2px 8px}
 @media(max-width:640px){
  header{padding:12px 10px 10px}
- #shopName{font-size:clamp(24px,7.4vw,30px)}
- #shopName::after{width:54px;margin-top:4px}
- header .sub{font-size:11.5px;margin-top:2px}
- .headerSide{display:grid!important;grid-template-columns:auto auto;justify-content:center}
- header .designerBox{grid-column:1/-1;justify-self:center;width:fit-content}
+ header .wrap{gap:8px!important}
+ #shopName{font-size:clamp(25px,7.6vw,32px)}
+ header .sub{font-size:11px;margin-top:3px}
+ .headerSide{width:134px;gap:4px!important}
+ #langSwitch,header .alt.small{min-height:30px;font-size:11.5px;padding:3px 7px}
+ header .designerBox{padding:4px 6px 5px}
+ header .designerBox svg{width:19px;height:19px}
+ header .logoPhone{font-size:11.5px}
+ header .logoGet{font-size:10px;padding:1px 7px}
 }
 </style>
 </head>
@@ -627,7 +631,7 @@ header .logoGet{font-size:11px;padding:2px 11px}
 <div class="row"><h2 style="margin:0">📖 طريقة التشغيل</h2><span class="spacer"></span><button class="alt small" onclick="closeHelpModal()">إغلاق ✕</button></div>
 <div class="helpBody">
 <h3>نظرة عامة</h3>
-<ul><li>البرنامج لإدارة عملاء محل الخياطة وقياساتهم وعملياتهم ومواعيدهم ودفعاتهم.</li><li>التبويبات الأساسية: العملاء، المواعيد، الإدارة. التبويب المفتوح يظهر باللون الأساسي.</li><li>اسم المحل يظهر في أعلى الصفحة في سطر واحد كواجهة للبرنامج، وأسفله عناصر صغيرة منظمة: اللغة وطريقة التشغيل وبيانات مصمم البرنامج.</li><li>الرسائل التأكيدية تظهر أسفل الشاشة وتختفي تلقائياً دون إيقاف العمل.</li><li>بعد أي إجراء داخل الصفحة (تسجيل دفعة، تعليم كجاهز، حفظ، تعديل) يبقى موضع التمرير كما هو دون الرجوع إلى بداية الصفحة.</li></ul>
+<ul><li>البرنامج لإدارة عملاء محل الخياطة وقياساتهم وعملياتهم ومواعيدهم ودفعاتهم.</li><li>التبويبات الأساسية: العملاء، المواعيد، الإدارة. التبويب المفتوح يظهر باللون الأساسي.</li><li>اسم المحل يظهر في أعلى الصفحة في سطر واحد كواجهة للبرنامج، وعلى جانبه عناصر صغيرة منظمة تحت بعضها: اللغة وطريقة التشغيل وبيانات مصمم البرنامج.</li><li>الرسائل التأكيدية تظهر أسفل الشاشة وتختفي تلقائياً دون إيقاف العمل.</li><li>بعد أي إجراء داخل الصفحة (تسجيل دفعة، تعليم كجاهز، حفظ، تعديل) يبقى موضع التمرير كما هو دون الرجوع إلى بداية الصفحة.</li></ul>
 <h3>العملاء</h3>
 <ul><li>ابحث برقم الهاتف أو الاسم أو رقم القياس، ويظهر العميل المطلوب فقط.</li><li>«إضافة عميل جديد» تفتح نافذة لإدخال الاسم والهاتف والدفتر ورقم القياس والقياسات وملاحظات القياس، مع تنبيه فوري إذا كان الهاتف مسجلاً.</li><li>من صفحة العميل يمكن تعديل الاسم ورقم الهاتف، بشرط ألا يكون الرقم مستخدماً لعميل آخر.</li><li>تعليم العميل بالأحمر يلوّن صفحته وبطاقته في البحث بالكامل، وتعليمه كعميل مميز يلوّنهما بالأخضر مع شارة «عميل مميز».</li></ul>
 <h3>القياسات</h3>
