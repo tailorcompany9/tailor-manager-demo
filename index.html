@@ -15,7 +15,7 @@ button.alt{background:#e7dcc8;color:#241d16}button.warn{background:#a63d2f}butto
 input,select,textarea{width:100%;padding:12px;border:1px solid #cbbfa7;border-radius:12px;font-size:16px;background:#fff;margin:5px 0 12px}
 label{font-weight:700}.muted{color:#756a5c}.money{font-size:22px;font-weight:800}.paid{color:#177245}.remain{color:#b42318}
 table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #eee;text-align:right}
-.hidden{display:none}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.spacer{flex:1}
+.hidden{display:none!important}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.spacer{flex:1}
 .customer{cursor:pointer}.customer:hover{border-color:#173f35}.pill{background:#eef5f1;border-radius:99px;padding:3px 9px;font-size:13px}
 .modalOverlay{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:18px;z-index:50}
 .modal{background:#fff;border-radius:18px;padding:18px;max-width:760px;width:100%;margin:auto;box-shadow:0 10px 40px #0005}
@@ -203,7 +203,9 @@ function addCustomer(){
 }
 function openOpModal(phone){document.getElementById('opPhone').value=phone;findOpCustomer();document.getElementById('opItems').innerHTML='';addItemRow();document.getElementById('opInvoice').value='';document.getElementById('opFitting').value='';document.getElementById('opDelivery').value='';document.getElementById('opPaid').value=0;document.getElementById('opNotes').value='';calcOp();document.getElementById('opModal').classList.remove('hidden')}
 function closeOpModal(){document.getElementById('opModal').classList.add('hidden')}
-function addItemRow(){const d=document.createElement('div');d.className='itemRow';d.innerHTML=`<div><label>المنتج</label><select class="opItemProduct" onchange="calcOp()">${db.products.map((p,i)=>`<option value="${i}">${esc(p.name)} — ${money(p.price)} د.ك</option>`).join('')}</select></div><div><label>العدد</label><input class="opItemQty" type="number" min="1" value="1" oninput="calcOp()"></div><button class="warn small" onclick="this.parentElement.remove();calcOp()">حذف</button>`;document.getElementById('opItems').appendChild(d);calcOp()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeOpModal()});
+function removeItemRow(btn){if(document.querySelectorAll('#opItems .itemRow').length<=1)return alert('لازم منتج واحد على الأقل');btn.parentElement.remove();calcOp()}
+function addItemRow(){const d=document.createElement('div');d.className='itemRow';d.innerHTML=`<div><label>المنتج</label><select class="opItemProduct" onchange="calcOp()">${db.products.map((p,i)=>`<option value="${i}">${esc(p.name)} — ${money(p.price)} د.ك</option>`).join('')}</select></div><div><label>العدد</label><input class="opItemQty" type="number" min="1" value="1" oninput="calcOp()"></div><button class="warn small" onclick="removeItemRow(this)">حذف</button>`;document.getElementById('opItems').appendChild(d);calcOp()}
 function renderProducts(){
  document.getElementById('products').innerHTML=db.products.map((p,i)=>`<div class="row"><b style="flex:1">${esc(p.name)}</b><span>${money(p.price)} د.ك</span><button class="small warn" onclick="deleteProduct(${i})">حذف</button></div>`).join('');
 }
