@@ -728,7 +728,7 @@ function printInvoice(id){
  const c=customerByPhone(o.phone)||{name:'',phone:o.phone};
  const items=o.items&&o.items.length?o.items:[{product:o.product||'',qty:o.qty||1,price:(o.qty?o.total/o.qty:o.total)}];
  const rows=items.map(i=>{const p=db.products.find(x=>x.name===i.product);const price=Number(i.price!=null?i.price:(p?p.price:0));const qty=Number(i.qty||1);return `<tr><td>${esc(i.product)}</td><td>${esc(qty)}</td><td>${money(price)}</td><td><b>${money(price*qty)}</b></td></tr>`}).join('');
- const sheet=`<div class="printSheet">
+ const sheet=`<div class="printSheet" dir="rtl" lang="ar" data-arabic-only="1">
  <h1>${esc(db.shop.name)}</h1><div class="printShop">${esc(db.shop.phone||'')}</div>
  <h2 style="text-align:center">فاتورة</h2>
  <div class="printInfo">
@@ -746,7 +746,7 @@ function printInvoice(id){
  </div>`;
  const area=document.getElementById('printArea');
  area.innerHTML=sheet;
- if(window.applyLangNow)applyLangNow();
+ /* الفاتورة عربي دائماً: لا تُترجم */
  const cleanup=()=>{area.innerHTML='';window.removeEventListener('afterprint',cleanup)};
  window.addEventListener('afterprint',cleanup);
  window.print();
@@ -990,6 +990,7 @@ function translateNode(n){
  if(n.nodeType===3){if(!orig.has(n)||lastSet.get(n)!==n.nodeValue)orig.set(n,n.nodeValue);const v=tr(orig.get(n));lastSet.set(n,v);if(n.nodeValue!==v)n.nodeValue=v;return}
  if(n.nodeType!==1)return;
  if(n.id==='langSwitch')return;
+ if(n.dataset&&n.dataset.arabicOnly)return;
  for(const a of ['placeholder','title']){if(n.hasAttribute&&n.hasAttribute(a)){let m=origAttr.get(n);if(!m){m={};origAttr.set(n,m)}if(!(a in m))m[a]=n.getAttribute(a);const v=tr(m[a]);if(n.getAttribute(a)!==v)n.setAttribute(a,v)}}
  n.childNodes.forEach(translateNode);
 }
