@@ -18,7 +18,8 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 .hidden{display:none!important}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.spacer{flex:1}
 #operation.flaggedPage{background:#f3b8b8;border:2px solid #b42318;border-radius:20px;padding:6px 14px;margin-top:12px}
 #operation.flaggedPage .card{background:#ffe1e1;border-color:#d92d20}
-.customer{cursor:pointer}.customer:hover{border-color:#173f35}.pill{background:#eef5f1;border-radius:99px;padding:3px 9px;font-size:13px}
+.customer{cursor:pointer}.customer:hover{border-color:#173f35}
+.customer.flaggedCard{background:#ffe1e1;border:2px solid #d92d20}.customer.flaggedCard:hover{border-color:#b42318}.pill{background:#eef5f1;border-radius:99px;padding:3px 9px;font-size:13px}
 .modalOverlay{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:18px;z-index:50}
 .modal{background:#fff;border-radius:18px;padding:18px;max-width:760px;width:100%;margin:auto;box-shadow:0 10px 40px #0005}
 .itemRow{display:grid;grid-template-columns:2fr 1fr auto;gap:8px;align-items:end}
@@ -167,7 +168,7 @@ function money(n){return Number(n||0).toFixed(3)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function lockAdmin(){document.getElementById('adminBody').classList.add('hidden');document.getElementById('pinBox').classList.remove('hidden');document.getElementById('pin').value=''}
 function show(id){if(id!=='admin')lockAdmin();if(id!=='operation')document.getElementById('operation').classList.remove('flaggedPage');['customers','operation','admin'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));window.scrollTo({top:0,behavior:'smooth'})}
-function toggleFlag(phone){const c=customerByPhone(phone);if(!c)return;c.blacklisted=!c.blacklisted;save();showHistory(phone)}
+function toggleFlag(phone){const c=customerByPhone(phone);if(!c)return;c.blacklisted=!c.blacklisted;save();renderCustomers();showHistory(phone)}
 function findOpCustomer(){const phone=document.getElementById('opPhone').value.trim(),c=customerByPhone(phone);document.getElementById('opCustomer').textContent=c?('✅ '+c.name+' — '+c.phone):'';return c}
 function customerByPhone(p){return db.customers.find(c=>c.phone===String(p).trim())}
 function opsFor(p){return db.operations.filter(o=>o.phone===p)}
@@ -186,7 +187,7 @@ function renderCustomers(){
  const list=db.customers.filter(c=>!q||c.phone.includes(q)||c.name.includes(q));
  document.getElementById('customerList').innerHTML=list.length?list.map(c=>{
   const ops=opsFor(c.phone),paid=ops.reduce((s,o)=>s+o.paid,0),rem=ops.reduce((s,o)=>s+(o.total-o.paid),0);
-  return `<div class="card customer" onclick="showHistory('${esc(c.phone)}')">
+  return `<div class="card customer${c.blacklisted?' flaggedCard':''}" onclick="showHistory('${esc(c.phone)}')">
    <h3>${esc(c.name)}</h3><div>📞 ${esc(c.phone)}</div>
    <div class="muted">${c.measureNo?'رقم القياس: '+esc(c.measureNo):'القياس مسجل بالتفصيل'}</div>
    <div class="row"><span class="pill">${ops.length} عملية</span><span class="paid">مدفوع ${money(paid)}</span><span class="remain">باقي ${money(rem)}</span></div>
