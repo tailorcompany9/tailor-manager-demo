@@ -16,6 +16,8 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #cbbfa7;border-ra
 label{font-weight:700}.muted{color:#756a5c}.money{font-size:22px;font-weight:800}.paid{color:#177245}.remain{color:#b42318}
 table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #eee;text-align:right}
 .hidden{display:none!important}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.spacer{flex:1}
+#operation.flaggedPage{background:#f3b8b8;border:2px solid #b42318;border-radius:20px;padding:6px 14px;margin-top:12px}
+#operation.flaggedPage .card{background:#ffe1e1;border-color:#d92d20}
 .customer{cursor:pointer}.customer:hover{border-color:#173f35}.pill{background:#eef5f1;border-radius:99px;padding:3px 9px;font-size:13px}
 .modalOverlay{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:18px;z-index:50}
 .modal{background:#fff;border-radius:18px;padding:18px;max-width:760px;width:100%;margin:auto;box-shadow:0 10px 40px #0005}
@@ -164,7 +166,8 @@ function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
 function money(n){return Number(n||0).toFixed(3)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function lockAdmin(){document.getElementById('adminBody').classList.add('hidden');document.getElementById('pinBox').classList.remove('hidden');document.getElementById('pin').value=''}
-function show(id){if(id!=='admin')lockAdmin();['customers','operation','admin'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));window.scrollTo({top:0,behavior:'smooth'})}
+function show(id){if(id!=='admin')lockAdmin();if(id!=='operation')document.getElementById('operation').classList.remove('flaggedPage');['customers','operation','admin'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));window.scrollTo({top:0,behavior:'smooth'})}
+function toggleFlag(phone){const c=customerByPhone(phone);if(!c)return;c.blacklisted=!c.blacklisted;save();showHistory(phone)}
 function findOpCustomer(){const phone=document.getElementById('opPhone').value.trim(),c=customerByPhone(phone);document.getElementById('opCustomer').textContent=c?('✅ '+c.name+' — '+c.phone):'';return c}
 function customerByPhone(p){return db.customers.find(c=>c.phone===String(p).trim())}
 function opsFor(p){return db.operations.filter(o=>o.phone===p)}
@@ -193,8 +196,9 @@ function showHistory(phone){
  const c=customerByPhone(phone);if(!c)return;
  const ops=opsFor(phone);
  show('operation');
+ document.getElementById('operation').classList.toggle('flaggedPage',!!c.blacklisted);
  document.getElementById('opPhone').value=phone;findOpCustomer();
- document.getElementById('customerPage').innerHTML=`<div class="card"><button class="alt small" onclick="show('customers')">⬅ رجوع للعملاء</button><h2>${esc(c.name)}</h2>
+ document.getElementById('customerPage').innerHTML=`<div class="card"><div class="row"><button class="alt small" onclick="show('customers')">⬅ رجوع للعملاء</button><span class="spacer"></span><button class="${c.blacklisted?'alt':'warn'} small" onclick="toggleFlag('${esc(c.phone)}')">${c.blacklisted?'إلغاء التمييز':'⚑ تمييز العميل'}</button></div><h2>${esc(c.name)}</h2>
  <p>📞 ${esc(c.phone)}</p>
  <h3>قياساته</h3>
  <div class="grid"><div><label>رقم القياس</label><input id="editMeasureNo" value="${esc(c.measureNo||'')}"></div>
@@ -224,7 +228,7 @@ function addCustomer(){
  if(!name||!phone)return alert('اكتب اسم العميل ورقم التليفون');
  if(customerByPhone(phone))return alert('رقم التليفون مسجل من قبل');
  const measurements={};document.querySelectorAll('[data-measure]').forEach(i=>{if(i.value.trim())measurements[i.dataset.measure]=i.value.trim()});
- db.customers.unshift({id:Date.now(),name,phone,measureNo:document.getElementById('cMeasureNo').value.trim(),measurements});
+ db.customers.unshift({id:Date.now(),name,phone,measureNo:document.getElementById('cMeasureNo').value.trim(),measurements,blacklisted:false});
  document.getElementById('cName').value='';document.getElementById('cPhone').value='';document.getElementById('cMeasureNo').value='';document.getElementById('dupAlert').innerHTML='';
  save();closeCustModal();alert('تم حفظ العميل');showHistory(phone);
 }
