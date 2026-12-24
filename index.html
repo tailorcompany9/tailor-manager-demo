@@ -29,7 +29,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <main class="wrap">
 <nav>
 <button onclick="show('customers')">العملاء</button>
-<button onclick="show('operation')">عملية جديدة</button>
+<button onclick="show('addCustomerTab')">إضافة عميل</button>
 <button class="alt" onclick="show('admin')">الإدارة 🔒</button>
 </nav>
 
@@ -40,11 +40,13 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <div id="customerList" class="grid"></div>
 </div>
 
+</section>
+<section id="addCustomerTab" class="hidden">
 <div class="card">
 <h2>إضافة عميل</h2>
 <div class="grid">
 <div><label>اسم العميل</label><input id="cName" placeholder="مثال: محمد أحمد"></div>
-<div><label>رقم التليفون *</label><input id="cPhone" inputmode="tel" placeholder="مثال: 90000000"></div>
+<div><label>رقم التليفون *</label><input id="cPhone" inputmode="tel" placeholder="مثال: 90000000" oninput="checkDup()"><div id="dupAlert"></div></div>
 <div><label>رقم القياس (اختياري)</label><input id="cMeasureNo" placeholder="مثال: 125"></div>
 </div>
 <h3>أو تسجيل القياس نفسه</h3>
@@ -53,14 +55,15 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 </div>
 
 <div id="history"></div>
+
 </section>
 
 <section id="operation" class="hidden">
+<div id="customerPage"></div>
 <div class="card">
-<h2>عملية / فاتورة جديدة</h2>
-<label>تليفون العميل *</label>
-<input id="opPhone" inputmode="tel" placeholder="اكتب التليفون وسيظهر العميل" oninput="findOpCustomer()">
-<div id="opCustomer" class="muted">لم يتم اختيار عميل بعد</div>
+<h2>عملية جديدة لهذا الزبون</h2>
+<input id="opPhone" type="hidden">
+<div id="opCustomer" class="muted"></div>
 <div class="grid">
 <div><label>المنتج</label><select id="opProduct" onchange="calcOp()"></select></div>
 <div><label>العدد</label><input id="opQty" type="number" min="1" value="1" oninput="calcOp()"></div>
@@ -73,7 +76,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <div class="row"><span>الإجمالي: <b id="opTotal">0.000</b> د.ك</span><span>الباقي: <b id="opRemain" class="remain">0.000</b> د.ك</span></div>
 <br><button onclick="addOperation()">حفظ العملية</button>
 </div>
-<div class="card"><h2>آخر العمليات</h2><div id="recentOps"></div></div>
+<div class="card"><h2>عمليات الزبون</h2><div id="recentOps"></div></div>
 </section>
 
 <section id="admin" class="hidden">
@@ -144,7 +147,7 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY))||structuredClon
 function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
 function money(n){return Number(n||0).toFixed(3)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function show(id){['customers','operation','admin'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));window.scrollTo({top:0,behavior:'smooth'})}
+function show(id){['customers','addCustomerTab','operation','admin'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));window.scrollTo({top:0,behavior:'smooth'})}
 function customerByPhone(p){return db.customers.find(c=>c.phone===String(p).trim())}
 function opsFor(p){return db.operations.filter(o=>o.phone===p)}
 function renderAll(){
@@ -169,15 +172,21 @@ function renderCustomers(){
    <p class="muted">اضغط لعرض تاريخ العميل كله</p></div>`}).join(''):'<p>لا يوجد عميل مطابق</p>';
 }
 function showHistory(phone){
- const c=customerByPhone(phone),ops=opsFor(phone);
- const meas=Object.entries(c.measurements||{}).filter(([,v])=>v).map(([k,v])=>`<span class="pill">${esc(k)}: ${esc(v)}</span>`).join(' ');
- document.getElementById('history').innerHTML=`<div class="card"><h2>تاريخ ${esc(c.name)}</h2>
- <p>📞 ${esc(c.phone)} ${c.measureNo?'· رقم القياس '+esc(c.measureNo):''}</p><p>${meas||'لا توجد قياسات مفصلة'}</p>
- <button class="small" onclick="newOpFor('${esc(c.phone)}')">عملية جديدة لهذا العميل</button>
- ${ops.length?`<table><tr><th>التاريخ</th><th>المنتج</th><th>فاتورة</th><th>الإجمالي</th><th>المدفوع</th><th>الباقي</th></tr>
- ${ops.slice().reverse().map(o=>`<tr><td>${new Date(o.date).toLocaleDateString('ar-KW')}</td><td>${esc(o.product)} × ${o.qty}</td><td>${esc(o.invoice||'—')}</td><td>${money(o.total)}</td><td class="paid">${money(o.paid)}</td><td class="remain">${money(o.total-o.paid)}</td></tr>`).join('')}</table>`:'<p>لا توجد عمليات بعد</p>'}
- </div>`;
- document.getElementById('history').scrollIntoView({behavior:'smooth'});
+ const c=customerByPhone(phone);if(!c)return;
+ const ops=opsFor(phone);
+ show('operation');
+ document.getElementById('opPhone').value=phone;findOpCustomer();
+ document.getElementById('customerPage').innerHTML=`<div class="card"><h2>${esc(c.name)}</h2>
+ <p>📞 ${esc(c.phone)}</p>
+ <h3>قياساته</h3>
+ <div class="grid"><div><label>رقم القياس</label><input id="editMeasureNo" value="${esc(c.measureNo||'')}"></div>
+ ${db.measures.map(m=>`<div><label>${esc(m)}</label><input data-edit-measure="${esc(m)}" value="${esc((c.measurements||{})[m]||'')}"></div>`).join('')}</div>
+ <button onclick="saveMeasurements('${esc(c.phone)}')">حفظ القياسات</button></div>`;
+ document.getElementById('recentOps').innerHTML=ops.length?ops.slice().reverse().map(o=>`<div class="card">
+ <div class="row"><b>${esc(o.product)} × ${o.qty}</b><span>${new Date(o.date).toLocaleDateString('ar-KW')}</span><span class="spacer"></span>
+ <span>الإجمالي ${money(o.total)}</span><span class="paid">مدفوع ${money(o.paid)}</span><span class="remain">باقي ${money(o.total-o.paid)}</span></div>
+ ${o.total-o.paid>0?`<div class="row"><input id="pay-${o.id}" type="number" min="0" step="0.001" placeholder="مبلغ السداد" style="flex:1"><button class="small" onclick="payOp(${o.id})">سداد</button></div>`:'<p class="paid">مسددة بالكامل ✅</p>'}
+ </div>`).join(''):'<p>لا توجد عمليات بعد</p>';
 }
 function addCustomer(){
  const name=document.getElementById('cName').value.trim(),phone=document.getElementById('cPhone').value.trim();
@@ -210,9 +219,10 @@ function addOperation(){
  const p=db.products[Number(document.getElementById('opProduct').value)],qty=Math.max(1,Number(document.getElementById('opQty').value||1));
  const total=p.price*qty,paid=Number(document.getElementById('opPaid').value||0);
  db.operations.push({id:Date.now(),phone,product:p.name,qty,total,paid,invoice:document.getElementById('opInvoice').value.trim(),fitting:document.getElementById('opFitting').value,delivery:document.getElementById('opDelivery').value,notes:document.getElementById('opNotes').value.trim(),date:new Date().toISOString()});
- save();alert('تم حفظ العملية');
+ save();showHistory(phone);alert('تم حفظ العملية');
 }
 function renderRecent(){
+ if(!document.getElementById('opPhone').value)return;
  document.getElementById('recentOps').innerHTML=db.operations.slice().reverse().slice(0,10).map(o=>{
  const c=customerByPhone(o.phone);return `<div class="row"><b>${esc(c?c.name:o.phone)}</b><span>${esc(o.product)} × ${o.qty}</span><span class="spacer"></span><span>${money(o.total)} د.ك</span><span class="remain">باقي ${money(o.total-o.paid)}</span></div>`}).join('')||'لا توجد عمليات';
 }
@@ -228,8 +238,31 @@ function addMeasure(){const v=document.getElementById('newMeasure').value.trim()
 function deleteMeasure(i){if(confirm('حذف اسم القياس؟')){db.measures.splice(i,1);save()}}
 function renderMonthly(){
  const map={};db.operations.forEach(o=>{const k=o.date.slice(0,7);map[k]=map[k]||{total:0,paid:0,count:0};map[k].total+=o.total;map[k].paid+=o.paid;map[k].count++});
- document.getElementById('monthly').innerHTML=`<table><tr><th>الشهر</th><th>عمليات</th><th>الإيراد</th><th>المدفوع</th><th>الباقي</th></tr>
- ${Object.entries(map).sort().reverse().map(([k,v])=>`<tr><td>${k}</td><td>${v.count}</td><td>${money(v.total)}</td><td class="paid">${money(v.paid)}</td><td class="remain">${money(v.total-v.paid)}</td></tr>`).join('')}</table>`;
+ const months=Object.keys(map).sort().reverse();
+ const sel=document.getElementById('monthSel');
+ const cur=sel?sel.value:(months[0]||'');
+ const v=map[cur]||{total:0,paid:0,count:0};
+ document.getElementById('monthly').innerHTML=`<label>اختر الشهر</label>
+ <select id="monthSel" onchange="renderMonthly()">${months.map(m=>`<option value="${m}" ${m===cur?'selected':''}>${m}</option>`).join('')}</select>
+ <table><tr><th>عمليات</th><th>الإيراد</th><th>المدفوع</th><th>الباقي</th></tr>
+ <tr><td>${v.count}</td><td>${money(v.total)}</td><td class="paid">${money(v.paid)}</td><td class="remain">${money(v.total-v.paid)}</td></tr></table>`;
+}
+function checkDup(){
+ const phone=document.getElementById('cPhone').value.trim(),c=customerByPhone(phone);
+ document.getElementById('dupAlert').innerHTML=c?`<div class="card" style="background:#fdecea;border-color:#b42318">⚠️ الرقم ده مسجل من قبل باسم <b>${esc(c.name)}</b> <button class="small" onclick="showHistory('${esc(c.phone)}')">فتح صفحته</button></div>`:'';
+}
+function saveMeasurements(phone){
+ const c=customerByPhone(phone);if(!c)return;
+ c.measureNo=document.getElementById('editMeasureNo').value.trim();
+ c.measurements=c.measurements||{};
+ document.querySelectorAll('[data-edit-measure]').forEach(i=>{const v=i.value.trim();if(v)c.measurements[i.dataset.editMeasure]=v;else delete c.measurements[i.dataset.editMeasure]});
+ save();showHistory(phone);alert('تم حفظ القياسات');
+}
+function payOp(id){
+ const o=db.operations.find(x=>x.id===id);if(!o)return;
+ const amt=Number(document.getElementById('pay-'+id).value||0);
+ if(!(amt>0))return alert('اكتب مبلغ السداد');
+ o.paid+=amt;save();showHistory(o.phone);alert('تم السداد');
 }
 function resetDemo(){if(confirm('إعادة البيانات التجريبية؟')){db=structuredClone(seed);save();alert('تمت الإعادة')}}
 renderAll();
