@@ -135,6 +135,10 @@ td{font-size:16px}
 .payments{margin:10px 0;padding:12px 14px;background:var(--ivory);border:1px solid var(--line);border-radius:16px}
 .paymentLine{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #ddcfae}
 .paymentLine:last-child{border-bottom:0}
+.payEditRow{display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px dashed #ddcfae}
+.payEditRow:last-child{border-bottom:0}
+.payEditTitle{grid-column:1/-1;font-weight:900;color:var(--emerald)}
+@media(max-width:640px){.payEditRow{grid-template-columns:1fr auto}.payEditRow .payWhenWrap{grid-column:1/-1}}
 #printArea{display:none}
 @media print{body>*{display:none!important}#printArea{display:block!important}}
 @page{size:A4 portrait;margin:8mm}
@@ -317,9 +321,10 @@ input[type=color]{height:52px;padding:5px;cursor:pointer;background:#fff}
 <div><label>رقم القياس (اختياري)</label><input id="opMeasureNo" placeholder="يُترك فارغاً عند عدم توفره"></div>
 <div><label>موعد البروفة</label><input id="opFitting" type="date"></div>
 <div><label>تاريخ الاستلام</label><input id="opDelivery" type="date"></div>
-<div><label>المبلغ المدفوع عند التسجيل</label><input id="opPaid" type="number" min="0" step="0.001" value="0" oninput="calcOp()"></div>
+<div id="opPaidWrap"><label>المبلغ المدفوع عند التسجيل</label><input id="opPaid" type="number" min="0" step="0.001" value="0" oninput="calcOp()"></div>
 <div><label id="opDiscountLabel" style="visibility:hidden">خصم</label><input id="opDiscount" type="number" min="0" step="0.001" placeholder="0.000" oninput="calcOp()"></div>
 </div>
+<div id="opPaymentsBox" class="payments hidden"><b>الدفعات المسجلة</b><div id="opPayments"></div><button class="alt small" type="button" onclick="addPaymentRow()">➕ إضافة دفعة</button></div>
 <label>ملاحظات العملية (اختياري)</label><textarea id="opNotes" rows="2" placeholder="أدخل ملاحظة متعلقة بالعملية..."></textarea>
 <div class="moneyBreakdown">
 <div id="opGrossRow" class="hidden"><span>الإجمالي قبل الخصم</span><b><span id="opGross">0.000</span> د.ك</b></div>
@@ -351,7 +356,7 @@ input[type=color]{height:52px;padding:5px;cursor:pointer;background:#fff}
 <h3>العمليات</h3>
 <ul><li>تُضاف العملية من داخل صفحة العميل فقط، ويمكن أن تضم أكثر من منتج وبكميات مختلفة، ويُحسب الإجمالي تلقائياً.</li><li>يُدخل رقم الفاتورة والدفتر ورقم القياس وموعد البروفة وتاريخ الاستلام والمبلغ المدفوع وملاحظات العملية، ومعظمها اختياري.</li><li>إذا أُضيفت عملية جديدة لنفس العميل وبنفس تاريخ الاستلام، تُدمج تلقائياً في أول عملية بنفس الموعد كأنها عملية واحدة، وتظهر كل إضافة بمنتجاتها ووقتها في قسم «الإضافات على العملية».</li><li>يمكن تعديل أي عملية أو حذفها بعد التأكيد، وتعليمها كجاهزة فتتلون بالكامل بالأخضر.</li><li>بطاقة العملية مرتبة ومختصرة: اسم كل منتج كامل في سطر مستقل مع عدده، ثم مواعيد البروفة والاستلام ورقم القياس، ثم الحساب مفصلاً: الإجمالي قبل الخصم، والخصم، والإجمالي بعد الخصم، والمدفوع، والمتبقي، ثم الدفعات والأزرار مجمعة بوضوح، والمتبقي صفر يظهر بالأخضر.</li><li>في نافذة العملية توجد خانة للخصم: تبقى كلمة «خصم» مخفية ما دامت الخانة فارغة، فإذا أُدخل مبلغ الخصم ظهرت الكلمة في النافذة وبطاقة العملية والفاتورة المطبوعة، وخُصم المبلغ من الإجمالي والمتبقي تلقائياً، ويظهر الحساب كاملاً في بطاقة العملية ونافذتها والفاتورة: الإجمالي قبل الخصم ناقص الخصم يساوي الإجمالي بعد الخصم، والمتبقي هو الإجمالي بعد الخصم ناقص المدفوع.</li></ul>
 <h3>الدفعات</h3>
-<ul><li>سجّل كل دفعة من بطاقة العملية، وتظهر كل دفعة منفصلة بمبلغها وتاريخها ووقتها.</li><li>يُحدّث المدفوع والمتبقي تلقائياً بعد كل دفعة.</li></ul>
+<ul><li>سجّل كل دفعة من بطاقة العملية، وتظهر كل دفعة منفصلة بمبلغها وتاريخها ووقتها.</li><li>يُحدّث المدفوع والمتبقي تلقائياً بعد كل دفعة.</li><li>عند تعديل العملية تظهر كل دفعة منفصلة بمبلغها وتاريخها ووقتها، ويمكن تعديل كل دفعة على حدة أو حذفها أو إضافة دفعة جديدة، ويُعاد حساب المدفوع والمتبقي تلقائياً عند الحفظ.</li></ul>
 <h3>المواعيد</h3>
 <ul><li>من دون فلترة تظهر كل العمليات، ويمكن تحديد فترة «من تاريخ» إلى «إلى تاريخ» لعرض مواعيد البروفة والاستلام داخلها.</li><li>يمكن البحث في العمليات برقم الهاتف أو الاسم أو رقم القياس، مع فلتر الفترة في الوقت نفسه.</li><li>ملخص المواعيد يعرض إجمالي عدد القطع وعدد مواعيد البروفة والاستلام للنتائج المعروضة.</li><li>نتائج المواعيد تظهر ببطاقات عمليات كاملة بكل أزرارها.</li><li>«طباعة كشف مواعيد اليوم» تطبع الفترة المختارة، وفيها عمودا خياط وقصّاص وعمود ملاحظات فارغ للكتابة اليدوية.</li></ul>
 <h3>الطباعة</h3>
@@ -558,7 +563,7 @@ function addCustomer(){
  save();closeCustModal();alert('تم حفظ العميل');showHistory(phone);
 }
 let editingOpId=null,editingFrom='cust';
-function openOpModal(phone){editingOpId=null;document.getElementById('opModalTitle').textContent='عملية جديدة لهذا العميل';document.getElementById('opSaveBtn').textContent='حفظ العملية';document.getElementById('opPaid').disabled=false;document.getElementById('opPhone').value=phone;findOpCustomer();document.getElementById('opItems').innerHTML='';addItemRow();document.getElementById('opInvoice').value='';document.getElementById('opMeasureBook').value='';document.getElementById('opMeasureNo').value='';document.getElementById('opFitting').value='';document.getElementById('opDelivery').value='';document.getElementById('opPaid').value=0;document.getElementById('opDiscount').value='';document.getElementById('opNotes').value='';calcOp();document.getElementById('opModal').classList.remove('hidden')}
+function openOpModal(phone){editingOpId=null;document.getElementById('opModalTitle').textContent='عملية جديدة لهذا العميل';document.getElementById('opSaveBtn').textContent='حفظ العملية';document.getElementById('opPaid').disabled=false;document.getElementById('opPaidWrap').classList.remove('hidden');document.getElementById('opPaymentsBox').classList.add('hidden');document.getElementById('opPayments').innerHTML='';document.getElementById('opPhone').value=phone;findOpCustomer();document.getElementById('opItems').innerHTML='';addItemRow();document.getElementById('opInvoice').value='';document.getElementById('opMeasureBook').value='';document.getElementById('opMeasureNo').value='';document.getElementById('opFitting').value='';document.getElementById('opDelivery').value='';document.getElementById('opPaid').value=0;document.getElementById('opDiscount').value='';document.getElementById('opNotes').value='';calcOp();document.getElementById('opModal').classList.remove('hidden')}
 function closeOpModal(){document.getElementById('opModal').classList.add('hidden')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeOpModal();closeCustModal();closeWaModal();closeHelpModal()}});
 function removeItemRow(btn){if(document.querySelectorAll('#opItems .itemRow').length<=1)return alert('يجب إضافة منتج واحد على الأقل');btn.parentElement.remove();calcOp()}
@@ -568,6 +573,29 @@ function addItemRow(item){
  if(item&&!db.products.some(p=>p.name===item.product))opts+=`<option value="-1" selected data-name="${esc(item.product)}" data-price="${Number(item.price||0)}">${esc(item.product)} — ${money(item.price||0)} د.ك</option>`;
  d.innerHTML=`<div><label>المنتج</label><select class="opItemProduct" onchange="calcOp()">${opts}</select></div><div><label>العدد</label><input class="opItemQty" type="number" min="1" value="${item?Number(item.qty||1):1}" oninput="calcOp()"></div><button class="warn small" onclick="removeItemRow(this)">حذف</button>`;
  document.getElementById('opItems').appendChild(d);calcOp();
+}
+
+function toLocalInput(iso){const d=new Date(iso);if(isNaN(d))return'';const pad=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())}
+function renumberPaymentRows(){document.querySelectorAll('#opPayments .payEditRow').forEach((r,i)=>{r.querySelector('.payEditTitle').textContent='دفعة '+(i+1)})}
+function addPaymentRow(pay){
+ const d=document.createElement('div');d.className='payEditRow';
+ const when=pay&&pay.date?toLocalInput(pay.date):toLocalInput(new Date().toISOString());
+ d.innerHTML=`<div class="payEditTitle"></div><div><label>مبلغ الدفعة</label><input class="payAmount" type="number" min="0" step="0.001" value="${pay?Number(pay.amount||0):''}" placeholder="0.000" oninput="calcOp()"></div><div class="payWhenWrap"><label>تاريخ ووقت الدفعة</label><input class="payWhen" type="datetime-local" value="${when}"></div><button class="warn small" type="button" onclick="removePaymentRow(this)">حذف</button>`;
+ document.getElementById('opPayments').appendChild(d);renumberPaymentRows();calcOp();
+}
+function removePaymentRow(btn){btn.parentElement.remove();renumberPaymentRows();calcOp()}
+function collectPayments(){
+ const rows=[...document.querySelectorAll('#opPayments .payEditRow')];const out=[];
+ for(const r of rows){
+  const amount=Number(r.querySelector('.payAmount').value||0);
+  const when=r.querySelector('.payWhen').value;
+  if(amount<0||isNaN(amount))return null;
+  if(amount===0)continue;
+  const d=when?new Date(when):null;
+  if(!d||isNaN(d))return null;
+  out.push({amount,date:d.toISOString()});
+ }
+ return out.sort((a,b)=>String(a.date)<String(b.date)?-1:1);
 }
 function openEditOp(id,src){
  const o=db.operations.find(x=>x.id===id);if(!o)return;
@@ -583,7 +611,12 @@ function openEditOp(id,src){
  document.getElementById('opMeasureNo').value=o.measureNo||'';
  document.getElementById('opFitting').value=o.fitting||'';
  document.getElementById('opDelivery').value=o.delivery||'';
- const paidEl=document.getElementById('opPaid');paidEl.value=o.paid||0;paidEl.disabled=true;document.getElementById('opDiscount').value=o.discount>0?o.discount:'';
+ const paidEl=document.getElementById('opPaid');paidEl.value=o.paid||0;paidEl.disabled=true;
+ document.getElementById('opPaidWrap').classList.add('hidden');
+ document.getElementById('opPaymentsBox').classList.remove('hidden');
+ document.getElementById('opPayments').innerHTML='';
+ const pays=Array.isArray(o.payments)&&o.payments.length?o.payments:(Number(o.paid)>0?[{amount:Number(o.paid),date:o.date}]:[]);
+ pays.forEach(x=>addPaymentRow(x));document.getElementById('opDiscount').value=o.discount>0?o.discount:'';
  document.getElementById('opNotes').value=o.notes||'';
  calcOp();document.getElementById('opModal').classList.remove('hidden');
 }
@@ -592,7 +625,7 @@ function renderProducts(){
 }
 function opItemsList(){return [...document.querySelectorAll('#opItems .itemRow')].map(r=>{const sel=r.querySelector('.opItemProduct');const qty=Math.max(1,Number(r.querySelector('.opItemQty').value||1));if(sel.value==='-1'){const opt=sel.selectedOptions[0];const price=Number(opt.dataset.price||0);return{product:opt.dataset.name,price,qty,lineTotal:price*qty}}const p=db.products[Number(sel.value)];return p?{product:p.name,price:p.price,qty,lineTotal:p.price*qty}:null}).filter(Boolean)}
 function opDiscountVal(gross){const d=Math.max(0,Number(document.getElementById('opDiscount')?.value||0));return Math.min(d,gross)}
-function calcOp(){const gross=opItemsList().reduce((s,i)=>s+i.lineTotal,0);const discount=opDiscountVal(gross);const total=gross-discount;const paid=Number(document.getElementById('opPaid').value||0);const lbl=document.getElementById('opDiscountLabel');if(lbl)lbl.style.visibility=discount>0?'visible':'hidden';const row=document.getElementById('opDiscountRow');if(row){row.classList.toggle('hidden',discount<=0);document.getElementById('opDiscountVal').textContent=money(discount)}const gr=document.getElementById('opGrossRow');if(gr){gr.classList.toggle('hidden',discount<=0);document.getElementById('opGross').textContent=money(gross)}const tl=document.getElementById('opTotalLabel');if(tl)tl.textContent=discount>0?'الإجمالي بعد الخصم':'الإجمالي';const pv=document.getElementById('opPaidVal');if(pv)pv.textContent=money(paid);document.getElementById('opTotal').textContent=money(total);const remEl=document.getElementById('opRemain');remEl.textContent=money(total-paid);remEl.classList.toggle('zero',total-paid<=0);return total}
+function calcOp(){const gross=opItemsList().reduce((s,i)=>s+i.lineTotal,0);const discount=opDiscountVal(gross);const total=gross-discount;const paid=editingOpId?[...document.querySelectorAll('#opPayments .payAmount')].reduce((sum,el)=>sum+Math.max(0,Number(el.value||0)),0):Number(document.getElementById('opPaid').value||0);const lbl=document.getElementById('opDiscountLabel');if(lbl)lbl.style.visibility=discount>0?'visible':'hidden';const row=document.getElementById('opDiscountRow');if(row){row.classList.toggle('hidden',discount<=0);document.getElementById('opDiscountVal').textContent=money(discount)}const gr=document.getElementById('opGrossRow');if(gr){gr.classList.toggle('hidden',discount<=0);document.getElementById('opGross').textContent=money(gross)}const tl=document.getElementById('opTotalLabel');if(tl)tl.textContent=discount>0?'الإجمالي بعد الخصم':'الإجمالي';const pv=document.getElementById('opPaidVal');if(pv)pv.textContent=money(paid);document.getElementById('opTotal').textContent=money(total);const remEl=document.getElementById('opRemain');remEl.textContent=money(total-paid);remEl.classList.toggle('zero',total-paid<=0);return total}
 function addOperation(){
  const phone=document.getElementById('opPhone').value.trim(),c=customerByPhone(phone);
  if(!c)return alert('يرجى اختيار عميل مسجل أولاً');
@@ -600,6 +633,9 @@ function addOperation(){
  const gross=items.reduce((s,i)=>s+i.lineTotal,0);const discount=opDiscountVal(gross);const total=gross-discount;
  if(editingOpId){
   const o=db.operations.find(x=>x.id===editingOpId);if(!o)return;
+  const editedPayments=collectPayments();
+  if(!editedPayments)return alert('يرجى إدخال مبلغ وتاريخ ووقت صحيحين لكل دفعة');
+  o.payments=editedPayments;o.paid=editedPayments.reduce((sum,x)=>sum+x.amount,0);
   o.items=items;o.product=items.map(i=>i.product).join(' + ');o.qty=items.reduce((s,i)=>s+i.qty,0);o.discount=discount;o.total=total;
   o.invoice=document.getElementById('opInvoice').value.trim();
   o.measureBook=document.getElementById('opMeasureBook').value.trim();
@@ -1107,7 +1143,11 @@ const T={
 "أسود وذهبي":["Black & gold","काला और सोना","کالا اور سنہرا"],
 "فيروزي ونحاسي":["Teal & copper","टील और तांबा","فیروزی اور تانبہ"],
 "بنفسجي وذهبي":["Purple & gold","बैंगनी और सोना","جامنی اور سنہرا"],
-"بني ونحاسي":["Brown & copper","भूरा और तांबा","بھورا اور تانبہ"]
+"بني ونحاسي":["Brown & copper","भूरा और तांबा","بھورا اور تانبہ"],
+"تاريخ ووقت الدفعة":["Payment date & time","भुगतान तारीख और समय","ادائیگی کی تاریخ اور وقت"],
+"إضافة دفعة":["Add payment","भुगतान जोड़ें","ادائیگی شامل کریں"],
+"دفعة":["Payment","भुगतान","ادائیگی"],
+"يرجى إدخال مبلغ وتاريخ ووقت صحيحين لكل دفعة":["Enter a valid amount, date and time for each payment","हर भुगतान के लिए सही राशि, तारीख और समय डालें","ہر ادائیگی کے لیے درست رقم، تاریخ اور وقت ڈالیں"]
 };
 const idx={en:0,hi:1,ur:2};
 let lang=localStorage.getItem('tailorLang')||'ar';
