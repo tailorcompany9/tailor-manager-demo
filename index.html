@@ -549,7 +549,6 @@ function printInvoice(id){
  </div>
  <table style="margin-top:8px"><tr><th>المنتج</th><th>العدد</th><th>السعر</th><th>الإجمالي</th></tr>${rows}</table>
  <div class="printTotals"><div>الإجمالي<br><b>${money(o.total)} د.ك</b></div><div>المدفوع<br><b>${money(o.paid)} د.ك</b></div><div>الباقي<br><b>${money(o.total-o.paid)} د.ك</b></div></div>
- ${o.notes?`<div class="printNotes"><b>ملاحظات:</b> ${esc(o.notes)}</div>`:''}
  <div class="printThanks">شكراً لزيارتكم ${esc(db.shop.name)}</div>
  </div>`;
  const area=document.getElementById('printArea');
