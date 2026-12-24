@@ -57,6 +57,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 </div>
 <h3>أو تسجيل القياس نفسه</h3>
 <div id="measureFields" class="grid"></div>
+<label>ملاحظات القياس</label><textarea id="cMeasureNotes" rows="2" placeholder="اكتب أي ملاحظة جنب القياس..."></textarea>
 <button onclick="addCustomer()">حفظ العميل</button>
 </div></div>
 
@@ -126,7 +127,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <div><label>تاريخ الاستلام</label><input id="opDelivery" type="date"></div>
 <div><label>المدفوع الآن</label><input id="opPaid" type="number" min="0" step="0.001" value="0" oninput="calcOp()"></div>
 </div>
-<label>ملاحظات</label><textarea id="opNotes" rows="2"></textarea>
+<label>ملاحظات العملية (اختياري)</label><textarea id="opNotes" rows="2" placeholder="اكتب ملاحظة مع العملية..."></textarea>
 <div class="row"><span>الإجمالي: <b id="opTotal">0.000</b> د.ك</span><span>الباقي: <b id="opRemain" class="remain">0.000</b> د.ك</span></div>
 <br><button onclick="addOperation()">حفظ العملية</button>
 </div></div>
@@ -147,7 +148,7 @@ const seed={
  products:[{name:'دشداشة',price:18},{name:'بدلة',price:45},{name:'تصليح',price:5},{name:'سروال',price:8}],
  measures:['الرقبة','الزند','الصدر','الطول','الكم'],
  customers:[
-  {id:1,name:'عميل تجريبي ١',phone:'90000001',measureNo:'125',measurements:{'الرقبة':'15','الزند':'24','الصدر':'42','الطول':'58','الكم':'24'}},
+  {id:1,name:'عميل تجريبي ١',phone:'90000001',measureNo:'125',measurements:{'الرقبة':'15','الزند':'24','الصدر':'42','الطول':'58','الكم':'24'},measureNotes:'ملاحظة قياس تجريبية'},
   {id:2,name:'عميل تجريبي ٢',phone:'90000002',measureNo:'',measurements:{'الرقبة':'16','الصدر':'44','الطول':'60'}}
  ],
  operations:[
@@ -204,8 +205,9 @@ function showHistory(phone){
  <p>📞 ${esc(c.phone)}</p>
  <h3>قياساته</h3>
  <div class="grid"><div><label>رقم القياس</label><input id="editMeasureNo" value="${esc(c.measureNo||'')}"></div>
- ${db.measures.map(m=>`<div><label>${esc(m)}</label><input data-edit-measure="${esc(m)}" value="${esc((c.measurements||{})[m]||'')}"></div>`).join('')}</div>
- <button onclick="saveMeasurements('${esc(c.phone)}')">حفظ القياسات</button> <button onclick="openOpModal('${esc(c.phone)}')">➕ عملية جديدة</button></div>`;
+ ${db.measures.map(m=>`<div><label>${esc(m)}</label><input data-edit-measure="${esc(m)}" value="${esc((c.measurements||{})[m]||'')}"></div>`).join('')}
+ <div><label>ملاحظات القياس</label><textarea id="editMeasureNotes" rows="2" placeholder="اكتب أي ملاحظة جنب القياس...">${esc(c.measureNotes||'')}</textarea></div></div>
+ <button onclick="saveMeasurements('${esc(c.phone)}')">حفظ القياسات والملاحظات</button> <button onclick="openOpModal('${esc(c.phone)}')">➕ عملية جديدة</button></div>`;
  renderCustomerOps(phone);
 }
 function renderCustomerOps(phone){
@@ -218,20 +220,20 @@ function renderCustomerOps(phone){
  ${o.invoice?`<div class="muted">رقم الفاتورة: ${esc(o.invoice)}</div>`:''}
  ${o.fitting?`<div class="muted">البروفة: ${esc(o.fitting)}</div>`:''}
  ${o.delivery?`<div class="muted">الاستلام: ${esc(o.delivery)}</div>`:''}
- ${o.notes?`<div class="muted">${esc(o.notes)}</div>`:''}
+ ${o.notes?`<div class="payments">📝 <b>ملاحظات العملية:</b> ${esc(o.notes)}</div>`:''}
  <div class="row" style="margin:10px 0"><button class="wa small" onclick="sendWa(${o.id},'fitting')">واتساب: بروفة جاهزة</button><button class="wa small" onclick="sendWa(${o.id},'pickup')">واتساب: استلام جاهز</button><button class="alt small" onclick="openWaModal(${o.id})">واتساب: رسالة يدوية</button></div>
  ${o.total-o.paid>0?`<div class="row"><input id="pay-${o.id}" type="number" min="0" step="0.001" placeholder="مبلغ السداد" style="flex:1"><button class="small" onclick="payOp(${o.id})">سداد</button></div>`:'<p class="paid">مسددة بالكامل ✅</p>'}
  </div>`).join(''):'<p>لا توجد عمليات بعد لهذا الزبون</p>';
 }
-function openCustModal(){document.getElementById('cName').value='';document.getElementById('cPhone').value='';document.getElementById('cMeasureNo').value='';document.getElementById('dupAlert').innerHTML='';renderMeasureFields();document.getElementById('custModal').classList.remove('hidden');document.getElementById('cName').focus()}
+function openCustModal(){document.getElementById('cName').value='';document.getElementById('cPhone').value='';document.getElementById('cMeasureNo').value='';document.getElementById('cMeasureNotes').value='';document.getElementById('dupAlert').innerHTML='';renderMeasureFields();document.getElementById('custModal').classList.remove('hidden');document.getElementById('cName').focus()}
 function closeCustModal(){document.getElementById('custModal').classList.add('hidden')}
 function addCustomer(){
  const name=document.getElementById('cName').value.trim(),phone=document.getElementById('cPhone').value.trim();
  if(!name||!phone)return alert('اكتب اسم العميل ورقم التليفون');
  if(customerByPhone(phone))return alert('رقم التليفون مسجل من قبل');
  const measurements={};document.querySelectorAll('[data-measure]').forEach(i=>{if(i.value.trim())measurements[i.dataset.measure]=i.value.trim()});
- db.customers.unshift({id:Date.now(),name,phone,measureNo:document.getElementById('cMeasureNo').value.trim(),measurements,blacklisted:false});
- document.getElementById('cName').value='';document.getElementById('cPhone').value='';document.getElementById('cMeasureNo').value='';document.getElementById('dupAlert').innerHTML='';
+ db.customers.unshift({id:Date.now(),name,phone,measureNo:document.getElementById('cMeasureNo').value.trim(),measurements,measureNotes:document.getElementById('cMeasureNotes').value.trim(),blacklisted:false});
+ document.getElementById('cName').value='';document.getElementById('cPhone').value='';document.getElementById('cMeasureNo').value='';document.getElementById('cMeasureNotes').value='';document.getElementById('dupAlert').innerHTML='';
  save();closeCustModal();alert('تم حفظ العميل');showHistory(phone);
 }
 function openOpModal(phone){document.getElementById('opPhone').value=phone;findOpCustomer();document.getElementById('opItems').innerHTML='';addItemRow();document.getElementById('opInvoice').value='';document.getElementById('opFitting').value='';document.getElementById('opDelivery').value='';document.getElementById('opPaid').value=0;document.getElementById('opNotes').value='';calcOp();document.getElementById('opModal').classList.remove('hidden')}
@@ -285,6 +287,7 @@ function checkDup(){
 function saveMeasurements(phone){
  const c=customerByPhone(phone);if(!c)return;
  c.measureNo=document.getElementById('editMeasureNo').value.trim();
+ c.measureNotes=document.getElementById('editMeasureNotes').value.trim();
  c.measurements=c.measurements||{};
  document.querySelectorAll('[data-edit-measure]').forEach(i=>{const v=i.value.trim();if(v)c.measurements[i.dataset.editMeasure]=v;else delete c.measurements[i.dataset.editMeasure]});
  save();showHistory(phone);alert('تم حفظ القياسات');
