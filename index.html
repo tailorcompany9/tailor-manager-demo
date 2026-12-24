@@ -58,6 +58,19 @@ td{font-size:16px}
 .stPaid{background:#e9f6ee;border-color:#bfe6cd}.stPaid b{color:var(--green)}
 .stRemain{background:#fdf0ef;border-color:#f3cdc9}.stRemain b{color:var(--red)}
 .stRemain.zero{background:#e9f6ee;border-color:#bfe6cd}.stRemain.zero b{color:var(--green)}
+.schedSummary{background:radial-gradient(600px 200px at 85% -60px,color-mix(in srgb,var(--emerald) 68%,#fff),transparent),linear-gradient(135deg,color-mix(in srgb,var(--emerald) 72%,#000),var(--emerald));color:var(--onPrimary);border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);border-top:4px solid var(--gold);border-radius:20px;padding:16px 18px 18px;margin:18px 0 8px;box-shadow:0 14px 34px color-mix(in srgb,var(--emerald) 30%,transparent)}
+.schedSummaryTitle{display:flex;align-items:center;gap:10px;font-weight:900;font-size:15px;letter-spacing:.4px;color:var(--goldSoft);margin-bottom:12px}
+.schedSummaryTitle::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#ffffff55)}
+.schedStats{display:grid;grid-template-columns:repeat(3,1fr)}
+.schedStat{text-align:center;padding:2px 8px}
+.schedStat+.schedStat{border-inline-start:1px solid #ffffff30}
+.schedStat .ic{display:block;font-size:20px;line-height:1.2}
+.schedStat span{display:block;font-size:13px;font-weight:800;color:#ffffffd9;margin:3px 0 1px}
+.schedStat b{font-size:36px;font-weight:900;line-height:1.15;color:#fff;text-shadow:0 2px 10px #0006}
+.schedStat.main b{color:var(--goldSoft)}
+.schedListHead{display:flex;align-items:center;gap:12px;margin:26px 0 2px;color:var(--emerald);font-weight:900;font-size:16px}
+.schedListHead::before,.schedListHead::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+@media(max-width:640px){.schedStat b{font-size:27px}.schedStat span{font-size:11.5px}.schedSummary{padding:14px 10px 16px}}
 .opTitle{font-size:19px;font-weight:900;color:var(--ink)}
 .opCard{border-inline-start:5px solid var(--gold)}
 #operation.flaggedPage{background:#f6c1c1;border:2px solid var(--red);border-radius:24px;padding:6px 14px;margin-top:12px}
@@ -507,8 +520,8 @@ function renderSchedule(){
  const totalPieces=list.reduce((s,o)=>s+qtyOf(o),0);
  const fittingCount=list.filter(o=>day?o.fitting===day:!!o.fitting).length;
  const deliveryCount=list.filter(o=>day?o.delivery===day:!!o.delivery).length;
- document.getElementById('scheduleSummary').innerHTML=`<div class="stats"><div class="stat stTotal"><span>إجمالي عدد القطع</span><b>${totalPieces}</b></div><div class="stat stPaid"><span>عدد مواعيد البروفة</span><b>${fittingCount}</b></div><div class="stat stRemain"><span>عدد مواعيد الاستلام</span><b>${deliveryCount}</b></div></div>`;
- document.getElementById('scheduleList').innerHTML=list.length?list.map(o=>{
+ document.getElementById('scheduleSummary').innerHTML=`<div class="schedSummary"><div class="schedSummaryTitle">📊 ملخص المواعيد</div><div class="schedStats"><div class="schedStat main"><span class="ic">🧵</span><span>إجمالي عدد القطع</span><b>${totalPieces}</b></div><div class="schedStat"><span class="ic">📏</span><span>عدد مواعيد البروفة</span><b>${fittingCount}</b></div><div class="schedStat"><span class="ic">✅</span><span>عدد مواعيد الاستلام</span><b>${deliveryCount}</b></div></div></div>`;
+ document.getElementById('scheduleList').innerHTML=list.length?'<div class="schedListHead">العمليات</div>'+list.map(o=>{
   const c=customerByPhone(o.phone);
   const types=[(day?o.fitting===day:!!o.fitting)?'موعد بروفة':'',(day?o.delivery===day:!!o.delivery)?'موعد استلام':''].filter(Boolean).join(' + ');
   return `<div class="row" style="margin-top:14px"><b style="font-size:18px">${esc(c?c.name:o.phone)}</b><span>📞 ${esc(o.phone)}</span><span class="pill">${types}</span><span class="spacer"></span><button class="alt small" onclick="showHistory('${esc(o.phone)}')">عرض ملف العميل</button></div>`+opCard(o,'sched');
@@ -727,6 +740,8 @@ const T={
 "محل الخياطة":["Tailor Shop","दर्जी दुकान","درزی دکان"],
 "العملاء":["Customers","ग्राहक","گاہک"],
 "المواعيد":["Schedule","समय-सारणी","اوقات"],
+"ملخص المواعيد":["Schedule summary","समय-सारणी सारांश","اوقات کا خلاصہ"],
+"العمليات":["Operations","ऑर्डर","آرڈرز"],
 "مواعيد البروفة والاستلام":["Fitting & pickup schedule","फिटिंग और डिलीवरी समय-सारणी","فٹنگ اور وصولی کے اوقات"],
 "التاريخ (اختياري)":["Date (optional)","तारीख (वैकल्पिक)","تاریخ (اختیاری)"],
 "إظهار الكل":["Show all","सभी दिखाएं","سب دکھائیں"],
