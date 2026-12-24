@@ -24,6 +24,16 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 .modal{background:#fff;border-radius:18px;padding:18px;max-width:760px;width:100%;margin:auto;box-shadow:0 10px 40px #0005}
 .itemRow{display:grid;grid-template-columns:2fr 1fr auto;gap:8px;align-items:end}
 .payments{margin:10px 0;padding:10px 12px;background:#f6f1e7;border-radius:12px}.paymentLine{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #d8cbb2}.paymentLine:last-child{border-bottom:0}
+#printArea{display:none}
+@media print{body>*{display:none!important}#printArea{display:block!important}}
+@page{size:A4 portrait;margin:8mm}
+.printSheet{height:140mm;overflow:hidden;border-bottom:1px dashed #999;padding-bottom:4mm;page-break-inside:avoid;font-family:Tahoma,Arial,sans-serif;color:#111}
+.printSheet h1{text-align:center;margin:0;font-size:22px}.printSheet h2{margin:8px 0 4px;font-size:16px}
+.printShop{text-align:center;color:#444;margin-bottom:8px;font-size:14px}
+.printSheet table{width:100%;border-collapse:collapse}.printSheet th,.printSheet td{border:1px solid #999;padding:4px 6px;text-align:right;font-size:14px}
+.printInfo{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:15px}
+.printCols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.printNotes{border:1px solid #999;padding:6px;margin-top:8px;font-size:14px}
 @media(max-width:640px){h1{font-size:23px}button{flex:1}.wrap{padding:10px}.itemRow{grid-template-columns:1fr 80px auto}}
 </style>
 </head>
@@ -80,6 +90,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <div class="grid">
 <div><label>اسم المحل</label><input id="setShop"></div>
 <div><label>رقم تليفون المحل</label><input id="setPhone"></div>
+<div><label>عدد نسخ طباعة القياس</label><input id="setPrintCopies" type="number" min="1" max="20" step="1"><p class="muted">عدد النسخ اللي هتتطبع كل مرة تدوس طباعة القياس.</p></div>
 <div><label>كلمة سر المدير (اتركها فارغة للإبقاء عليها)</label><input id="setAdminPin" type="password" placeholder="كلمة سر جديدة للمدير"><p class="muted">التغيير هنا يغيّر كلمة سر المدير فقط، وكلمة سر المطور ثابتة لا تتغير.</p></div>
 </div>
 <button onclick="saveSettings()">حفظ الإعدادات</button>
@@ -139,12 +150,14 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <button class="wa" onclick="sendManualWa()">فتح واتساب وإرسال</button>
 </div></div>
 </main>
+<div id="printArea"></div>
 
 <script>
 const KEY='tailor-manager-demo-v1';
 const seed={
  shop:{name:'خياط الرجل الكريم — نموذج',phone:'90000000'},
  adminPin:'1234',
+ printCopies:1,
  products:[{name:'دشداشة',price:18},{name:'بدلة',price:45},{name:'تصليح',price:5},{name:'سروال',price:8}],
  measures:['الرقبة','الزند','الصدر','الطول','الكم'],
  customers:[
@@ -158,6 +171,8 @@ const seed={
 };
 let db=load();
 if(!db.adminPin)db.adminPin='1234';
+function printCopies(){const n=Math.round(Number(db.printCopies));return Number.isFinite(n)?Math.min(20,Math.max(1,n)):1}
+db.printCopies=printCopies();
 const DEV_HASH='68f26d9603e7de196e27fbd03263c7882613cff987122053a89d2db412cf75d8';
 async function sha256Hex(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function normalizePayments(){db.operations.forEach(o=>{if(!Array.isArray(o.payments)){o.payments=Number(o.paid)>0?[{amount:Number(o.paid),date:o.date||new Date().toISOString()}]:[]}o.paid=o.payments.reduce((sum,x)=>sum+Number(x.amount||0),0)})}
@@ -178,6 +193,7 @@ function renderAll(){
  document.getElementById('shopPhone').textContent=db.shop.phone;
  document.getElementById('setShop').value=db.shop.name;
  document.getElementById('setPhone').value=db.shop.phone;
+ document.getElementById('setPrintCopies').value=printCopies();
  renderMeasureFields();renderCustomers();renderProducts();renderMeasureNames();renderMonthly();renderRecent();calcOp();
 }
 function renderMeasureFields(){
@@ -260,7 +276,7 @@ async function unlock(){
  document.getElementById('pin').value='';
  document.getElementById('pinBox').classList.add('hidden');document.getElementById('adminBody').classList.remove('hidden');
 }
-function saveSettings(){db.shop.name=document.getElementById('setShop').value.trim()||db.shop.name;db.shop.phone=document.getElementById('setPhone').value.trim();const np=document.getElementById('setAdminPin').value;if(np){db.adminPin=np;document.getElementById('setAdminPin').value=''}save();alert('تم حفظ الإعدادات')}
+function saveSettings(){db.printCopies=Math.min(20,Math.max(1,Math.round(Number(document.getElementById('setPrintCopies').value)||1)));db.shop.name=document.getElementById('setShop').value.trim()||db.shop.name;db.shop.phone=document.getElementById('setPhone').value.trim();const np=document.getElementById('setAdminPin').value;if(np){db.adminPin=np;document.getElementById('setAdminPin').value=''}save();alert('تم حفظ الإعدادات')}
 function addProduct(){const name=document.getElementById('newProduct').value.trim(),price=Number(document.getElementById('newPrice').value);if(!name||!(price>=0))return alert('اكتب المنتج والسعر');db.products.push({name,price});save()}
 function deleteProduct(i){if(confirm('حذف المنتج؟')){db.products.splice(i,1);save()}}
 function renderMeasureNames(){document.getElementById('measureNames').innerHTML=db.measures.map((m,i)=>`<div class="row"><b style="flex:1">${esc(m)}</b><button class="small warn" onclick="deleteMeasure(${i})">حذف</button></div>`).join('')}
@@ -303,12 +319,9 @@ function printMeasurement(id){
  const c=customerByPhone(o.phone)||{name:'',phone:o.phone,measurements:{}};
  const products=o.items?o.items.map(i=>`<tr><td>${esc(i.product)}</td><td>${esc(i.qty)}</td></tr>`).join(''):`<tr><td>${esc(o.product||'')}</td><td>${esc(o.qty||1)}</td></tr>`;
  const measures=db.measures.map(m=>`<tr><td>${esc(m)}</td><td><b>${esc((c.measurements||{})[m]||'—')}</b></td></tr>`).join('');
- const w=window.open('','_blank');
- if(!w)return alert('اسمح بالنوافذ المنبثقة عشان الطباعة تفتح');
- w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>قياس ${esc(c.name)}</title>
- <style>@page{size:A4 portrait;margin:8mm}body{font-family:Tahoma,Arial,sans-serif;margin:0;color:#111}.sheet{height:140mm;overflow:hidden;border-bottom:1px dashed #999;padding-bottom:4mm}h1{text-align:center;margin:0;font-size:22px}h2{margin:8px 0 4px;font-size:16px}.shop{text-align:center;color:#444;margin-bottom:8px;font-size:14px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:4px 6px;text-align:right;font-size:14px}.info{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:15px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.notes{border:1px solid #999;padding:6px;margin-top:8px;font-size:14px}@media print{button{display:none}}</style></head><body><div class="sheet">
- <h1>${esc(db.shop.name)}</h1><div class="shop">${esc(db.shop.phone||'')}</div>
- <div class="info">
+ const sheet=`<div class="printSheet">
+ <h1>${esc(db.shop.name)}</h1><div class="printShop">${esc(db.shop.phone||'')}</div>
+ <div class="printInfo">
  <div><b>اسم العميل:</b> ${esc(c.name)}</div>
  <div><b>رقم التليفون:</b> ${esc(c.phone)}</div>
  ${c.measureNo?`<div><b>رقم القياس:</b> ${esc(c.measureNo)}</div>`:''}
@@ -316,15 +329,17 @@ function printMeasurement(id){
  <div><b>تاريخ البروفة:</b> ${esc(o.fitting||'—')}</div>
  <div><b>تاريخ الاستلام:</b> ${esc(o.delivery||'—')}</div>
  </div>
- <div class="cols"><div><h2>المنتجات</h2><table><tr><th>المنتج</th><th>العدد</th></tr>${products}</table></div>
+ <div class="printCols"><div><h2>المنتجات</h2><table><tr><th>المنتج</th><th>العدد</th></tr>${products}</table></div>
  <div><h2>القياسات</h2><table><tr><th>القياس</th><th>المقاس</th></tr>${measures}</table></div></div>
- ${c.measureNotes?`<div class="notes"><b>ملاحظات القياس:</b> ${esc(c.measureNotes)}</div>`:''}
- ${o.notes?`<div class="notes"><b>ملاحظات العملية:</b> ${esc(o.notes)}</div>`:''}
- </div>
- <p style="text-align:center;margin-top:12px"><button onclick="window.print()" style="font-size:18px;padding:10px 24px">طباعة</button></p>
- <script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script>
- </body></html>`);
- w.document.close();
+ ${c.measureNotes?`<div class="printNotes"><b>ملاحظات القياس:</b> ${esc(c.measureNotes)}</div>`:''}
+ ${o.notes?`<div class="printNotes"><b>ملاحظات العملية:</b> ${esc(o.notes)}</div>`:''}
+ </div>`;
+ const area=document.getElementById('printArea');
+ area.innerHTML=sheet.repeat(printCopies());
+ const cleanup=()=>{area.innerHTML='';window.removeEventListener('afterprint',cleanup)};
+ window.addEventListener('afterprint',cleanup);
+ window.print();
+ setTimeout(cleanup,60000);
 }
 let waOpId=null;
 function waNumber(phone){let d=String(phone||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.length===8)d='965'+d;return d}
