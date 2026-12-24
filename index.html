@@ -184,7 +184,8 @@ function renderMeasureFields(){
 }
 function renderCustomers(){
  const q=document.getElementById('search').value.trim();
- const list=db.customers.filter(c=>!q||c.phone.includes(q)||c.name.includes(q));
+ if(!q){document.getElementById('customerList').innerHTML='<p class="muted">اكتب رقم التليفون أو الاسم ليظهر العميل اللي بتبحث عنه</p>';return}
+ const list=db.customers.filter(c=>c.phone.includes(q)||c.name.includes(q));
  document.getElementById('customerList').innerHTML=list.length?list.map(c=>{
   const ops=opsFor(c.phone),paid=ops.reduce((s,o)=>s+o.paid,0),rem=ops.reduce((s,o)=>s+(o.total-o.paid),0);
   return `<div class="card customer${c.blacklisted?' flaggedCard':''}" onclick="showHistory('${esc(c.phone)}')">
