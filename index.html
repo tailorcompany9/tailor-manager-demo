@@ -79,7 +79,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 
 <section id="schedule" class="hidden">
 <div class="card">
-<h2>مواعيد القياس والاستلام</h2>
+<h2>مواعيد البروفة والاستلام</h2>
 <label>التاريخ</label><input id="scheduleDay" type="date" onchange="renderSchedule()">
 <div id="scheduleSummary" style="margin-top:12px"></div>
 <div id="scheduleList" style="margin-top:12px"></div>
@@ -167,7 +167,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <button class="alt" onclick="addItemRow()">➕ إضافة منتج آخر</button>
 <div class="grid" style="margin-top:12px">
 <div><label>رقم الفاتورة (اختياري)</label><input id="opInvoice" placeholder="يُترك فارغاً عند عدم توفره"></div>
-<div><label>تاريخ موعد القياس</label><input id="opFitting" type="date"></div>
+<div><label>موعد البروفة</label><input id="opFitting" type="date"></div>
 <div><label>تاريخ الاستلام</label><input id="opDelivery" type="date"></div>
 <div><label>المبلغ المدفوع عند التسجيل</label><input id="opPaid" type="number" min="0" step="0.001" value="0" oninput="calcOp()"></div>
 </div>
@@ -271,10 +271,10 @@ function opCard(o,src){
  <div class="muted">📅 تاريخ تسجيل العملية: <b>${fmtDateTime(o.date)}</b></div>
  <div class="payments"><b>الدفعات المسجلة</b>${(o.payments&&o.payments.length)?o.payments.map((x,i)=>`<div class="paymentLine"><span>دفعة ${i+1}: <b class="paid">${money(x.amount)} د.ك</b></span><span class="muted">📅 ${fmtDateTime(x.date)}</span></div>`).join(''):'<div class="muted">لا توجد دفعات مسجلة</div>'}</div>
  ${o.invoice?`<div class="muted">رقم الفاتورة: ${esc(o.invoice)}</div>`:''}
- ${o.fitting?`<div class="muted">موعد القياس: ${esc(o.fitting)}</div>`:''}
+ ${o.fitting?`<div class="muted">موعد البروفة: ${esc(o.fitting)}</div>`:''}
  ${o.delivery?`<div class="muted">موعد الاستلام: ${esc(o.delivery)}</div>`:''}
  ${o.notes?`<div class="payments">📝 <b>ملاحظات العملية:</b> ${esc(o.notes)}</div>`:''}
- <div class="row" style="margin:10px 0"><button class="alt small" onclick="openEditOp(${o.id},'${src}')">✏️ تعديل العملية</button><button class="small" onclick="printMeasurement(${o.id})">🖨️ طباعة القياس</button><button class="small" onclick="printInvoice(${o.id})">🧾 طباعة الفاتورة</button><button class="wa small" onclick="sendWa(${o.id},'fitting')">واتساب: القياس جاهز</button><button class="wa small" onclick="sendWa(${o.id},'pickup')">واتساب: الطلب جاهز للاستلام</button><button class="alt small" onclick="openWaModal(${o.id})">واتساب: رسالة يدوية</button></div>
+ <div class="row" style="margin:10px 0"><button class="alt small" onclick="openEditOp(${o.id},'${src}')">✏️ تعديل العملية</button><button class="small" onclick="printMeasurement(${o.id})">🖨️ طباعة القياس</button><button class="small" onclick="printInvoice(${o.id})">🧾 طباعة الفاتورة</button><button class="wa small" onclick="sendWa(${o.id},'fitting')">واتساب: البروفة جاهزة</button><button class="wa small" onclick="sendWa(${o.id},'pickup')">واتساب: الطلب جاهز للاستلام</button><button class="alt small" onclick="openWaModal(${o.id})">واتساب: رسالة يدوية</button></div>
  ${o.total-o.paid>0?`<div class="row"><input id="${payId}" type="number" min="0" step="0.001" placeholder="مبلغ الدفعة" style="flex:1"><button class="small" onclick="payOp(${o.id},'${src}')">تسجيل دفعة</button></div>`:'<p class="paid">مدفوعة بالكامل ✅</p>'}
  </div>`;
 }
@@ -357,13 +357,13 @@ function renderSchedule(){
  const totalPieces=list.reduce((s,o)=>s+qtyOf(o),0);
  const fittingCount=list.filter(o=>o.fitting===day).length;
  const deliveryCount=list.filter(o=>o.delivery===day).length;
- document.getElementById('scheduleSummary').innerHTML=`<table><tr><th>إجمالي عدد القطع</th><th>عدد مواعيد القياس</th><th>عدد مواعيد الاستلام</th></tr>
+ document.getElementById('scheduleSummary').innerHTML=`<table><tr><th>إجمالي عدد القطع</th><th>عدد مواعيد البروفة</th><th>عدد مواعيد الاستلام</th></tr>
  <tr><td><b>${totalPieces}</b></td><td>${fittingCount}</td><td>${deliveryCount}</td></tr></table>`;
  document.getElementById('scheduleList').innerHTML=list.length?list.map(o=>{
   const c=customerByPhone(o.phone);
-  const types=[o.fitting===day?'موعد قياس':'',o.delivery===day?'موعد استلام':''].filter(Boolean).join(' + ');
+  const types=[o.fitting===day?'موعد بروفة':'',o.delivery===day?'موعد استلام':''].filter(Boolean).join(' + ');
   return `<div class="row" style="margin-top:14px"><b style="font-size:18px">${esc(c?c.name:o.phone)}</b><span>📞 ${esc(o.phone)}</span><span class="pill">${types}</span><span class="spacer"></span><button class="alt small" onclick="showHistory('${esc(o.phone)}')">عرض ملف العميل</button></div>`+opCard(o,'sched');
- }).join(''):'<p class="muted">لا توجد مواعيد قياس أو استلام في هذا التاريخ</p>';
+ }).join(''):'<p class="muted">لا توجد مواعيد بروفة أو استلام في هذا التاريخ</p>';
 }
 function renderRecent(){
  const phone=document.getElementById('opPhone').value.trim();
@@ -475,7 +475,7 @@ function printMeasurement(id){
  <div><b>رقم الهاتف:</b> ${esc(c.phone)}</div>
  ${c.measureNo?`<div><b>رقم القياس:</b> ${esc(c.measureNo)}</div>`:''}
  ${o.invoice?`<div><b>رقم الفاتورة:</b> ${esc(o.invoice)}</div>`:''}
- <div><b>تاريخ موعد القياس:</b> ${esc(o.fitting||'—')}</div>
+ <div><b>موعد البروفة:</b> ${esc(o.fitting||'—')}</div>
  <div><b>تاريخ الاستلام:</b> ${esc(o.delivery||'—')}</div>
  </div>
  <div class="printCols"><div><h2>المنتجات</h2><table><tr><th>المنتج</th><th>العدد</th></tr>${products}</table></div>
@@ -503,7 +503,7 @@ function printInvoice(id){
  <div><b>رقم الهاتف:</b> ${esc(c.phone)}</div>
  ${o.invoice?`<div><b>رقم الفاتورة:</b> ${esc(o.invoice)}</div>`:''}
  <div><b>تاريخ العملية:</b> ${esc(fmtDateTime(o.date))}</div>
- <div><b>تاريخ موعد القياس:</b> ${esc(o.fitting||'—')}</div>
+ <div><b>موعد البروفة:</b> ${esc(o.fitting||'—')}</div>
  <div><b>تاريخ الاستلام:</b> ${esc(o.delivery||'—')}</div>
  </div>
  <table style="margin-top:8px"><tr><th>المنتج</th><th>العدد</th><th>السعر</th><th>الإجمالي</th></tr>${rows}</table>
@@ -541,13 +541,13 @@ const T={
 "محل الخياطة":["Tailor Shop","दर्जी दुकान","درزی دکان"],
 "العملاء":["Customers","ग्राहक","گاہک"],
 "المواعيد":["Schedule","समय-सारणी","اوقات"],
-"مواعيد القياس والاستلام":["Fitting & pickup schedule","फिटिंग और डिलीवरी समय-सारणी","فٹنگ اور وصولی کے اوقات"],
-"موعد قياس":["Fitting appointment","फिटिंग अपॉइंटमेंट","فٹنگ ملاقات"],
+"مواعيد البروفة والاستلام":["Fitting & pickup schedule","फिटिंग और डिलीवरी समय-सारणी","فٹنگ اور وصولی کے اوقات"],
+"موعد بروفة":["Fitting appointment","फिटिंग अपॉइंटमेंट","فٹنگ ملاقات"],
 "موعد استلام":["Pickup appointment","डिलीवरी अपॉइंटमेंट","وصولی ملاقات"],
-"عدد مواعيد القياس":["Fitting appointments","फिटिंग अपॉइंटमेंट","فٹنگ ملاقاتیں"],
+"عدد مواعيد البروفة":["Fitting appointments","फिटिंग अपॉइंटमेंट","فٹنگ ملاقاتیں"],
 "عدد مواعيد الاستلام":["Pickup appointments","डिलीवरी अपॉइंटमेंट","وصولی ملاقاتیں"],
 "عدد القطع":["Pieces","टुकड़े","ٹکڑے"],
-"لا توجد مواعيد قياس أو استلام في هذا التاريخ":["No fitting or pickup appointments on this date","इस तारीख पर कोई फिटिंग या डिलीवरी अपॉइंटमेंट नहीं","اس تاریخ پر کوئی فٹنگ یا وصولی ملاقات نہیں"],
+"لا توجد مواعيد بروفة أو استلام في هذا التاريخ":["No fitting or pickup appointments on this date","इस तारीख पर कोई फिटिंग या डिलीवरी अपॉइंटमेंट नहीं","اس تاریخ پر کوئی فٹنگ یا وصولی ملاقات نہیں"],
 "الإدارة":["Admin","प्रबंधन","انتظامیہ"],
 "البحث برقم الهاتف":["Search by phone number","फ़ोन नंबर से खोजें","فون نمبر سے تلاش"],
 "إضافة عميل جديد":["Add new customer","नया ग्राहक जोड़ें","نیا گاہک شامل کریں"],
@@ -588,7 +588,7 @@ const T={
 "ملاحظات العملية":["Operation notes","ऑर्डर नोट्स","آرڈر نوٹس"],
 "طباعة القياس":["Print measurements","नाप छापें","ناپ چھاپیں"],
 "طباعة الفاتورة":["Print invoice","बिल छापें","بل چھاپیں"],
-"واتساب: القياس جاهز":["WhatsApp: fitting ready","WhatsApp: फिटिंग तैयार","WhatsApp: فٹنگ تیار"],
+"واتساب: البروفة جاهزة":["WhatsApp: fitting ready","WhatsApp: फिटिंग तैयार","WhatsApp: فٹنگ تیار"],
 "واتساب: الطلب جاهز للاستلام":["WhatsApp: pickup ready","WhatsApp: डिलीवरी तैयार","WhatsApp: وصولی تیار"],
 "واتساب: رسالة يدوية":["WhatsApp: manual message","WhatsApp: अपना संदेश","WhatsApp: اپنا پیغام"],
 "مبلغ الدفعة":["Payment amount","भुगतान राशि","ادائیگی کی رقم"],
@@ -602,7 +602,7 @@ const T={
 "حذف":["Delete","हटाएं","حذف کریں"],
 "إضافة منتج آخر":["Add another product","एक और उत्पाद जोड़ें","ایک اور پروڈکٹ شامل کریں"],
 "رقم الفاتورة (اختياري)":["Invoice no. (optional)","बिल नंबर (वैकल्पिक)","بل نمبر (اختیاری)"],
-"تاريخ موعد القياس":["Fitting date","फिटिंग तारीख","فٹنگ تاریخ"],
+"موعد البروفة":["Fitting date","फिटिंग तारीख","فٹنگ تاریخ"],
 "تاريخ الاستلام":["Pickup date","डिलीवरी तारीख","وصولی تاریخ"],
 "ملاحظات العملية (اختياري)":["Operation notes (optional)","ऑर्डर नोट्स (वैकल्पिक)","آرڈر نوٹس (اختیاری)"],
 "أدخل ملاحظة متعلقة بالعملية":["Write a note for this operation","ऑर्डर के लिए नोट लिखें","آرڈر کے لیے نوٹ لکھیں"],
