@@ -221,7 +221,7 @@ function renderCustomerOps(phone){
  ${o.fitting?`<div class="muted">البروفة: ${esc(o.fitting)}</div>`:''}
  ${o.delivery?`<div class="muted">الاستلام: ${esc(o.delivery)}</div>`:''}
  ${o.notes?`<div class="payments">📝 <b>ملاحظات العملية:</b> ${esc(o.notes)}</div>`:''}
- <div class="row" style="margin:10px 0"><button class="wa small" onclick="sendWa(${o.id},'fitting')">واتساب: بروفة جاهزة</button><button class="wa small" onclick="sendWa(${o.id},'pickup')">واتساب: استلام جاهز</button><button class="alt small" onclick="openWaModal(${o.id})">واتساب: رسالة يدوية</button></div>
+ <div class="row" style="margin:10px 0"><button class="small" onclick="printMeasurement(${o.id})">🖨️ طباعة القياس</button><button class="wa small" onclick="sendWa(${o.id},'fitting')">واتساب: بروفة جاهزة</button><button class="wa small" onclick="sendWa(${o.id},'pickup')">واتساب: استلام جاهز</button><button class="alt small" onclick="openWaModal(${o.id})">واتساب: رسالة يدوية</button></div>
  ${o.total-o.paid>0?`<div class="row"><input id="pay-${o.id}" type="number" min="0" step="0.001" placeholder="مبلغ السداد" style="flex:1"><button class="small" onclick="payOp(${o.id})">سداد</button></div>`:'<p class="paid">مسددة بالكامل ✅</p>'}
  </div>`).join(''):'<p>لا توجد عمليات بعد لهذا الزبون</p>';
 }
@@ -297,6 +297,33 @@ function payOp(id){
  const amt=Number(document.getElementById('pay-'+id).value||0);
  if(!(amt>0))return alert('اكتب مبلغ السداد');
  if(!Array.isArray(o.payments))o.payments=o.paid>0?[{amount:o.paid,date:o.date}]:[];o.payments.push({amount:amt,date:new Date().toISOString()});o.paid=o.payments.reduce((sum,x)=>sum+Number(x.amount||0),0);save();showHistory(o.phone);alert('تم السداد');
+}
+function printMeasurement(id){
+ const o=db.operations.find(x=>x.id===id);if(!o)return;
+ const c=customerByPhone(o.phone)||{name:'',phone:o.phone,measurements:{}};
+ const products=o.items?o.items.map(i=>`<tr><td>${esc(i.product)}</td><td>${esc(i.qty)}</td></tr>`).join(''):`<tr><td>${esc(o.product||'')}</td><td>${esc(o.qty||1)}</td></tr>`;
+ const measures=db.measures.map(m=>`<tr><td>${esc(m)}</td><td><b>${esc((c.measurements||{})[m]||'—')}</b></td></tr>`).join('');
+ const w=window.open('','_blank');
+ if(!w)return alert('اسمح بالنوافذ المنبثقة عشان الطباعة تفتح');
+ w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>قياس ${esc(c.name)}</title>
+ <style>body{font-family:Tahoma,Arial,sans-serif;margin:24px;color:#111}h1{text-align:center;margin:0 0 4px}h2{margin:18px 0 8px}.shop{text-align:center;color:#444;margin-bottom:16px}table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border:1px solid #999;padding:9px;text-align:right;font-size:17px}.info{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;font-size:18px}.notes{border:1px solid #999;padding:10px;margin-top:12px;font-size:17px}@media print{button{display:none}}</style></head><body>
+ <h1>${esc(db.shop.name)}</h1><div class="shop">${esc(db.shop.phone||'')}</div>
+ <div class="info">
+ <div><b>اسم العميل:</b> ${esc(c.name)}</div>
+ <div><b>رقم التليفون:</b> ${esc(c.phone)}</div>
+ ${c.measureNo?`<div><b>رقم القياس:</b> ${esc(c.measureNo)}</div>`:''}
+ ${o.invoice?`<div><b>رقم الفاتورة:</b> ${esc(o.invoice)}</div>`:''}
+ <div><b>تاريخ البروفة:</b> ${esc(o.fitting||'—')}</div>
+ <div><b>تاريخ الاستلام:</b> ${esc(o.delivery||'—')}</div>
+ </div>
+ <h2>المنتجات</h2><table><tr><th>المنتج</th><th>العدد</th></tr>${products}</table>
+ <h2>القياسات</h2><table><tr><th>القياس</th><th>المقاس</th></tr>${measures}</table>
+ ${c.measureNotes?`<div class="notes"><b>ملاحظات القياس:</b> ${esc(c.measureNotes)}</div>`:''}
+ ${o.notes?`<div class="notes"><b>ملاحظات العملية:</b> ${esc(o.notes)}</div>`:''}
+ <p style="text-align:center;margin-top:20px"><button onclick="window.print()" style="font-size:18px;padding:10px 24px">طباعة</button></p>
+ <script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script>
+ </body></html>`);
+ w.document.close();
 }
 let waOpId=null;
 function waNumber(phone){let d=String(phone||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.length===8)d='965'+d;return d}
