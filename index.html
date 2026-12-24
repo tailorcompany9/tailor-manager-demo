@@ -82,7 +82,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <h2>مواعيد القياس والاستلام</h2>
 <label>التاريخ</label><input id="scheduleDay" type="date" onchange="renderSchedule()">
 <div id="scheduleSummary" style="margin-top:12px"></div>
-<div id="scheduleList" class="grid" style="margin-top:12px"></div>
+<div id="scheduleList" style="margin-top:12px"></div>
 </div>
 </section>
 
@@ -159,7 +159,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 </section>
 <div id="opModal" class="modalOverlay hidden" onclick="if(event.target===this)closeOpModal()">
 <div class="modal">
-<div class="row"><h2 style="margin:0">عملية جديدة لهذا العميل</h2><span class="spacer"></span><button class="alt small" onclick="closeOpModal()">إغلاق ✕</button></div>
+<div class="row"><h2 style="margin:0" id="opModalTitle">عملية جديدة لهذا العميل</h2><span class="spacer"></span><button class="alt small" onclick="closeOpModal()">إغلاق ✕</button></div>
 <input id="opPhone" type="hidden">
 <div id="opCustomer" class="muted"></div>
 <h3>المنتجات</h3>
@@ -173,7 +173,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 </div>
 <label>ملاحظات العملية (اختياري)</label><textarea id="opNotes" rows="2" placeholder="أدخل ملاحظة متعلقة بالعملية..."></textarea>
 <div class="row"><span>الإجمالي: <b id="opTotal">0.000</b> د.ك</span><span>الباقي: <b id="opRemain" class="remain">0.000</b> د.ك</span></div>
-<br><button onclick="addOperation()">حفظ العملية</button>
+<br><button id="opSaveBtn" onclick="addOperation()">حفظ العملية</button>
 </div></div>
 <div id="waModal" class="modalOverlay hidden" onclick="if(event.target===this)closeWaModal()">
 <div class="modal">
@@ -251,7 +251,11 @@ function showHistory(phone){
  document.getElementById('operation').classList.toggle('flaggedPage',!!c.blacklisted);
  document.getElementById('opPhone').value=phone;findOpCustomer();
  document.getElementById('customerPage').innerHTML=`<div class="card"><div class="row"><button class="alt small" onclick="show('customers')">⬅ العودة إلى العملاء</button><span class="spacer"></span><button class="${c.blacklisted?'alt':'warn'} small" onclick="toggleFlag('${esc(c.phone)}')">${c.blacklisted?'إزالة العلامة':'⚑ وضع علامة على العميل'}</button></div><h2>${esc(c.name)}</h2>
- <p>📞 ${esc(c.phone)}</p>
+ <div class="grid" style="margin-top:12px">
+ <div><label>اسم العميل</label><input id="editCustName" value="${esc(c.name)}"></div>
+ <div><label>رقم الهاتف</label><input id="editCustPhone" inputmode="tel" value="${esc(c.phone)}" oninput="checkEditDup('${esc(c.phone)}')"><div id="editDupAlert"></div></div>
+ </div>
+ <button onclick="saveCustomerInfo('${esc(c.phone)}')">حفظ بيانات العميل</button>
  <h3>قياسات العميل</h3>
  <div class="grid"><div><label>رقم القياس</label><input id="editMeasureNo" value="${esc(c.measureNo||'')}"></div>
  ${db.measures.map(m=>`<div><label>${esc(m)}</label><input data-edit-measure="${esc(m)}" value="${esc((c.measurements||{})[m]||'')}"></div>`).join('')}
@@ -259,9 +263,9 @@ function showHistory(phone){
  <button onclick="saveMeasurements('${esc(c.phone)}')">حفظ القياسات والملاحظات</button> <button onclick="openOpModal('${esc(c.phone)}')">➕ عملية جديدة</button></div>`;
  renderCustomerOps(phone);
 }
-function renderCustomerOps(phone){
- const ops=opsFor(phone);
- document.getElementById('recentOps').innerHTML=ops.length?ops.slice().reverse().map(o=>`<div class="card">
+function opCard(o,src){
+ const payId='pay-'+src+'-'+o.id;
+ return `<div class="card">
  <div class="row"><b>${o.items?o.items.map(i=>esc(i.product)+' × '+i.qty).join(' + '):esc(o.product)+' × '+o.qty}</b><span class="spacer"></span>
  <span>الإجمالي ${money(o.total)}</span><span class="paid">مدفوع ${money(o.paid)}</span><span class="remain">المتبقي ${money(o.total-o.paid)}</span></div>
  <div class="muted">📅 تاريخ تسجيل العملية: <b>${fmtDateTime(o.date)}</b></div>
@@ -270,9 +274,13 @@ function renderCustomerOps(phone){
  ${o.fitting?`<div class="muted">موعد القياس: ${esc(o.fitting)}</div>`:''}
  ${o.delivery?`<div class="muted">موعد الاستلام: ${esc(o.delivery)}</div>`:''}
  ${o.notes?`<div class="payments">📝 <b>ملاحظات العملية:</b> ${esc(o.notes)}</div>`:''}
- <div class="row" style="margin:10px 0"><button class="small" onclick="printMeasurement(${o.id})">🖨️ طباعة القياس</button><button class="small" onclick="printInvoice(${o.id})">🧾 طباعة الفاتورة</button><button class="wa small" onclick="sendWa(${o.id},'fitting')">واتساب: القياس جاهز</button><button class="wa small" onclick="sendWa(${o.id},'pickup')">واتساب: الطلب جاهز للاستلام</button><button class="alt small" onclick="openWaModal(${o.id})">واتساب: رسالة يدوية</button></div>
- ${o.total-o.paid>0?`<div class="row"><input id="pay-${o.id}" type="number" min="0" step="0.001" placeholder="مبلغ الدفعة" style="flex:1"><button class="small" onclick="payOp(${o.id})">تسجيل دفعة</button></div>`:'<p class="paid">مدفوعة بالكامل ✅</p>'}
- </div>`).join(''):'<p>لا توجد عمليات مسجلة لهذا العميل</p>';
+ <div class="row" style="margin:10px 0"><button class="alt small" onclick="openEditOp(${o.id},'${src}')">✏️ تعديل العملية</button><button class="small" onclick="printMeasurement(${o.id})">🖨️ طباعة القياس</button><button class="small" onclick="printInvoice(${o.id})">🧾 طباعة الفاتورة</button><button class="wa small" onclick="sendWa(${o.id},'fitting')">واتساب: القياس جاهز</button><button class="wa small" onclick="sendWa(${o.id},'pickup')">واتساب: الطلب جاهز للاستلام</button><button class="alt small" onclick="openWaModal(${o.id})">واتساب: رسالة يدوية</button></div>
+ ${o.total-o.paid>0?`<div class="row"><input id="${payId}" type="number" min="0" step="0.001" placeholder="مبلغ الدفعة" style="flex:1"><button class="small" onclick="payOp(${o.id},'${src}')">تسجيل دفعة</button></div>`:'<p class="paid">مدفوعة بالكامل ✅</p>'}
+ </div>`;
+}
+function renderCustomerOps(phone){
+ const ops=opsFor(phone);
+ document.getElementById('recentOps').innerHTML=ops.length?ops.slice().reverse().map(o=>opCard(o,'cust')).join(''):'<p>لا توجد عمليات مسجلة لهذا العميل</p>';
 }
 function openCustModal(){document.getElementById('cName').value='';document.getElementById('cPhone').value='';document.getElementById('cMeasureNo').value='';document.getElementById('cMeasureNotes').value='';document.getElementById('dupAlert').innerHTML='';renderMeasureFields();document.getElementById('custModal').classList.remove('hidden');document.getElementById('cName').focus()}
 function closeCustModal(){document.getElementById('custModal').classList.add('hidden')}
@@ -285,17 +293,60 @@ function addCustomer(){
  document.getElementById('cName').value='';document.getElementById('cPhone').value='';document.getElementById('cMeasureNo').value='';document.getElementById('cMeasureNotes').value='';document.getElementById('dupAlert').innerHTML='';
  save();closeCustModal();alert('تم حفظ العميل');showHistory(phone);
 }
-function openOpModal(phone){document.getElementById('opPhone').value=phone;findOpCustomer();document.getElementById('opItems').innerHTML='';addItemRow();document.getElementById('opInvoice').value='';document.getElementById('opFitting').value='';document.getElementById('opDelivery').value='';document.getElementById('opPaid').value=0;document.getElementById('opNotes').value='';calcOp();document.getElementById('opModal').classList.remove('hidden')}
+let editingOpId=null,editingFrom='cust';
+function openOpModal(phone){editingOpId=null;document.getElementById('opModalTitle').textContent='عملية جديدة لهذا العميل';document.getElementById('opSaveBtn').textContent='حفظ العملية';document.getElementById('opPaid').disabled=false;document.getElementById('opPhone').value=phone;findOpCustomer();document.getElementById('opItems').innerHTML='';addItemRow();document.getElementById('opInvoice').value='';document.getElementById('opFitting').value='';document.getElementById('opDelivery').value='';document.getElementById('opPaid').value=0;document.getElementById('opNotes').value='';calcOp();document.getElementById('opModal').classList.remove('hidden')}
 function closeOpModal(){document.getElementById('opModal').classList.add('hidden')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeOpModal();closeCustModal();closeWaModal()}});
 function removeItemRow(btn){if(document.querySelectorAll('#opItems .itemRow').length<=1)return alert('يجب إضافة منتج واحد على الأقل');btn.parentElement.remove();calcOp()}
-function addItemRow(){const d=document.createElement('div');d.className='itemRow';d.innerHTML=`<div><label>المنتج</label><select class="opItemProduct" onchange="calcOp()">${db.products.map((p,i)=>`<option value="${i}">${esc(p.name)} — ${money(p.price)} د.ك</option>`).join('')}</select></div><div><label>العدد</label><input class="opItemQty" type="number" min="1" value="1" oninput="calcOp()"></div><button class="warn small" onclick="removeItemRow(this)">حذف</button>`;document.getElementById('opItems').appendChild(d);calcOp()}
+function addItemRow(item){
+ const d=document.createElement('div');d.className='itemRow';
+ let opts=db.products.map((p,i)=>`<option value="${i}" ${item&&item.product===p.name?'selected':''}>${esc(p.name)} — ${money(p.price)} د.ك</option>`).join('');
+ if(item&&!db.products.some(p=>p.name===item.product))opts+=`<option value="-1" selected data-name="${esc(item.product)}" data-price="${Number(item.price||0)}">${esc(item.product)} — ${money(item.price||0)} د.ك</option>`;
+ d.innerHTML=`<div><label>المنتج</label><select class="opItemProduct" onchange="calcOp()">${opts}</select></div><div><label>العدد</label><input class="opItemQty" type="number" min="1" value="${item?Number(item.qty||1):1}" oninput="calcOp()"></div><button class="warn small" onclick="removeItemRow(this)">حذف</button>`;
+ document.getElementById('opItems').appendChild(d);calcOp();
+}
+function openEditOp(id,src){
+ const o=db.operations.find(x=>x.id===id);if(!o)return;
+ editingOpId=id;editingFrom=src||'cust';
+ document.getElementById('opPhone').value=o.phone;findOpCustomer();
+ document.getElementById('opModalTitle').textContent='تعديل العملية';
+ document.getElementById('opSaveBtn').textContent='حفظ التعديلات';
+ document.getElementById('opItems').innerHTML='';
+ const items=o.items&&o.items.length?o.items:[{product:o.product,qty:o.qty||1,price:o.qty?o.total/o.qty:o.total}];
+ items.forEach(i=>addItemRow(i));
+ document.getElementById('opInvoice').value=o.invoice||'';
+ document.getElementById('opFitting').value=o.fitting||'';
+ document.getElementById('opDelivery').value=o.delivery||'';
+ const paidEl=document.getElementById('opPaid');paidEl.value=o.paid||0;paidEl.disabled=true;
+ document.getElementById('opNotes').value=o.notes||'';
+ calcOp();document.getElementById('opModal').classList.remove('hidden');
+}
 function renderProducts(){
  document.getElementById('products').innerHTML=db.products.map((p,i)=>`<div class="row"><b style="flex:1">${esc(p.name)}</b><span>${money(p.price)} د.ك</span><button class="small warn" onclick="deleteProduct(${i})">حذف</button></div>`).join('');
 }
-function opItemsList(){return [...document.querySelectorAll('#opItems .itemRow')].map(r=>{const p=db.products[Number(r.querySelector('.opItemProduct').value)];const qty=Math.max(1,Number(r.querySelector('.opItemQty').value||1));return p?{product:p.name,price:p.price,qty,lineTotal:p.price*qty}:null}).filter(Boolean)}
+function opItemsList(){return [...document.querySelectorAll('#opItems .itemRow')].map(r=>{const sel=r.querySelector('.opItemProduct');const qty=Math.max(1,Number(r.querySelector('.opItemQty').value||1));if(sel.value==='-1'){const opt=sel.selectedOptions[0];const price=Number(opt.dataset.price||0);return{product:opt.dataset.name,price,qty,lineTotal:price*qty}}const p=db.products[Number(sel.value)];return p?{product:p.name,price:p.price,qty,lineTotal:p.price*qty}:null}).filter(Boolean)}
 function calcOp(){const total=opItemsList().reduce((s,i)=>s+i.lineTotal,0);const paid=Number(document.getElementById('opPaid').value||0);document.getElementById('opTotal').textContent=money(total);document.getElementById('opRemain').textContent=money(total-paid);return total}
-function addOperation(){const phone=document.getElementById('opPhone').value.trim(),c=customerByPhone(phone);if(!c)return alert('يرجى اختيار عميل مسجل أولاً');const items=opItemsList();if(!items.length)return alert('يرجى إضافة منتج واحد على الأقل');const total=items.reduce((s,i)=>s+i.lineTotal,0),paid=Number(document.getElementById('opPaid').value||0);db.operations.push({id:Date.now(),phone,items,product:items.map(i=>i.product).join(' + '),qty:items.reduce((s,i)=>s+i.qty,0),total,paid,invoice:document.getElementById('opInvoice').value.trim(),fitting:document.getElementById('opFitting').value,delivery:document.getElementById('opDelivery').value,notes:document.getElementById('opNotes').value.trim(),date:new Date().toISOString(),payments:paid>0?[{amount:paid,date:new Date().toISOString()}]:[]});save();closeOpModal();showHistory(phone);alert('تم حفظ العملية')}
+function addOperation(){
+ const phone=document.getElementById('opPhone').value.trim(),c=customerByPhone(phone);
+ if(!c)return alert('يرجى اختيار عميل مسجل أولاً');
+ const items=opItemsList();if(!items.length)return alert('يرجى إضافة منتج واحد على الأقل');
+ const total=items.reduce((s,i)=>s+i.lineTotal,0);
+ if(editingOpId){
+  const o=db.operations.find(x=>x.id===editingOpId);if(!o)return;
+  o.items=items;o.product=items.map(i=>i.product).join(' + ');o.qty=items.reduce((s,i)=>s+i.qty,0);o.total=total;
+  o.invoice=document.getElementById('opInvoice').value.trim();
+  o.fitting=document.getElementById('opFitting').value;
+  o.delivery=document.getElementById('opDelivery').value;
+  o.notes=document.getElementById('opNotes').value.trim();
+  const from=editingFrom;editingOpId=null;
+  save();closeOpModal();
+  if(from==='sched')renderSchedule();else showHistory(phone);
+  alert('تم حفظ التعديلات');return;
+ }
+ const paid=Number(document.getElementById('opPaid').value||0);
+ db.operations.push({id:Date.now(),phone,items,product:items.map(i=>i.product).join(' + '),qty:items.reduce((s,i)=>s+i.qty,0),total,paid,invoice:document.getElementById('opInvoice').value.trim(),fitting:document.getElementById('opFitting').value,delivery:document.getElementById('opDelivery').value,notes:document.getElementById('opNotes').value.trim(),date:new Date().toISOString(),payments:paid>0?[{amount:paid,date:new Date().toISOString()}]:[]});
+ save();closeOpModal();showHistory(phone);alert('تم حفظ العملية');
+}
 
 function renderSchedule(){
  const input=document.getElementById('scheduleDay');if(!input)return;
@@ -311,14 +362,8 @@ function renderSchedule(){
  document.getElementById('scheduleList').innerHTML=list.length?list.map(o=>{
   const c=customerByPhone(o.phone);
   const types=[o.fitting===day?'موعد قياس':'',o.delivery===day?'موعد استلام':''].filter(Boolean).join(' + ');
-  const products=o.items?o.items.map(i=>esc(i.product)+' × '+i.qty).join(' + '):esc(o.product)+' × '+o.qty;
-  return `<div class="card customer${c&&c.blacklisted?' flaggedCard':''}" onclick="showHistory('${esc(o.phone)}')">
-   <div class="row"><h3 style="margin:0">${esc(c?c.name:o.phone)}</h3><span class="spacer"></span><span class="pill">${types}</span></div>
-   <div>📞 ${esc(o.phone)}</div>
-   <div>${products}</div>
-   <div class="row"><span>عدد القطع: <b>${qtyOf(o)}</b></span><span class="remain">المتبقي ${money(o.total-o.paid)}</span></div>
-   ${o.invoice?`<div class="muted">رقم الفاتورة: ${esc(o.invoice)}</div>`:''}
-   <p class="muted">اختر لعرض سجل العميل الكامل</p></div>`}).join(''):'<p class="muted">لا توجد مواعيد قياس أو استلام في هذا التاريخ</p>';
+  return `<div class="row" style="margin-top:14px"><b style="font-size:18px">${esc(c?c.name:o.phone)}</b><span>📞 ${esc(o.phone)}</span><span class="pill">${types}</span><span class="spacer"></span><button class="alt small" onclick="showHistory('${esc(o.phone)}')">عرض ملف العميل</button></div>`+opCard(o,'sched');
+ }).join(''):'<p class="muted">لا توجد مواعيد قياس أو استلام في هذا التاريخ</p>';
 }
 function renderRecent(){
  const phone=document.getElementById('opPhone').value.trim();
@@ -387,11 +432,36 @@ function saveMeasurements(phone){
  document.querySelectorAll('[data-edit-measure]').forEach(i=>{const v=i.value.trim();if(v)c.measurements[i.dataset.editMeasure]=v;else delete c.measurements[i.dataset.editMeasure]});
  save();showHistory(phone);alert('تم حفظ القياسات');
 }
-function payOp(id){
+function payOp(id,src){
  const o=db.operations.find(x=>x.id===id);if(!o)return;
- const amt=Number(document.getElementById('pay-'+id).value||0);
+ const el=document.getElementById('pay-'+(src||'cust')+'-'+id)||document.getElementById('pay-'+id);
+ const amt=Number(el?el.value:0);
  if(!(amt>0))return alert('يرجى إدخال مبلغ الدفعة');
- if(!Array.isArray(o.payments))o.payments=o.paid>0?[{amount:o.paid,date:o.date}]:[];o.payments.push({amount:amt,date:new Date().toISOString()});o.paid=o.payments.reduce((sum,x)=>sum+Number(x.amount||0),0);save();showHistory(o.phone);alert('تم تسجيل الدفعة');
+ if(!Array.isArray(o.payments))o.payments=o.paid>0?[{amount:o.paid,date:o.date}]:[];
+ o.payments.push({amount:amt,date:new Date().toISOString()});
+ o.paid=o.payments.reduce((sum,x)=>sum+Number(x.amount||0),0);
+ save();
+ if(src==='sched')renderSchedule();else showHistory(o.phone);
+ alert('تم تسجيل الدفعة');
+}
+function checkEditDup(oldPhone){
+ const phone=document.getElementById('editCustPhone').value.trim();
+ const other=db.customers.find(c=>c.phone===phone&&c.phone!==oldPhone);
+ document.getElementById('editDupAlert').innerHTML=other?`<div class="card" style="background:#fdecea;border-color:#b42318">⚠️ هذا الرقم مستخدم لعميل آخر: <b>${esc(other.name)}</b></div>`:'';
+ return other;
+}
+function saveCustomerInfo(oldPhone){
+ const c=customerByPhone(oldPhone);if(!c)return;
+ const name=document.getElementById('editCustName').value.trim();
+ const phone=document.getElementById('editCustPhone').value.trim();
+ if(!name||!phone)return alert('يرجى إدخال اسم العميل ورقم الهاتف');
+ if(checkEditDup(oldPhone))return alert('رقم الهاتف مستخدم لعميل آخر');
+ c.name=name;
+ if(phone!==oldPhone){
+  db.operations.forEach(o=>{if(o.phone===oldPhone)o.phone=phone});
+  c.phone=phone;
+ }
+ save();showHistory(phone);alert('تم حفظ بيانات العميل');
 }
 function printMeasurement(id){
  const o=db.operations.find(x=>x.id===id);if(!o)return;
@@ -621,7 +691,14 @@ const T={
 "تم تسجيل الدفعة":["Payment done","भुगतान हो गया","ادائیگی ہو گئی"],
 "يرجى إدخال نص الرسالة أولاً":["Write the message first","पहले संदेश लिखें","پہلے پیغام لکھیں"],
 "هل تريد استعادة البيانات التجريبية؟":["Reset demo data?","डेमो डेटा रीसेट करें?","ڈیمو ڈیٹا ری سیٹ کریں؟"],
-"تمت الإعادة":["Reset done","रीसेट हो गया","ری سیٹ ہو گیا"]
+"تمت الإعادة":["Reset done","रीसेट हो गया","ری سیٹ ہو گیا"],
+"تعديل العملية":["Edit operation","ऑर्डर बदलें","آرڈر تبدیل کریں"],
+"حفظ التعديلات":["Save changes","बदलाव सहेजें","تبدیلیاں محفوظ کریں"],
+"تم حفظ التعديلات":["Changes saved","बदलाव सहेजे गए","تبدیلیاں محفوظ ہو گئیں"],
+"حفظ بيانات العميل":["Save customer details","ग्राहक विवरण सहेजें","گاہک کی تفصیلات محفوظ کریں"],
+"تم حفظ بيانات العميل":["Customer details saved","ग्राहक विवरण सहेजा गया","گاہک کی تفصیلات محفوظ ہو گئیں"],
+"هذا الرقم مستخدم لعميل آخر":["This number is used by another customer","यह नंबर किसी अन्य ग्राहक का है","یہ نمبر کسی دوسرے گاہک کا ہے"],
+"رقم الهاتف مستخدم لعميل آخر":["Phone number is used by another customer","फ़ोन नंबर किसी अन्य ग्राहक का है","فون نمبر کسی دوسرے گاہک کا ہے"]
 };
 const idx={en:0,hi:1,ur:2};
 let lang=localStorage.getItem('tailorLang')||'ar';
