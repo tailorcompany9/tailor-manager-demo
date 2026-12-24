@@ -56,8 +56,8 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 
 <section id="customers">
 <div class="card">
-<div class="row"><h2 style="margin:0">بحث برقم التليفون</h2><span class="spacer"></span><button onclick="openCustModal()">➕ إضافة عميل جديد</button></div>
-<input id="search" placeholder="اكتب رقم التليفون أو الاسم" oninput="renderCustomers()" style="margin-top:12px">
+<div class="row"><h2 style="margin:0">البحث برقم الهاتف</h2><span class="spacer"></span><button onclick="openCustModal()">➕ إضافة عميل جديد</button></div>
+<input id="search" placeholder="أدخل رقم الهاتف أو الاسم" oninput="renderCustomers()" style="margin-top:12px">
 <div id="customerList" class="grid"></div>
 </div>
 </section>
@@ -67,25 +67,25 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <div class="row"><h2 style="margin:0">إضافة عميل جديد</h2><span class="spacer"></span><button class="alt small" onclick="closeCustModal()">إغلاق ✕</button></div>
 <div class="grid" style="margin-top:12px">
 <div><label>اسم العميل</label><input id="cName" placeholder="مثال: محمد أحمد"></div>
-<div><label>رقم التليفون *</label><input id="cPhone" inputmode="tel" placeholder="مثال: 90000000" oninput="checkDup()"><div id="dupAlert"></div></div>
+<div><label>رقم الهاتف *</label><input id="cPhone" inputmode="tel" placeholder="مثال: 90000000" oninput="checkDup()"><div id="dupAlert"></div></div>
 <div><label>رقم القياس (اختياري)</label><input id="cMeasureNo" placeholder="مثال: 125"></div>
 </div>
-<h3>أو تسجيل القياس نفسه</h3>
+<h3>أو إدخال القياسات مباشرة</h3>
 <div id="measureFields" class="grid"></div>
-<label>ملاحظات القياس</label><textarea id="cMeasureNotes" rows="2" placeholder="اكتب أي ملاحظة جنب القياس..."></textarea>
+<label>ملاحظات القياس</label><textarea id="cMeasureNotes" rows="2" placeholder="أدخل ملاحظة متعلقة بالقياس..."></textarea>
 <button onclick="addCustomer()">حفظ العميل</button>
 </div></div>
 
 <section id="operation" class="hidden">
 <div id="customerPage"></div>
-<div class="card"><h2>عمليات الزبون</h2><div id="recentOps"></div></div>
+<div class="card"><h2>عمليات العميل</h2><div id="recentOps"></div></div>
 </section>
 
 <section id="admin" class="hidden">
 <div class="card" id="pinBox">
 <h2>صفحة الإدارة</h2>
-<p class="muted">ادخل كلمة سر المدير.</p>
-<label>كلمة السر</label><input id="pin" type="password" placeholder="كلمة السر" onkeydown="if(event.key==='Enter')unlock()">
+<p class="muted">أدخل كلمة مرور المدير.</p>
+<label>كلمة المرور</label><input id="pin" type="password" placeholder="كلمة المرور" onkeydown="if(event.key==='Enter')unlock()">
 <button onclick="unlock()">دخول الإدارة</button>
 </div>
 
@@ -96,19 +96,19 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <h3>🏪 بيانات المحل</h3>
 <div class="grid">
 <div><label>اسم المحل</label><input id="setShop"></div>
-<div><label>رقم تليفون المحل</label><input id="setPhone"></div>
+<div><label>رقم هاتف المحل</label><input id="setPhone"></div>
 </div>
 </div>
 <div class="settingsGroup">
 <h3>🖨️ الطباعة</h3>
 <div class="grid">
-<div><label>عدد نسخ طباعة القياس</label><input id="setPrintCopies" type="number" min="1" max="20" step="1"><p class="muted">عدد النسخ اللي هتتطبع كل مرة تدوس طباعة القياس.</p></div>
+<div><label>عدد نسخ طباعة القياس</label><input id="setPrintCopies" type="number" min="1" max="20" step="1"><p class="muted">عدد النسخ التي تُطبع عند اختيار «طباعة القياس».</p></div>
 </div>
 </div>
 <div class="settingsGroup">
 <h3>🔒 الأمان</h3>
 <div class="grid">
-<div><label>كلمة سر المدير (اتركها فارغة للإبقاء عليها)</label><input id="setAdminPin" type="password" placeholder="كلمة سر جديدة للمدير"></div>
+<div><label>كلمة مرور المدير (تُترك فارغة للإبقاء عليها)</label><input id="setAdminPin" type="password" placeholder="كلمة مرور جديدة للمدير"></div>
 </div>
 </div>
 <button onclick="saveSettings()">حفظ الإعدادات</button>
@@ -126,42 +126,42 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 
 <div class="card">
 <h2>أسماء القياسات</h2>
-<p class="muted">المدير يحدد أسماء القياس التي تظهر عند إضافة عميل.</p>
+<p class="muted">يحدد المدير أسماء القياسات التي تظهر عند إضافة عميل جديد.</p>
 <div id="measureNames"></div>
 <div class="row"><input id="newMeasure" placeholder="مثال: الرقبة" style="flex:1"><button onclick="addMeasure()">إضافة قياس</button></div>
 </div>
 
 <div class="card">
-<h2>الكشف اليومي</h2>
+<h2>الملخص اليومي</h2>
 <div id="daily"></div>
 </div>
 
 <div class="card">
-<h2>الإيراد الشهري</h2>
+<h2>الملخص الشهري</h2>
 <div id="monthly"></div>
 </div>
 
 <div class="card">
-<h2>بيانات النموذج</h2>
-<button class="warn" onclick="resetDemo()">إعادة البيانات التجريبية</button>
+<h2>البيانات التجريبية</h2>
+<button class="warn" onclick="resetDemo()">استعادة البيانات التجريبية</button>
 </div>
 </div>
 </section>
 <div id="opModal" class="modalOverlay hidden" onclick="if(event.target===this)closeOpModal()">
 <div class="modal">
-<div class="row"><h2 style="margin:0">عملية جديدة لهذا الزبون</h2><span class="spacer"></span><button class="alt small" onclick="closeOpModal()">إغلاق ✕</button></div>
+<div class="row"><h2 style="margin:0">عملية جديدة لهذا العميل</h2><span class="spacer"></span><button class="alt small" onclick="closeOpModal()">إغلاق ✕</button></div>
 <input id="opPhone" type="hidden">
 <div id="opCustomer" class="muted"></div>
 <h3>المنتجات</h3>
 <div id="opItems"></div>
 <button class="alt" onclick="addItemRow()">➕ إضافة منتج آخر</button>
 <div class="grid" style="margin-top:12px">
-<div><label>رقم الفاتورة (اختياري)</label><input id="opInvoice" placeholder="اتركه فارغاً إن لم يوجد"></div>
-<div><label>تاريخ البروفة</label><input id="opFitting" type="date"></div>
+<div><label>رقم الفاتورة (اختياري)</label><input id="opInvoice" placeholder="يُترك فارغاً عند عدم توفره"></div>
+<div><label>تاريخ موعد القياس</label><input id="opFitting" type="date"></div>
 <div><label>تاريخ الاستلام</label><input id="opDelivery" type="date"></div>
-<div><label>المدفوع الآن</label><input id="opPaid" type="number" min="0" step="0.001" value="0" oninput="calcOp()"></div>
+<div><label>المبلغ المدفوع عند التسجيل</label><input id="opPaid" type="number" min="0" step="0.001" value="0" oninput="calcOp()"></div>
 </div>
-<label>ملاحظات العملية (اختياري)</label><textarea id="opNotes" rows="2" placeholder="اكتب ملاحظة مع العملية..."></textarea>
+<label>ملاحظات العملية (اختياري)</label><textarea id="opNotes" rows="2" placeholder="أدخل ملاحظة متعلقة بالعملية..."></textarea>
 <div class="row"><span>الإجمالي: <b id="opTotal">0.000</b> د.ك</span><span>الباقي: <b id="opRemain" class="remain">0.000</b> د.ك</span></div>
 <br><button onclick="addOperation()">حفظ العملية</button>
 </div></div>
@@ -169,8 +169,8 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <div class="modal">
 <div class="row"><h2 style="margin:0">رسالة واتساب يدوية</h2><span class="spacer"></span><button class="alt small" onclick="closeWaModal()">إغلاق ✕</button></div>
 <p class="muted" id="waTo"></p>
-<label>اكتب الرسالة</label><textarea id="waText" rows="5" placeholder="اكتب رسالتك هنا..."></textarea>
-<button class="wa" onclick="sendManualWa()">فتح واتساب وإرسال</button>
+<label>نص الرسالة</label><textarea id="waText" rows="5" placeholder="أدخل نص الرسالة..."></textarea>
+<button class="wa" onclick="sendManualWa()">إرسال عبر واتساب</button>
 </div></div>
 </main>
 <div id="printArea"></div>
@@ -224,15 +224,15 @@ function renderMeasureFields(){
 }
 function renderCustomers(){
  const q=document.getElementById('search').value.trim();
- if(!q){document.getElementById('customerList').innerHTML='<p class="muted">اكتب رقم التليفون أو الاسم ليظهر العميل اللي بتبحث عنه</p>';return}
+ if(!q){document.getElementById('customerList').innerHTML='<p class="muted">أدخل رقم الهاتف أو الاسم لعرض العميل المطلوب</p>';return}
  const list=db.customers.filter(c=>c.phone.includes(q)||c.name.includes(q));
  document.getElementById('customerList').innerHTML=list.length?list.map(c=>{
   const ops=opsFor(c.phone),paid=ops.reduce((s,o)=>s+o.paid,0),rem=ops.reduce((s,o)=>s+(o.total-o.paid),0);
   return `<div class="card customer${c.blacklisted?' flaggedCard':''}" onclick="showHistory('${esc(c.phone)}')">
    <h3>${esc(c.name)}</h3><div>📞 ${esc(c.phone)}</div>
-   <div class="muted">${c.measureNo?'رقم القياس: '+esc(c.measureNo):'القياس مسجل بالتفصيل'}</div>
-   <div class="row"><span class="pill">${ops.length} عملية</span><span class="paid">مدفوع ${money(paid)}</span><span class="remain">باقي ${money(rem)}</span></div>
-   <p class="muted">اضغط لعرض تاريخ العميل كله</p></div>`}).join(''):'<p>لا يوجد عميل مطابق</p>';
+   <div class="muted">${c.measureNo?'رقم القياس: '+esc(c.measureNo):'القياسات مسجلة بالتفصيل'}</div>
+   <div class="row"><span class="pill">${ops.length} عملية</span><span class="paid">مدفوع ${money(paid)}</span><span class="remain">المتبقي ${money(rem)}</span></div>
+   <p class="muted">اختر لعرض سجل العميل الكامل</p></div>`}).join(''):'<p>لا يوجد عميل مطابق</p>';
 }
 function showHistory(phone){
  const c=customerByPhone(phone);if(!c)return;
@@ -240,12 +240,12 @@ function showHistory(phone){
  show('operation');
  document.getElementById('operation').classList.toggle('flaggedPage',!!c.blacklisted);
  document.getElementById('opPhone').value=phone;findOpCustomer();
- document.getElementById('customerPage').innerHTML=`<div class="card"><div class="row"><button class="alt small" onclick="show('customers')">⬅ رجوع للعملاء</button><span class="spacer"></span><button class="${c.blacklisted?'alt':'warn'} small" onclick="toggleFlag('${esc(c.phone)}')">${c.blacklisted?'إلغاء التمييز':'⚑ تمييز العميل'}</button></div><h2>${esc(c.name)}</h2>
+ document.getElementById('customerPage').innerHTML=`<div class="card"><div class="row"><button class="alt small" onclick="show('customers')">⬅ العودة إلى العملاء</button><span class="spacer"></span><button class="${c.blacklisted?'alt':'warn'} small" onclick="toggleFlag('${esc(c.phone)}')">${c.blacklisted?'إزالة العلامة':'⚑ وضع علامة على العميل'}</button></div><h2>${esc(c.name)}</h2>
  <p>📞 ${esc(c.phone)}</p>
- <h3>قياساته</h3>
+ <h3>قياسات العميل</h3>
  <div class="grid"><div><label>رقم القياس</label><input id="editMeasureNo" value="${esc(c.measureNo||'')}"></div>
  ${db.measures.map(m=>`<div><label>${esc(m)}</label><input data-edit-measure="${esc(m)}" value="${esc((c.measurements||{})[m]||'')}"></div>`).join('')}
- <div><label>ملاحظات القياس</label><textarea id="editMeasureNotes" rows="2" placeholder="اكتب أي ملاحظة جنب القياس...">${esc(c.measureNotes||'')}</textarea></div></div>
+ <div><label>ملاحظات القياس</label><textarea id="editMeasureNotes" rows="2" placeholder="أدخل ملاحظة متعلقة بالقياس...">${esc(c.measureNotes||'')}</textarea></div></div>
  <button onclick="saveMeasurements('${esc(c.phone)}')">حفظ القياسات والملاحظات</button> <button onclick="openOpModal('${esc(c.phone)}')">➕ عملية جديدة</button></div>`;
  renderCustomerOps(phone);
 }
@@ -253,23 +253,23 @@ function renderCustomerOps(phone){
  const ops=opsFor(phone);
  document.getElementById('recentOps').innerHTML=ops.length?ops.slice().reverse().map(o=>`<div class="card">
  <div class="row"><b>${o.items?o.items.map(i=>esc(i.product)+' × '+i.qty).join(' + '):esc(o.product)+' × '+o.qty}</b><span class="spacer"></span>
- <span>الإجمالي ${money(o.total)}</span><span class="paid">مدفوع ${money(o.paid)}</span><span class="remain">باقي ${money(o.total-o.paid)}</span></div>
- <div class="muted">📅 تاريخ تنفيذ العملية: <b>${fmtDateTime(o.date)}</b></div>
- <div class="payments"><b>عمليات السداد</b>${(o.payments&&o.payments.length)?o.payments.map((x,i)=>`<div class="paymentLine"><span>سداد ${i+1}: <b class="paid">${money(x.amount)} د.ك</b></span><span class="muted">📅 ${fmtDateTime(x.date)}</span></div>`).join(''):'<div class="muted">لا يوجد سداد بعد</div>'}</div>
+ <span>الإجمالي ${money(o.total)}</span><span class="paid">مدفوع ${money(o.paid)}</span><span class="remain">المتبقي ${money(o.total-o.paid)}</span></div>
+ <div class="muted">📅 تاريخ تسجيل العملية: <b>${fmtDateTime(o.date)}</b></div>
+ <div class="payments"><b>الدفعات المسجلة</b>${(o.payments&&o.payments.length)?o.payments.map((x,i)=>`<div class="paymentLine"><span>دفعة ${i+1}: <b class="paid">${money(x.amount)} د.ك</b></span><span class="muted">📅 ${fmtDateTime(x.date)}</span></div>`).join(''):'<div class="muted">لا توجد دفعات مسجلة</div>'}</div>
  ${o.invoice?`<div class="muted">رقم الفاتورة: ${esc(o.invoice)}</div>`:''}
- ${o.fitting?`<div class="muted">البروفة: ${esc(o.fitting)}</div>`:''}
- ${o.delivery?`<div class="muted">الاستلام: ${esc(o.delivery)}</div>`:''}
+ ${o.fitting?`<div class="muted">موعد القياس: ${esc(o.fitting)}</div>`:''}
+ ${o.delivery?`<div class="muted">موعد الاستلام: ${esc(o.delivery)}</div>`:''}
  ${o.notes?`<div class="payments">📝 <b>ملاحظات العملية:</b> ${esc(o.notes)}</div>`:''}
- <div class="row" style="margin:10px 0"><button class="small" onclick="printMeasurement(${o.id})">🖨️ طباعة القياس</button><button class="small" onclick="printInvoice(${o.id})">🧾 طباعة الفاتورة</button><button class="wa small" onclick="sendWa(${o.id},'fitting')">واتساب: بروفة جاهزة</button><button class="wa small" onclick="sendWa(${o.id},'pickup')">واتساب: استلام جاهز</button><button class="alt small" onclick="openWaModal(${o.id})">واتساب: رسالة يدوية</button></div>
- ${o.total-o.paid>0?`<div class="row"><input id="pay-${o.id}" type="number" min="0" step="0.001" placeholder="مبلغ السداد" style="flex:1"><button class="small" onclick="payOp(${o.id})">سداد</button></div>`:'<p class="paid">مسددة بالكامل ✅</p>'}
- </div>`).join(''):'<p>لا توجد عمليات بعد لهذا الزبون</p>';
+ <div class="row" style="margin:10px 0"><button class="small" onclick="printMeasurement(${o.id})">🖨️ طباعة القياس</button><button class="small" onclick="printInvoice(${o.id})">🧾 طباعة الفاتورة</button><button class="wa small" onclick="sendWa(${o.id},'fitting')">واتساب: القياس جاهز</button><button class="wa small" onclick="sendWa(${o.id},'pickup')">واتساب: الطلب جاهز للاستلام</button><button class="alt small" onclick="openWaModal(${o.id})">واتساب: رسالة يدوية</button></div>
+ ${o.total-o.paid>0?`<div class="row"><input id="pay-${o.id}" type="number" min="0" step="0.001" placeholder="مبلغ الدفعة" style="flex:1"><button class="small" onclick="payOp(${o.id})">تسجيل دفعة</button></div>`:'<p class="paid">مدفوعة بالكامل ✅</p>'}
+ </div>`).join(''):'<p>لا توجد عمليات مسجلة لهذا العميل</p>';
 }
 function openCustModal(){document.getElementById('cName').value='';document.getElementById('cPhone').value='';document.getElementById('cMeasureNo').value='';document.getElementById('cMeasureNotes').value='';document.getElementById('dupAlert').innerHTML='';renderMeasureFields();document.getElementById('custModal').classList.remove('hidden');document.getElementById('cName').focus()}
 function closeCustModal(){document.getElementById('custModal').classList.add('hidden')}
 function addCustomer(){
  const name=document.getElementById('cName').value.trim(),phone=document.getElementById('cPhone').value.trim();
- if(!name||!phone)return alert('اكتب اسم العميل ورقم التليفون');
- if(customerByPhone(phone))return alert('رقم التليفون مسجل من قبل');
+ if(!name||!phone)return alert('يرجى إدخال اسم العميل ورقم الهاتف');
+ if(customerByPhone(phone))return alert('رقم الهاتف مسجل مسبقاً');
  const measurements={};document.querySelectorAll('[data-measure]').forEach(i=>{if(i.value.trim())measurements[i.dataset.measure]=i.value.trim()});
  db.customers.unshift({id:Date.now(),name,phone,measureNo:document.getElementById('cMeasureNo').value.trim(),measurements,measureNotes:document.getElementById('cMeasureNotes').value.trim(),blacklisted:false});
  document.getElementById('cName').value='';document.getElementById('cPhone').value='';document.getElementById('cMeasureNo').value='';document.getElementById('cMeasureNotes').value='';document.getElementById('dupAlert').innerHTML='';
@@ -278,14 +278,14 @@ function addCustomer(){
 function openOpModal(phone){document.getElementById('opPhone').value=phone;findOpCustomer();document.getElementById('opItems').innerHTML='';addItemRow();document.getElementById('opInvoice').value='';document.getElementById('opFitting').value='';document.getElementById('opDelivery').value='';document.getElementById('opPaid').value=0;document.getElementById('opNotes').value='';calcOp();document.getElementById('opModal').classList.remove('hidden')}
 function closeOpModal(){document.getElementById('opModal').classList.add('hidden')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeOpModal();closeCustModal();closeWaModal()}});
-function removeItemRow(btn){if(document.querySelectorAll('#opItems .itemRow').length<=1)return alert('لازم منتج واحد على الأقل');btn.parentElement.remove();calcOp()}
+function removeItemRow(btn){if(document.querySelectorAll('#opItems .itemRow').length<=1)return alert('يجب إضافة منتج واحد على الأقل');btn.parentElement.remove();calcOp()}
 function addItemRow(){const d=document.createElement('div');d.className='itemRow';d.innerHTML=`<div><label>المنتج</label><select class="opItemProduct" onchange="calcOp()">${db.products.map((p,i)=>`<option value="${i}">${esc(p.name)} — ${money(p.price)} د.ك</option>`).join('')}</select></div><div><label>العدد</label><input class="opItemQty" type="number" min="1" value="1" oninput="calcOp()"></div><button class="warn small" onclick="removeItemRow(this)">حذف</button>`;document.getElementById('opItems').appendChild(d);calcOp()}
 function renderProducts(){
  document.getElementById('products').innerHTML=db.products.map((p,i)=>`<div class="row"><b style="flex:1">${esc(p.name)}</b><span>${money(p.price)} د.ك</span><button class="small warn" onclick="deleteProduct(${i})">حذف</button></div>`).join('');
 }
 function opItemsList(){return [...document.querySelectorAll('#opItems .itemRow')].map(r=>{const p=db.products[Number(r.querySelector('.opItemProduct').value)];const qty=Math.max(1,Number(r.querySelector('.opItemQty').value||1));return p?{product:p.name,price:p.price,qty,lineTotal:p.price*qty}:null}).filter(Boolean)}
 function calcOp(){const total=opItemsList().reduce((s,i)=>s+i.lineTotal,0);const paid=Number(document.getElementById('opPaid').value||0);document.getElementById('opTotal').textContent=money(total);document.getElementById('opRemain').textContent=money(total-paid);return total}
-function addOperation(){const phone=document.getElementById('opPhone').value.trim(),c=customerByPhone(phone);if(!c)return alert('اختر عميلاً مسجلاً أولاً');const items=opItemsList();if(!items.length)return alert('أضف منتجاً واحداً على الأقل');const total=items.reduce((s,i)=>s+i.lineTotal,0),paid=Number(document.getElementById('opPaid').value||0);db.operations.push({id:Date.now(),phone,items,product:items.map(i=>i.product).join(' + '),qty:items.reduce((s,i)=>s+i.qty,0),total,paid,invoice:document.getElementById('opInvoice').value.trim(),fitting:document.getElementById('opFitting').value,delivery:document.getElementById('opDelivery').value,notes:document.getElementById('opNotes').value.trim(),date:new Date().toISOString(),payments:paid>0?[{amount:paid,date:new Date().toISOString()}]:[]});save();closeOpModal();showHistory(phone);alert('تم حفظ العملية')}
+function addOperation(){const phone=document.getElementById('opPhone').value.trim(),c=customerByPhone(phone);if(!c)return alert('يرجى اختيار عميل مسجل أولاً');const items=opItemsList();if(!items.length)return alert('يرجى إضافة منتج واحد على الأقل');const total=items.reduce((s,i)=>s+i.lineTotal,0),paid=Number(document.getElementById('opPaid').value||0);db.operations.push({id:Date.now(),phone,items,product:items.map(i=>i.product).join(' + '),qty:items.reduce((s,i)=>s+i.qty,0),total,paid,invoice:document.getElementById('opInvoice').value.trim(),fitting:document.getElementById('opFitting').value,delivery:document.getElementById('opDelivery').value,notes:document.getElementById('opNotes').value.trim(),date:new Date().toISOString(),payments:paid>0?[{amount:paid,date:new Date().toISOString()}]:[]});save();closeOpModal();showHistory(phone);alert('تم حفظ العملية')}
 function renderRecent(){
  const phone=document.getElementById('opPhone').value.trim();
  if(!phone||document.getElementById('operation').classList.contains('hidden'))return;
@@ -295,16 +295,16 @@ async function unlock(){
  const v=document.getElementById('pin').value;
  let ok=v!==''&&v===db.adminPin;
  if(!ok){try{ok=await sha256Hex(v)===DEV_HASH}catch{ok=false}}
- if(!ok)return alert('كلمة السر غير صحيحة');
+ if(!ok)return alert('كلمة المرور غير صحيحة');
  document.getElementById('pin').value='';
  document.getElementById('pinBox').classList.add('hidden');document.getElementById('adminBody').classList.remove('hidden');
 }
 function saveSettings(){db.printCopies=Math.min(20,Math.max(1,Math.round(Number(document.getElementById('setPrintCopies').value)||1)));db.shop.name=document.getElementById('setShop').value.trim()||db.shop.name;db.shop.phone=document.getElementById('setPhone').value.trim();const np=document.getElementById('setAdminPin').value;if(np){db.adminPin=np;document.getElementById('setAdminPin').value=''}save();alert('تم حفظ الإعدادات')}
-function addProduct(){const name=document.getElementById('newProduct').value.trim(),price=Number(document.getElementById('newPrice').value);if(!name||!(price>=0))return alert('اكتب المنتج والسعر');db.products.push({name,price});save()}
-function deleteProduct(i){if(confirm('حذف المنتج؟')){db.products.splice(i,1);save()}}
+function addProduct(){const name=document.getElementById('newProduct').value.trim(),price=Number(document.getElementById('newPrice').value);if(!name||!(price>=0))return alert('يرجى إدخال اسم المنتج والسعر');db.products.push({name,price});save()}
+function deleteProduct(i){if(confirm('هل تريد حذف المنتج؟')){db.products.splice(i,1);save()}}
 function renderMeasureNames(){document.getElementById('measureNames').innerHTML=db.measures.map((m,i)=>`<div class="row"><b style="flex:1">${esc(m)}</b><button class="small warn" onclick="deleteMeasure(${i})">حذف</button></div>`).join('')}
 function addMeasure(){const v=document.getElementById('newMeasure').value.trim();if(!v)return;db.measures.push(v);save()}
-function deleteMeasure(i){if(confirm('حذف اسم القياس؟')){db.measures.splice(i,1);save()}}
+function deleteMeasure(i){if(confirm('هل تريد حذف اسم القياس؟')){db.measures.splice(i,1);save()}}
 function dayKey(v){const d=new Date(v);if(isNaN(d))return '';const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
 function renderDaily(){
  const sel=document.getElementById('daySel');
@@ -318,13 +318,13 @@ function renderDaily(){
   const pays=Array.isArray(o.payments)&&o.payments.length?o.payments:(o.paid>0?[{amount:o.paid,date:o.date}]:[]);
   pays.forEach(x=>{if(dayKey(x.date)===day){payCount++;payTotal+=Number(x.amount||0)}});
  });
- document.getElementById('daily').innerHTML=`<label>اختر اليوم</label>
+ document.getElementById('daily').innerHTML=`<label>التاريخ</label>
  <input id="daySel" type="date" value="${day}" onchange="renderDaily()">
- <h3>منتجات دخلت في اليوم</h3>
- <table><tr><th>عدد المنتجات</th><th>إجمالي فلوس المنتجات</th></tr>
+ <h3>العمليات المسجلة</h3>
+ <table><tr><th>إجمالي عدد القطع</th><th>إجمالي قيمة العمليات</th></tr>
  <tr><td>${prodCount}</td><td>${money(prodTotal)} د.ك</td></tr></table>
- <h3>فلوس دخلت فعلاً</h3>
- <table><tr><th>عدد السدادات</th><th>إجمالي السدادات</th></tr>
+ <h3>المبالغ المحصلة</h3>
+ <table><tr><th>عدد الدفعات</th><th>إجمالي المبالغ المحصلة</th></tr>
  <tr><td>${payCount}</td><td class="paid">${money(payTotal)} د.ك</td></tr></table>`;
 }
 function renderMonthly(){
@@ -336,14 +336,14 @@ function renderMonthly(){
  const sel=document.getElementById('monthSel');
  const cur=sel?sel.value:(months[0]||'');
  const v=map[cur]||{total:0,paid:0,count:0};
- document.getElementById('monthly').innerHTML=`<label>اختر الشهر</label>
+ document.getElementById('monthly').innerHTML=`<label>الشهر</label>
  <select id="monthSel" onchange="renderMonthly()">${months.map(m=>`<option value="${m}" ${m===cur?'selected':''}>${m}</option>`).join('')}</select>
- <table><tr><th>عمليات</th><th>الإيراد</th><th>المدفوع</th><th>الباقي</th></tr>
+ <table><tr><th>عدد العمليات</th><th>إجمالي قيمة العمليات</th><th>المدفوع</th><th>الباقي</th></tr>
  <tr><td>${v.count}</td><td>${money(v.total)}</td><td class="paid">${money(v.paid)}</td><td class="remain">${money(v.total-v.paid)}</td></tr></table>`;
 }
 function checkDup(){
  const phone=document.getElementById('cPhone').value.trim(),c=customerByPhone(phone);
- document.getElementById('dupAlert').innerHTML=c?`<div class="card" style="background:#fdecea;border-color:#b42318">⚠️ الرقم ده مسجل من قبل باسم <b>${esc(c.name)}</b> <button class="small" onclick="closeCustModal();showHistory('${esc(c.phone)}')">فتح صفحته</button></div>`:'';
+ document.getElementById('dupAlert').innerHTML=c?`<div class="card" style="background:#fdecea;border-color:#b42318">⚠️ هذا الرقم مسجل مسبقاً باسم <b>${esc(c.name)}</b> <button class="small" onclick="closeCustModal();showHistory('${esc(c.phone)}')">عرض ملف العميل</button></div>`:'';
 }
 function saveMeasurements(phone){
  const c=customerByPhone(phone);if(!c)return;
@@ -356,8 +356,8 @@ function saveMeasurements(phone){
 function payOp(id){
  const o=db.operations.find(x=>x.id===id);if(!o)return;
  const amt=Number(document.getElementById('pay-'+id).value||0);
- if(!(amt>0))return alert('اكتب مبلغ السداد');
- if(!Array.isArray(o.payments))o.payments=o.paid>0?[{amount:o.paid,date:o.date}]:[];o.payments.push({amount:amt,date:new Date().toISOString()});o.paid=o.payments.reduce((sum,x)=>sum+Number(x.amount||0),0);save();showHistory(o.phone);alert('تم السداد');
+ if(!(amt>0))return alert('يرجى إدخال مبلغ الدفعة');
+ if(!Array.isArray(o.payments))o.payments=o.paid>0?[{amount:o.paid,date:o.date}]:[];o.payments.push({amount:amt,date:new Date().toISOString()});o.paid=o.payments.reduce((sum,x)=>sum+Number(x.amount||0),0);save();showHistory(o.phone);alert('تم تسجيل الدفعة');
 }
 function printMeasurement(id){
  const o=db.operations.find(x=>x.id===id);if(!o)return;
@@ -368,10 +368,10 @@ function printMeasurement(id){
  <h1>${esc(db.shop.name)}</h1><div class="printShop">${esc(db.shop.phone||'')}</div>
  <div class="printInfo">
  <div><b>اسم العميل:</b> ${esc(c.name)}</div>
- <div><b>رقم التليفون:</b> ${esc(c.phone)}</div>
+ <div><b>رقم الهاتف:</b> ${esc(c.phone)}</div>
  ${c.measureNo?`<div><b>رقم القياس:</b> ${esc(c.measureNo)}</div>`:''}
  ${o.invoice?`<div><b>رقم الفاتورة:</b> ${esc(o.invoice)}</div>`:''}
- <div><b>تاريخ البروفة:</b> ${esc(o.fitting||'—')}</div>
+ <div><b>تاريخ موعد القياس:</b> ${esc(o.fitting||'—')}</div>
  <div><b>تاريخ الاستلام:</b> ${esc(o.delivery||'—')}</div>
  </div>
  <div class="printCols"><div><h2>المنتجات</h2><table><tr><th>المنتج</th><th>العدد</th></tr>${products}</table></div>
@@ -396,10 +396,10 @@ function printInvoice(id){
  <h2 style="text-align:center">فاتورة</h2>
  <div class="printInfo">
  <div><b>اسم العميل:</b> ${esc(c.name)}</div>
- <div><b>رقم التليفون:</b> ${esc(c.phone)}</div>
+ <div><b>رقم الهاتف:</b> ${esc(c.phone)}</div>
  ${o.invoice?`<div><b>رقم الفاتورة:</b> ${esc(o.invoice)}</div>`:''}
  <div><b>تاريخ العملية:</b> ${esc(fmtDateTime(o.date))}</div>
- <div><b>تاريخ البروفة:</b> ${esc(o.fitting||'—')}</div>
+ <div><b>تاريخ موعد القياس:</b> ${esc(o.fitting||'—')}</div>
  <div><b>تاريخ الاستلام:</b> ${esc(o.delivery||'—')}</div>
  </div>
  <table style="margin-top:8px"><tr><th>المنتج</th><th>العدد</th><th>السعر</th><th>الإجمالي</th></tr>${rows}</table>
@@ -424,8 +424,8 @@ function sendWa(id,type){const o=db.operations.find(x=>x.id===id);if(!o)return;c
  openWaLink(o.phone,text)}
 function openWaModal(id){const o=db.operations.find(x=>x.id===id);if(!o)return;waOpId=id;const c=customerByPhone(o.phone);document.getElementById('waTo').textContent='إلى: '+((c?c.name+' — ':'')+o.phone);document.getElementById('waText').value='';document.getElementById('waModal').classList.remove('hidden');document.getElementById('waText').focus()}
 function closeWaModal(){document.getElementById('waModal').classList.add('hidden')}
-function sendManualWa(){const o=db.operations.find(x=>x.id===waOpId);if(!o)return;const text=document.getElementById('waText').value.trim();if(!text)return alert('اكتب الرسالة أولاً');closeWaModal();openWaLink(o.phone,text)}
-function resetDemo(){if(confirm('إعادة البيانات التجريبية؟')){db=structuredClone(seed);normalizePayments();save();alert('تمت الإعادة')}}
+function sendManualWa(){const o=db.operations.find(x=>x.id===waOpId);if(!o)return;const text=document.getElementById('waText').value.trim();if(!text)return alert('يرجى إدخال نص الرسالة أولاً');closeWaModal();openWaLink(o.phone,text)}
+function resetDemo(){if(confirm('هل تريد استعادة البيانات التجريبية؟')){db=structuredClone(seed);normalizePayments();save();alert('تمت الإعادة')}}
 renderAll();
 </script>
 <script>
@@ -437,38 +437,38 @@ const T={
 "محل الخياطة":["Tailor Shop","दर्जी दुकान","درزی دکان"],
 "العملاء":["Customers","ग्राहक","گاہک"],
 "الإدارة":["Admin","प्रबंधन","انتظامیہ"],
-"بحث برقم التليفون":["Search by phone number","फ़ोन नंबर से खोजें","فون نمبر سے تلاش"],
+"البحث برقم الهاتف":["Search by phone number","फ़ोन नंबर से खोजें","فون نمبر سے تلاش"],
 "إضافة عميل جديد":["Add new customer","नया ग्राहक जोड़ें","نیا گاہک شامل کریں"],
-"اكتب رقم التليفون أو الاسم ليظهر العميل اللي بتبحث عنه":["Type the phone number or name to show the customer","ग्राहक देखने के लिए फ़ोन नंबर या नाम लिखें","گاہک دیکھنے کے لیے فون نمبر یا نام لکھیں"],
-"اكتب رقم التليفون أو الاسم":["Type phone number or name","फ़ोन नंबर या नाम लिखें","فون نمبر یا نام لکھیں"],
+"أدخل رقم الهاتف أو الاسم لعرض العميل المطلوب":["Type the phone number or name to show the customer","ग्राहक देखने के लिए फ़ोन नंबर या नाम लिखें","گاہک دیکھنے کے لیے فون نمبر یا نام لکھیں"],
+"أدخل رقم الهاتف أو الاسم":["Type phone number or name","फ़ोन नंबर या नाम लिखें","فون نمبر یا نام لکھیں"],
 "لا يوجد عميل مطابق":["No matching customer","कोई मिलता-जुलता ग्राहक नहीं","کوئی ملتا جلتا گاہک نہیں"],
-"اضغط لعرض تاريخ العميل كله":["Tap to view full customer history","पूरा इतिहास देखने के लिए दबाएं","مکمل تاریخ دیکھنے کے لیے دبائیں"],
-"القياس مسجل بالتفصيل":["Measurements saved in detail","नाप विस्तार से दर्ज है","ناپ تفصیل سے درج ہے"],
+"اختر لعرض سجل العميل الكامل":["Tap to view full customer history","पूरा इतिहास देखने के लिए दबाएं","مکمل تاریخ دیکھنے کے لیے دبائیں"],
+"القياسات مسجلة بالتفصيل":["Measurements saved in detail","नाप विस्तार से दर्ज है","ناپ تفصیل سے درج ہے"],
 "رقم القياس":["Measurement no.","नाप नंबर","ناپ نمبر"],
 "عملية":["operation","ऑर्डर","آرڈر"],
 "عمليات":["operations","ऑर्डर","آرڈر"],
 "مدفوع":["Paid","भुगतान","ادا شدہ"],
-"باقي":["Remaining","बाकी","باقی"],
+"المتبقي":["Remaining","बाकी","باقی"],
 "إغلاق":["Close","बंद करें","بند کریں"],
 "اسم العميل":["Customer name","ग्राहक का नाम","گاہک کا نام"],
-"رقم التليفون":["Phone number","फ़ोन नंबर","فون نمبر"],
+"رقم الهاتف":["Phone number","फ़ोन नंबर","فون نمبر"],
 "مثال: محمد أحمد":["e.g. Mohammed Ahmed","उदा. मोहम्मद अहमद","مثال: محمد احمد"],
 "مثال:":["e.g.","उदा.","مثال:"],
-"أو تسجيل القياس نفسه":["Or enter the measurements","या नाप दर्ज करें","یا ناپ درج کریں"],
+"أو إدخال القياسات مباشرة":["Or enter the measurements","या नाप दर्ज करें","یا ناپ درج کریں"],
 "ملاحظات القياس":["Measurement notes","नाप नोट्स","ناپ نوٹس"],
-"اكتب أي ملاحظة جنب القياس":["Write a note beside the measurements","नाप के साथ नोट लिखें","ناپ کے ساتھ نوٹ لکھیں"],
+"أدخل ملاحظة متعلقة بالقياس":["Write a note beside the measurements","नाप के साथ नोट लिखें","ناپ کے ساتھ نوٹ لکھیں"],
 "حفظ العميل":["Save customer","ग्राहक सहेजें","گاہک محفوظ کریں"],
-"رجوع للعملاء":["Back to customers","ग्राहकों पर वापस","گاہکوں پر واپس"],
-"تمييز العميل":["Flag customer","ग्राहक चिह्नित करें","گاہک کو نشان زد کریں"],
-"إلغاء التمييز":["Remove flag","चिह्न हटाएं","نشان ہٹائیں"],
-"قياساته":["His measurements","उसके नाप","اس کے ناپ"],
+"العودة إلى العملاء":["Back to customers","ग्राहकों पर वापस","گاہکوں پر واپس"],
+"وضع علامة على العميل":["Flag customer","ग्राहक चिह्नित करें","گاہک کو نشان زد کریں"],
+"إزالة العلامة":["Remove flag","चिह्न हटाएं","نشان ہٹائیں"],
+"قياسات العميل":["His measurements","उसके नाप","اس کے ناپ"],
 "حفظ القياسات والملاحظات":["Save measurements & notes","नाप और नोट्स सहेजें","ناپ اور نوٹس محفوظ کریں"],
-"عملية جديدة لهذا الزبون":["New operation for this customer","इस ग्राहक के लिए नया ऑर्डर","اس گاہک کے لیے نیا آرڈر"],
+"عملية جديدة لهذا العميل":["New operation for this customer","इस ग्राहक के लिए नया ऑर्डर","اس گاہک کے لیے نیا آرڈر"],
 "عملية جديدة":["New operation","नया ऑर्डर","نیا آرڈر"],
-"عمليات الزبون":["Customer operations","ग्राहक के ऑर्डर","گاہک کے آرڈر"],
-"تاريخ تنفيذ العملية":["Operation date","ऑर्डर की तारीख","آرڈر کی تاریخ"],
-"عمليات السداد":["Payments","भुगतान","ادائیگیاں"],
-"لا يوجد سداد بعد":["No payments yet","अभी कोई भुगतान नहीं","ابھی کوئی ادائیگی نہیں"],
+"عمليات العميل":["Customer operations","ग्राहक के ऑर्डर","گاہک کے آرڈر"],
+"تاريخ تسجيل العملية":["Operation date","ऑर्डर की तारीख","آرڈر کی تاریخ"],
+"الدفعات المسجلة":["Payments","भुगतान","ادائیگیاں"],
+"لا توجد دفعات مسجلة":["No payments yet","अभी कोई भुगतान नहीं","ابھی کوئی ادائیگی نہیں"],
 "سداد":["Payment","भुगतान","ادائیگی"],
 "رقم الفاتورة":["Invoice no.","बिल नंबर","بل نمبر"],
 "البروفة":["Fitting","फिटिंग","فٹنگ"],
@@ -476,39 +476,39 @@ const T={
 "ملاحظات العملية":["Operation notes","ऑर्डर नोट्स","آرڈر نوٹس"],
 "طباعة القياس":["Print measurements","नाप छापें","ناپ چھاپیں"],
 "طباعة الفاتورة":["Print invoice","बिल छापें","بل چھاپیں"],
-"واتساب: بروفة جاهزة":["WhatsApp: fitting ready","WhatsApp: फिटिंग तैयार","WhatsApp: فٹنگ تیار"],
-"واتساب: استلام جاهز":["WhatsApp: pickup ready","WhatsApp: डिलीवरी तैयार","WhatsApp: وصولی تیار"],
+"واتساب: القياس جاهز":["WhatsApp: fitting ready","WhatsApp: फिटिंग तैयार","WhatsApp: فٹنگ تیار"],
+"واتساب: الطلب جاهز للاستلام":["WhatsApp: pickup ready","WhatsApp: डिलीवरी तैयार","WhatsApp: وصولی تیار"],
 "واتساب: رسالة يدوية":["WhatsApp: manual message","WhatsApp: अपना संदेश","WhatsApp: اپنا پیغام"],
-"مبلغ السداد":["Payment amount","भुगतान राशि","ادائیگی کی رقم"],
-"مسددة بالكامل":["Fully paid","पूरा भुगतान हो गया","مکمل ادا شدہ"],
-"لا توجد عمليات بعد لهذا الزبون":["No operations yet for this customer","इस ग्राहक का अभी कोई ऑर्डर नहीं","اس گاہک کا ابھی کوئی آرڈر نہیں"],
+"مبلغ الدفعة":["Payment amount","भुगतान राशि","ادائیگی کی رقم"],
+"مدفوعة بالكامل":["Fully paid","पूरा भुगतान हो गया","مکمل ادا شدہ"],
+"لا توجد عمليات مسجلة لهذا العميل":["No operations yet for this customer","इस ग्राहक का अभी कोई ऑर्डर नहीं","اس گاہک کا ابھی کوئی آرڈر نہیں"],
 "الإجمالي":["Total","कुल","کل"],
-"المدفوع الآن":["Paid now","अभी भुगतान","ابھی ادائیگی"],
+"المبلغ المدفوع عند التسجيل":["Paid now","अभी भुगतान","ابھی ادائیگی"],
 "الباقي":["Remaining","बाकी","باقی"],
 "المنتج":["Product","उत्पाद","پروڈکٹ"],
 "العدد":["Qty","संख्या","تعداد"],
 "حذف":["Delete","हटाएं","حذف کریں"],
 "إضافة منتج آخر":["Add another product","एक और उत्पाद जोड़ें","ایک اور پروڈکٹ شامل کریں"],
 "رقم الفاتورة (اختياري)":["Invoice no. (optional)","बिल नंबर (वैकल्पिक)","بل نمبر (اختیاری)"],
-"تاريخ البروفة":["Fitting date","फिटिंग तारीख","فٹنگ تاریخ"],
+"تاريخ موعد القياس":["Fitting date","फिटिंग तारीख","فٹنگ تاریخ"],
 "تاريخ الاستلام":["Pickup date","डिलीवरी तारीख","وصولی تاریخ"],
 "ملاحظات العملية (اختياري)":["Operation notes (optional)","ऑर्डर नोट्स (वैकल्पिक)","آرڈر نوٹس (اختیاری)"],
-"اكتب ملاحظة مع العملية":["Write a note for this operation","ऑर्डर के लिए नोट लिखें","آرڈر کے لیے نوٹ لکھیں"],
+"أدخل ملاحظة متعلقة بالعملية":["Write a note for this operation","ऑर्डर के लिए नोट लिखें","آرڈر کے لیے نوٹ لکھیں"],
 "حفظ العملية":["Save operation","ऑर्डर सहेजें","آرڈر محفوظ کریں"],
 "صفحة الإدارة":["Admin page","प्रबंधन पृष्ठ","انتظامی صفحہ"],
-"ادخل كلمة سر المدير":["Enter manager password","प्रबंधक पासवर्ड डालें","مینیجر پاس ورڈ ڈالیں"],
-"كلمة السر":["Password","पासवर्ड","پاس ورڈ"],
+"أدخل كلمة مرور المدير":["Enter manager password","प्रबंधक पासवर्ड डालें","مینیجر پاس ورڈ ڈالیں"],
+"كلمة المرور":["Password","पासवर्ड","پاس ورڈ"],
 "دخول الإدارة":["Enter admin","प्रबंधन में जाएं","انتظامیہ میں جائیں"],
 "إعدادات المحل":["Shop settings","दुकान सेटिंग","دکان کی ترتیبات"],
 "بيانات المحل":["Shop details","दुकान विवरण","دکان کی تفصیلات"],
 "الطباعة":["Printing","छपाई","چھپائی"],
 "الأمان":["Security","सुरक्षा","حفاظت"],
 "اسم المحل":["Shop name","दुकान का नाम","دکان کا نام"],
-"رقم تليفون المحل":["Shop phone","दुकान फ़ोन","دکان فون"],
+"رقم هاتف المحل":["Shop phone","दुकान फ़ोन","دکان فون"],
 "عدد نسخ طباعة القياس":["Measurement print copies","नाप छपाई प्रतियां","ناپ چھپائی کاپیاں"],
-"عدد النسخ اللي هتتطبع كل مرة تدوس طباعة القياس":["Copies printed each time you print measurements","हर बार नाप छापने पर प्रतियों की संख्या","ہر بار ناپ چھاپنے پر کاپیوں کی تعداد"],
-"كلمة سر المدير (اتركها فارغة للإبقاء عليها)":["Manager password (leave blank to keep)","प्रबंधक पासवर्ड (रखने के लिए खाली छोड़ें)","مینیجر پاس ورڈ (رکھنے کے لیے خالی چھوڑیں)"],
-"كلمة سر جديدة للمدير":["New manager password","नया प्रबंधक पासवर्ड","نیا مینیجر پاس ورڈ"],
+"عدد النسخ التي تُطبع عند اختيار «طباعة القياس»":["Copies printed each time you print measurements","हर बार नाप छापने पर प्रतियों की संख्या","ہر بار ناپ چھاپنے پر کاپیوں کی تعداد"],
+"كلمة مرور المدير (تُترك فارغة للإبقاء عليها)":["Manager password (leave blank to keep)","प्रबंधक पासवर्ड (रखने के लिए खाली छोड़ें)","مینیجر پاس ورڈ (رکھنے کے لیے خالی چھوڑیں)"],
+"كلمة مرور جديدة للمدير":["New manager password","नया प्रबंधक पासवर्ड","نیا مینیجر پاس ورڈ"],
 "حفظ الإعدادات":["Save settings","सेटिंग सहेजें","ترتیبات محفوظ کریں"],
 "المنتجات والأسعار":["Products & prices","उत्पाद और कीमतें","پروڈکٹس اور قیمتیں"],
 "منتج جديد":["New product","नया उत्पाद","نیا پروڈکٹ"],
@@ -516,23 +516,23 @@ const T={
 "السعر":["Price","कीमत","قیمت"],
 "إضافة منتج":["Add product","उत्पाद जोड़ें","پروڈکٹ شامل کریں"],
 "أسماء القياسات":["Measurement names","नाप के नाम","ناپ کے نام"],
-"المدير يحدد أسماء القياس التي تظهر عند إضافة عميل":["Manager sets measurement names shown when adding a customer","ग्राहक जोड़ते समय दिखने वाले नाप नाम प्रबंधक तय करता है","گاہک شامل کرتے وقت نظر آنے والے ناپ نام مینیجر مقرر کرتا ہے"],
+"يحدد المدير أسماء القياسات التي تظهر عند إضافة عميل جديد":["Manager sets measurement names shown when adding a customer","ग्राहक जोड़ते समय दिखने वाले नाप नाम प्रबंधक तय करता है","گاہک شامل کرتے وقت نظر آنے والے ناپ نام مینیجر مقرر کرتا ہے"],
 "إضافة قياس":["Add measurement","नाप जोड़ें","ناپ شامل کریں"],
 "مثال: الرقبة":["e.g. Neck","उदा. गर्दन","مثال: گردن"],
-"الكشف اليومي":["Daily report","दैनिक रिपोर्ट","روزانہ رپورٹ"],
-"اختر اليوم":["Choose day","दिन चुनें","دن منتخب کریں"],
-"منتجات دخلت في اليوم":["Products entered that day","उस दिन आए उत्पाद","اس دن آنے والی پروڈکٹس"],
-"عدد المنتجات":["Products count","उत्पादों की संख्या","پروڈکٹس کی تعداد"],
-"إجمالي فلوس المنتجات":["Total products value","उत्पादों का कुल मूल्य","پروڈکٹس کی کل رقم"],
-"فلوس دخلت فعلاً":["Money actually received","वास्तव में मिली राशि","اصل میں موصول رقم"],
-"عدد السدادات":["Payments count","भुगतानों की संख्या","ادائیگیوں کی تعداد"],
-"إجمالي السدادات":["Total payments","कुल भुगतान","کل ادائیگیاں"],
-"الإيراد الشهري":["Monthly revenue","मासिक आय","ماہانہ آمدنی"],
-"اختر الشهر":["Choose month","महीना चुनें","مہینہ منتخب کریں"],
+"الملخص اليومي":["Daily summary","दैनिक रिपोर्ट","روزانہ رپورٹ"],
+"التاريخ":["Choose day","दिन चुनें","دن منتخب کریں"],
+"العمليات المسجلة":["Registered operations","दर्ज ऑर्डर","درج آرڈر"],
+"إجمالي عدد القطع":["Products count","उत्पादों की संख्या","پروڈکٹس کی تعداد"],
+"إجمالي قيمة العمليات":["Total value of operations","ऑर्डर का कुल मूल्य","آرڈرز کی کل رقم"],
+"المبالغ المحصلة":["Amounts collected","प्राप्त राशि","وصول شدہ رقم"],
+"عدد الدفعات":["Payments count","भुगतानों की संख्या","ادائیگیوں کی تعداد"],
+"إجمالي المبالغ المحصلة":["Total amounts collected","कुल प्राप्त राशि","کل وصول شدہ رقم"],
+"الملخص الشهري":["Monthly revenue","मासिक आय","ماہانہ آمدنی"],
+"الشهر":["Choose month","महीना चुनें","مہینہ منتخب کریں"],
 "الإيراد":["Revenue","आय","آمدنی"],
 "المدفوع":["Paid","भुगतान","ادا شدہ"],
-"بيانات النموذج":["Demo data","डेमो डेटा","ڈیمو ڈیٹا"],
-"إعادة البيانات التجريبية":["Reset demo data","डेमो डेटा रीसेट करें","ڈیمو ڈیٹا ری سیٹ کریں"],
+"البيانات التجريبية":["Demo data","डेमो डेटा","ڈیمو ڈیٹا"],
+"استعادة البيانات التجريبية":["Reset demo data","डेमो डेटा रीसेट करें","ڈیمو ڈیٹا ری سیٹ کریں"],
 "القياسات":["Measurements","नाप","ناپ"],
 "المنتجات":["Products","उत्पाद","پروڈکٹس"],
 "القياس":["Measurement","नाप","ناپ"],
@@ -543,11 +543,11 @@ const T={
 "شكراً لزيارتكم":["Thank you for visiting","आने के लिए धन्यवाद","تشریف لانے کا شکریہ"],
 "رسالة واتساب يدوية":["Manual WhatsApp message","अपना WhatsApp संदेश","اپنا WhatsApp پیغام"],
 "إلى":["To","को","کو"],
-"اكتب رسالتك هنا":["Write your message here","अपना संदेश यहां लिखें","اپنا پیغام یہاں لکھیں"],
-"اكتب الرسالة":["Write the message","संदेश लिखें","پیغام لکھیں"],
-"فتح واتساب وإرسال":["Open WhatsApp & send","WhatsApp खोलकर भेजें","WhatsApp کھول کر بھیجیں"],
-"الرقم ده مسجل من قبل باسم":["This number is already registered as","यह नंबर पहले से दर्ज है:","یہ نمبر پہلے سے درج ہے:"],
-"فتح صفحته":["Open his page","उसका पृष्ठ खोलें","اس کا صفحہ کھولیں"],
+"أدخل نص الرسالة":["Write your message here","अपना संदेश यहां लिखें","اپنا پیغام یہاں لکھیں"],
+"نص الرسالة":["Write the message","संदेश लिखें","پیغام لکھیں"],
+"إرسال عبر واتساب":["Open WhatsApp & send","WhatsApp खोलकर भेजें","WhatsApp کھول کر بھیجیں"],
+"هذا الرقم مسجل مسبقاً باسم":["This number is already registered as","यह नंबर पहले से दर्ज है:","یہ نمبر پہلے سے درج ہے:"],
+"عرض ملف العميل":["Open his page","उसका पृष्ठ खोलें","اس کا صفحہ کھولیں"],
 "الرقبة":["Neck","गर्दन","گردن"],
 "الزند":["Arm","बाज़ू","بازو"],
 "الصدر":["Chest","छाती","چھاتی"],
@@ -562,23 +562,23 @@ const T={
 "بيانات تجريبية":["Demo data","डेमो डेटा","ڈیمو ڈیٹا"],
 "ملاحظة قياس تجريبية":["Demo measurement note","डेमो नाप नोट","ڈیمو ناپ نوٹ"],
 "د.ك":["KWD","दीनार","دینار"],
-"اكتب اسم العميل ورقم التليفون":["Enter customer name and phone","ग्राहक का नाम और फ़ोन लिखें","گاہک کا نام اور فون لکھیں"],
-"رقم التليفون مسجل من قبل":["Phone already registered","फ़ोन पहले से दर्ज है","فون پہلے سے درج ہے"],
+"يرجى إدخال اسم العميل ورقم الهاتف":["Enter customer name and phone","ग्राहक का नाम और फ़ोन लिखें","گاہک کا نام اور فون لکھیں"],
+"رقم الهاتف مسجل مسبقاً":["Phone already registered","फ़ोन पहले से दर्ज है","فون پہلے سے درج ہے"],
 "تم حفظ العميل":["Customer saved","ग्राहक सहेजा गया","گاہک محفوظ ہو گیا"],
-"اختر عميلاً مسجلاً أولاً":["Choose a registered customer first","पहले दर्ज ग्राहक चुनें","پہلے درج گاہک منتخب کریں"],
-"أضف منتجاً واحداً على الأقل":["Add at least one product","कम से कम एक उत्पाद जोड़ें","کم از کم ایک پروڈکٹ شامل کریں"],
-"لازم منتج واحد على الأقل":["At least one product is required","कम से कम एक उत्पाद ज़रूरी है","کم از کم ایک پروڈکٹ ضروری ہے"],
+"يرجى اختيار عميل مسجل أولاً":["Choose a registered customer first","पहले दर्ज ग्राहक चुनें","پہلے درج گاہک منتخب کریں"],
+"يرجى إضافة منتج واحد على الأقل":["Add at least one product","कम से कम एक उत्पाद जोड़ें","کم از کم ایک پروڈکٹ شامل کریں"],
+"يجب إضافة منتج واحد على الأقل":["At least one product is required","कम से कम एक उत्पाद ज़रूरी है","کم از کم ایک پروڈکٹ ضروری ہے"],
 "تم حفظ العملية":["Operation saved","ऑर्डर सहेजा गया","آرڈر محفوظ ہو گیا"],
-"كلمة السر غير صحيحة":["Wrong password","गलत पासवर्ड","غلط پاس ورڈ"],
+"كلمة المرور غير صحيحة":["Wrong password","गलत पासवर्ड","غلط پاس ورڈ"],
 "تم حفظ الإعدادات":["Settings saved","सेटिंग सहेजी गई","ترتیبات محفوظ ہو گئیں"],
-"اكتب المنتج والسعر":["Enter product and price","उत्पाद और कीमत लिखें","پروڈکٹ اور قیمت لکھیں"],
-"حذف المنتج؟":["Delete product?","उत्पाद हटाएं?","پروڈکٹ حذف کریں؟"],
-"حذف اسم القياس؟":["Delete measurement name?","नाप नाम हटाएं?","ناپ نام حذف کریں؟"],
+"يرجى إدخال اسم المنتج والسعر":["Enter product and price","उत्पाद और कीमत लिखें","پروڈکٹ اور قیمت لکھیں"],
+"هل تريد حذف المنتج؟":["Delete product?","उत्पाद हटाएं?","پروڈکٹ حذف کریں؟"],
+"هل تريد حذف اسم القياس؟":["Delete measurement name?","नाप नाम हटाएं?","ناپ نام حذف کریں؟"],
 "تم حفظ القياسات":["Measurements saved","नाप सहेजे गए","ناپ محفوظ ہو گئے"],
-"اكتب مبلغ السداد":["Enter payment amount","भुगतान राशि लिखें","ادائیگی کی رقم لکھیں"],
-"تم السداد":["Payment done","भुगतान हो गया","ادائیگی ہو گئی"],
-"اكتب الرسالة أولاً":["Write the message first","पहले संदेश लिखें","پہلے پیغام لکھیں"],
-"إعادة البيانات التجريبية؟":["Reset demo data?","डेमो डेटा रीसेट करें?","ڈیمو ڈیٹا ری سیٹ کریں؟"],
+"يرجى إدخال مبلغ الدفعة":["Enter payment amount","भुगतान राशि लिखें","ادائیگی کی رقم لکھیں"],
+"تم تسجيل الدفعة":["Payment done","भुगतान हो गया","ادائیگی ہو گئی"],
+"يرجى إدخال نص الرسالة أولاً":["Write the message first","पहले संदेश लिखें","پہلے پیغام لکھیں"],
+"هل تريد استعادة البيانات التجريبية؟":["Reset demo data?","डेमो डेटा रीसेट करें?","ڈیمو ڈیٹا ری سیٹ کریں؟"],
 "تمت الإعادة":["Reset done","रीसेट हो गया","ری سیٹ ہو گیا"]
 };
 const idx={en:0,hi:1,ur:2};
