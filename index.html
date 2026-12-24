@@ -36,15 +36,15 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 .printNotes{border:1px solid #999;padding:6px;margin-top:8px;font-size:14px}
 .printTotals{margin-top:8px;font-size:16px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
 .printTotals div{border:1px solid #999;padding:6px}.printThanks{text-align:center;margin-top:8px;font-size:14px}
-#langSwitch{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}#langSwitch button{background:#ffffff22;color:#fff;padding:7px 12px;font-size:14px;border:1px solid #ffffff55}#langSwitch button.langActive{background:#f2c14e;color:#241d16;border-color:#f2c14e}
+#langSwitch{width:auto;margin:0;padding:8px 10px;border-radius:10px;background:#ffffff22;color:#fff;border:1px solid #ffffff55;font-size:14px;font-weight:700;cursor:pointer}#langSwitch option{color:#241d16}
 @media(max-width:640px){h1{font-size:23px}button{flex:1}.wrap{padding:10px}.itemRow{grid-template-columns:1fr 80px auto}}
 </style>
 </head>
 <body>
-<header><div class="wrap" style="padding:0">
-<h1 id="shopName">محل الخياطة</h1>
-<div class="sub"><span id="shopPhone"></span> · <span class="badge">نموذج تجريبي — بيانات تجريبية</span></div>
-<div id="langSwitch"><button data-lang="ar" onclick="setLang('ar')">العربية</button><button data-lang="en" onclick="setLang('en')">English</button><button data-lang="hi" onclick="setLang('hi')">हिन्दी</button><button data-lang="ur" onclick="setLang('ur')">اردو</button></div>
+<header><div class="wrap" style="padding:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+<div><h1 id="shopName">محل الخياطة</h1>
+<div class="sub"><span id="shopPhone"></span> · <span class="badge">نموذج تجريبي — بيانات تجريبية</span></div></div>
+<select id="langSwitch" onchange="setLang(this.value)" aria-label="اللغة"><option value="ar">🌐 العربية</option><option value="en">🌐 English</option><option value="hi">🌐 हिन्दी</option><option value="ur">🌐 اردو</option></select>
 </div></header>
 
 <main class="wrap">
@@ -115,6 +115,11 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <p class="muted">المدير يحدد أسماء القياس التي تظهر عند إضافة عميل.</p>
 <div id="measureNames"></div>
 <div class="row"><input id="newMeasure" placeholder="مثال: الرقبة" style="flex:1"><button onclick="addMeasure()">إضافة قياس</button></div>
+</div>
+
+<div class="card">
+<h2>الكشف اليومي</h2>
+<div id="daily"></div>
 </div>
 
 <div class="card">
@@ -198,7 +203,7 @@ function renderAll(){
  document.getElementById('setShop').value=db.shop.name;
  document.getElementById('setPhone').value=db.shop.phone;
  document.getElementById('setPrintCopies').value=printCopies();
- renderMeasureFields();renderCustomers();renderProducts();renderMeasureNames();renderMonthly();renderRecent();calcOp();
+ renderMeasureFields();renderCustomers();renderProducts();renderMeasureNames();renderDaily();renderMonthly();renderRecent();calcOp();
 }
 function renderMeasureFields(){
  document.getElementById('measureFields').innerHTML=db.measures.map(m=>`<div><label>${esc(m)}</label><input data-measure="${esc(m)}" placeholder="${esc(m)}"></div>`).join('');
@@ -286,6 +291,28 @@ function deleteProduct(i){if(confirm('حذف المنتج؟')){db.products.splic
 function renderMeasureNames(){document.getElementById('measureNames').innerHTML=db.measures.map((m,i)=>`<div class="row"><b style="flex:1">${esc(m)}</b><button class="small warn" onclick="deleteMeasure(${i})">حذف</button></div>`).join('')}
 function addMeasure(){const v=document.getElementById('newMeasure').value.trim();if(!v)return;db.measures.push(v);save()}
 function deleteMeasure(i){if(confirm('حذف اسم القياس؟')){db.measures.splice(i,1);save()}}
+function dayKey(v){const d=new Date(v);if(isNaN(d))return '';const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function renderDaily(){
+ const sel=document.getElementById('daySel');
+ const day=(sel&&sel.value)||dayKey(new Date());
+ let prodCount=0,prodTotal=0,payCount=0,payTotal=0;
+ db.operations.forEach(o=>{
+  if(dayKey(o.date)===day){
+   prodCount+=o.items?o.items.reduce((s,i)=>s+Number(i.qty||0),0):Number(o.qty||0);
+   prodTotal+=Number(o.total||0);
+  }
+  const pays=Array.isArray(o.payments)&&o.payments.length?o.payments:(o.paid>0?[{amount:o.paid,date:o.date}]:[]);
+  pays.forEach(x=>{if(dayKey(x.date)===day){payCount++;payTotal+=Number(x.amount||0)}});
+ });
+ document.getElementById('daily').innerHTML=`<label>اختر اليوم</label>
+ <input id="daySel" type="date" value="${day}" onchange="renderDaily()">
+ <h3>منتجات دخلت في اليوم</h3>
+ <table><tr><th>عدد المنتجات</th><th>إجمالي فلوس المنتجات</th></tr>
+ <tr><td>${prodCount}</td><td>${money(prodTotal)} د.ك</td></tr></table>
+ <h3>فلوس دخلت فعلاً</h3>
+ <table><tr><th>عدد السدادات</th><th>إجمالي السدادات</th></tr>
+ <tr><td>${payCount}</td><td class="paid">${money(payTotal)} د.ك</td></tr></table>`;
+}
 function renderMonthly(){
  const map={};const ensure=k=>map[k]=map[k]||{total:0,paid:0,count:0};
  db.operations.forEach(o=>{const k=String(o.date).slice(0,7);ensure(k);map[k].total+=o.total;map[k].count++;
@@ -475,6 +502,14 @@ const T={
 "المدير يحدد أسماء القياس التي تظهر عند إضافة عميل":["Manager sets measurement names shown when adding a customer","ग्राहक जोड़ते समय दिखने वाले नाप नाम प्रबंधक तय करता है","گاہک شامل کرتے وقت نظر آنے والے ناپ نام مینیجر مقرر کرتا ہے"],
 "إضافة قياس":["Add measurement","नाप जोड़ें","ناپ شامل کریں"],
 "مثال: الرقبة":["e.g. Neck","उदा. गर्दन","مثال: گردن"],
+"الكشف اليومي":["Daily report","दैनिक रिपोर्ट","روزانہ رپورٹ"],
+"اختر اليوم":["Choose day","दिन चुनें","دن منتخب کریں"],
+"منتجات دخلت في اليوم":["Products entered that day","उस दिन आए उत्पाद","اس دن آنے والی پروڈکٹس"],
+"عدد المنتجات":["Products count","उत्पादों की संख्या","پروڈکٹس کی تعداد"],
+"إجمالي فلوس المنتجات":["Total products value","उत्पादों का कुल मूल्य","پروڈکٹس کی کل رقم"],
+"فلوس دخلت فعلاً":["Money actually received","वास्तव में मिली राशि","اصل میں موصول رقم"],
+"عدد السدادات":["Payments count","भुगतानों की संख्या","ادائیگیوں کی تعداد"],
+"إجمالي السدادات":["Total payments","कुल भुगतान","کل ادائیگیاں"],
 "الإيراد الشهري":["Monthly revenue","मासिक आय","ماہانہ آمدنی"],
 "اختر الشهر":["Choose month","महीना चुनें","مہینہ منتخب کریں"],
 "الإيراد":["Revenue","आय","آمدنی"],
@@ -547,7 +582,7 @@ function apply(){
  document.documentElement.lang=lang;
  document.documentElement.dir=(lang==='ar'||lang==='ur')?'rtl':'ltr';
  document.title=tr('مدير محل الخياطة — نموذج تجريبي');
- document.querySelectorAll('#langSwitch button').forEach(b=>b.classList.toggle('langActive',b.dataset.lang===lang));
+ const ls=document.getElementById('langSwitch');if(ls)ls.value=lang;
  if(obs)obs.disconnect();
  translateNode(document.body);
  if(obs)obs.observe(document.body,{childList:true,subtree:true,characterData:true});
