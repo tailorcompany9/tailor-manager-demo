@@ -73,6 +73,8 @@ td{font-size:16px}
 @media(max-width:640px){.schedStat b{font-size:27px}.schedStat span{font-size:11.5px}.schedSummary{padding:14px 10px 16px}}
 .opTitle{font-size:19px;font-weight:900;color:var(--ink)}
 .opCard{border-inline-start:5px solid var(--gold)}
+.opCard.readyCard{border-inline-start:5px solid #1d9e57;background:linear-gradient(180deg,#eafaf0,#fff 55%)}
+.readyBadge{background:#1d9e57;color:#fff;border-radius:99px;padding:3px 14px;font-size:13px;font-weight:900}
 #operation.flaggedPage{background:#f6c1c1;border:2px solid var(--red);border-radius:24px;padding:6px 14px;margin-top:12px}
 #operation.flaggedPage .card{background:#ffe4e4;border-color:#d92d20}
 .customer{cursor:pointer;transition:transform .12s,border-color .12s,box-shadow .12s;margin:0}
@@ -407,8 +409,9 @@ function showHistory(phone){
 function measureLabel(o){const parts=[];if(o.measureBook)parts.push('دفتر '+o.measureBook);if(o.measureNo)parts.push('رقم '+o.measureNo);return parts.join(' — ')}
 function opCard(o,src){
  const payId='pay-'+src+'-'+o.id;
- return `<div class="card opCard">
- <div class="opTitle">${o.items?o.items.map(i=>esc(i.product)+' × '+i.qty).join(' + '):esc(o.product)+' × '+o.qty}</div>
+ return `<div class="card opCard${o.ready?' readyCard':''}">
+ <div class="row"><div class="opTitle">${o.items?o.items.map(i=>esc(i.product)+' × '+i.qty).join(' + '):esc(o.product)+' × '+o.qty}</div><span class="spacer"></span>${o.ready?'<span class="readyBadge">✅ جاهز</span>':''}</div>
+ ${o.ready&&o.readyAt?`<div class="muted">تاريخ التعليم كجاهز: <b>${fmtDateTime(o.readyAt)}</b></div>`:''}
  <div class="stats"><div class="stat stTotal"><span>الإجمالي</span><b>${money(o.total)}</b></div><div class="stat stPaid"><span>مدفوع</span><b>${money(o.paid)}</b></div><div class="stat stRemain${o.total-o.paid<=0?' zero':''}"><span>المتبقي</span><b>${money(o.total-o.paid)}</b></div></div>
  <div class="muted">📅 تاريخ تسجيل العملية: <b>${fmtDateTime(o.date)}</b></div>
  <div class="payments"><b>الدفعات المسجلة</b>${(o.payments&&o.payments.length)?o.payments.map((x,i)=>`<div class="paymentLine"><span>دفعة ${i+1}: <b class="paid">${money(x.amount)} د.ك</b></span><span class="muted">📅 ${fmtDateTime(x.date)}</span></div>`).join(''):'<div class="muted">لا توجد دفعات مسجلة</div>'}</div>
@@ -417,7 +420,7 @@ function opCard(o,src){
  ${o.fitting?`<div class="muted">موعد البروفة: ${esc(o.fitting)}</div>`:''}
  ${o.delivery?`<div class="muted">موعد الاستلام: ${esc(o.delivery)}</div>`:''}
  ${o.notes?`<div class="payments">📝 <b>ملاحظات العملية:</b> ${esc(o.notes)}</div>`:''}
- <div class="row" style="margin:10px 0"><button class="alt small" onclick="openEditOp(${o.id},'${src}')">✏️ تعديل العملية</button><button class="small" onclick="printMeasurement(${o.id})">🖨️ طباعة القياس</button><button class="small" onclick="printInvoice(${o.id})">🧾 طباعة الفاتورة</button><button class="wa small" onclick="sendWa(${o.id},'fitting')">واتساب: البروفة جاهزة</button><button class="wa small" onclick="sendWa(${o.id},'pickup')">واتساب: الطلب جاهز للاستلام</button><button class="alt small" onclick="openWaModal(${o.id})">واتساب: رسالة يدوية</button><button class="warn small" onclick="deleteOp(${o.id},'${src}')">🗑️ حذف العملية</button></div>
+ <div class="row" style="margin:10px 0"><button class="${o.ready?'alt':'wa'} small" onclick="toggleReady(${o.id},'${src}')">${o.ready?'↩️ إلغاء تعليم الجاهز':'✅ تعليم كجاهز'}</button><button class="alt small" onclick="openEditOp(${o.id},'${src}')">✏️ تعديل العملية</button><button class="small" onclick="printMeasurement(${o.id})">🖨️ طباعة القياس</button><button class="small" onclick="printInvoice(${o.id})">🧾 طباعة الفاتورة</button><button class="wa small" onclick="sendWa(${o.id},'fitting')">واتساب: البروفة جاهزة</button><button class="wa small" onclick="sendWa(${o.id},'pickup')">واتساب: الطلب جاهز للاستلام</button><button class="alt small" onclick="openWaModal(${o.id})">واتساب: رسالة يدوية</button><button class="warn small" onclick="deleteOp(${o.id},'${src}')">🗑️ حذف العملية</button></div>
  ${o.total-o.paid>0?`<div class="row"><input id="${payId}" type="number" min="0" step="0.001" placeholder="مبلغ الدفعة" style="flex:1"><button class="small" onclick="payOp(${o.id},'${src}')">تسجيل دفعة</button></div>`:'<p class="paid">مدفوعة بالكامل ✅</p>'}
  </div>`;
 }
@@ -627,6 +630,13 @@ function saveCustomerInfo(oldPhone){
  }
  save();showHistory(phone);alert('تم حفظ بيانات العميل');
 }
+function toggleReady(id,src){
+ const o=db.operations.find(x=>x.id===id);if(!o)return;
+ o.ready=!o.ready;o.readyAt=o.ready?new Date().toISOString():null;
+ save();
+ if(src==='sched')renderSchedule();else showHistory(o.phone);
+ alert(o.ready?'تم تعليم العملية كجاهزة':'تم إلغاء تعليم الجاهز');
+}
 function deleteOp(id,src){
  const o=db.operations.find(x=>x.id===id);if(!o)return;
  if(!confirm('هل أنت متأكد من حذف هذه العملية؟'))return;
@@ -803,6 +813,12 @@ const T={
 "طباعة الفاتورة":["Print invoice","बिल छापें","بل چھاپیں"],
 "واتساب: البروفة جاهزة":["WhatsApp: fitting ready","WhatsApp: फिटिंग तैयार","WhatsApp: فٹنگ تیار"],
 "واتساب: الطلب جاهز للاستلام":["WhatsApp: pickup ready","WhatsApp: डिलीवरी तैयार","WhatsApp: وصولی تیار"],
+"✅ جاهز":["✅ Ready","✅ तैयार","✅ تیار"],
+"✅ تعليم كجاهز":["✅ Mark as ready","✅ तैयार चिह्नित करें","✅ تیار نشان لگائیں"],
+"↩️ إلغاء تعليم الجاهز":["↩️ Unmark ready","↩️ तैयार हटाएं","↩️ تیار نشان ہٹائیں"],
+"تاريخ التعليم كجاهز:":["Marked ready on:","तैयार चिह्नित तिथि:","تیار نشان کی تاریخ:"],
+"تم تعليم العملية كجاهزة":["Operation marked as ready","ऑर्डर तैयार चिह्नित हुआ","آرڈر تیار نشان زد ہوا"],
+"تم إلغاء تعليم الجاهز":["Ready mark removed","तैयार निशान हटाया गया","تیار نشان ہٹا دیا گیا"],
 "واتساب: رسالة يدوية":["WhatsApp: manual message","WhatsApp: अपना संदेश","WhatsApp: اپنا پیغام"],
 "مبلغ الدفعة":["Payment amount","भुगतान राशि","ادائیگی کی رقم"],
 "مدفوعة بالكامل":["Fully paid","पूरा भुगतान हो गया","مکمل ادا شدہ"],
