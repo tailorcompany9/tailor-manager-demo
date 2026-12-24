@@ -5,44 +5,90 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مدير محل الخياطة — نموذج تجريبي</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f6f1e7;color:#241d16}
-header{background:#173f35;color:#fff;padding:18px}.wrap{max-width:1100px;margin:auto;padding:16px}
-h1{margin:0;font-size:28px}.sub{opacity:.85;margin-top:5px}.badge{display:inline-block;background:#f2c14e;color:#241d16;border-radius:99px;padding:3px 10px;font-weight:700;font-size:13px}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}button{border:0;border-radius:12px;padding:12px 16px;background:#173f35;color:#fff;font-weight:700;cursor:pointer;font-size:16px}
-button.alt{background:#e7dcc8;color:#241d16}nav button{background:#e7dcc8;color:#241d16}nav button.activeTab{background:#173f35;color:#fff}button.warn{background:#a63d2f}button.small{padding:8px 11px;font-size:14px}button.wa{background:#1faa55}
-.card{background:#fff;border:1px solid #e2d5bd;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 3px 14px #0001}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #cbbfa7;border-radius:12px;font-size:16px;background:#fff;margin:5px 0 12px}
-label{font-weight:700}.muted{color:#756a5c}.money{font-size:22px;font-weight:800}.paid{color:#177245}.remain{color:#b42318}
-table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #eee;text-align:right}
-.hidden{display:none!important}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.spacer{flex:1}
-#operation.flaggedPage{background:#f3b8b8;border:2px solid #b42318;border-radius:20px;padding:6px 14px;margin-top:12px}
-#operation.flaggedPage .card{background:#ffe1e1;border-color:#d92d20}
-.customer{cursor:pointer}.customer:hover{border-color:#173f35}
-.customer.flaggedCard{background:#ffe1e1;border:2px solid #d92d20}.customer.flaggedCard:hover{border-color:#b42318}.pill{background:#eef5f1;border-radius:99px;padding:3px 9px;font-size:13px}
-.modalOverlay{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:18px;z-index:50}
-.modal{background:#fff;border-radius:18px;padding:18px;max-width:760px;width:100%;margin:auto;box-shadow:0 10px 40px #0005}
+*{box-sizing:border-box}
+:root{--ink:#1e1a13;--muted:#7a7163;--emerald:#0f3d31;--emerald2:#14532d;--gold:#c39a3f;--goldSoft:#f3e7c8;--ivory:#f7f3ea;--line:#e6dcc6;--green:#177245;--red:#b42318}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#f4efe2,#faf7ef 320px);color:var(--ink);line-height:1.55}
+header{background:radial-gradient(900px 300px at 85% -60px,#1d5c48,transparent),linear-gradient(135deg,#0b2e25,#124636);color:#fff;padding:26px 18px 22px;border-bottom:3px solid var(--gold)}
+.wrap{max-width:1060px;margin:auto;padding:18px 16px 40px}
+h1{margin:0;font-size:30px;font-weight:800;letter-spacing:.2px}
+h2{font-size:21px;margin:0 0 14px;padding-inline-start:12px;border-inline-start:4px solid var(--gold);line-height:1.3}
+h3{font-size:17px;margin:18px 0 10px;color:var(--emerald)}
+.sub{opacity:.92;margin-top:7px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.badge{display:inline-block;background:linear-gradient(180deg,#e8c96a,#d9b34c);color:#2a2110;border-radius:99px;padding:3px 12px;font-weight:800;font-size:12.5px;box-shadow:0 2px 8px #0003}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0;padding:6px;background:#fff;border:1px solid var(--line);border-radius:99px;box-shadow:0 6px 22px #3a2f1414;position:sticky;top:10px;z-index:20}
+button{border:1px solid transparent;border-radius:99px;padding:11px 20px;background:linear-gradient(180deg,#175c46,var(--emerald));color:#fff;font-weight:800;cursor:pointer;font-size:15.5px;font-family:inherit;box-shadow:0 4px 14px #0f3d3133;transition:transform .12s,box-shadow .12s,background .12s}
+button:hover{transform:translateY(-1px);box-shadow:0 7px 18px #0f3d3140}
+button:active{transform:scale(.98)}
+button.alt{background:#fff;color:var(--emerald);border-color:#d8cba9;box-shadow:none}
+button.alt:hover{background:var(--ivory)}
+nav button{flex:1;background:transparent;color:#5c5344;box-shadow:none;padding:11px 10px}
+nav button:hover{background:var(--ivory);transform:none;box-shadow:none}
+nav button.activeTab{background:linear-gradient(180deg,#175c46,var(--emerald));color:#fff;box-shadow:0 4px 14px #0f3d3140}
+button.warn{background:#fdf0ef;color:var(--red);border-color:#f0c4c0;box-shadow:none}
+button.warn:hover{background:#fbe3e1}
+button.small{padding:8px 14px;font-size:13.5px}
+button.wa{background:linear-gradient(180deg,#23b45e,#178a45);box-shadow:0 4px 12px #178a4533}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 8px 28px #3a2f140f}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid #ddd0b2;border-radius:14px;font-size:16px;background:#fdfbf6;margin:5px 0 12px;font-family:inherit;color:var(--ink);transition:border-color .12s,box-shadow .12s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px #c39a3f26;background:#fff}
+#search{font-size:18px;padding:15px 18px;border-radius:99px;border-color:#cdbd94;box-shadow:inset 0 2px 6px #3a2f140d}
+label{font-weight:800;font-size:13.5px;color:#5c5344}
+.muted{color:var(--muted)}
+.money{font-size:22px;font-weight:800}
+.paid{color:var(--green);font-weight:800}
+.remain{color:var(--red);font-weight:800}
+table{width:100%;border-collapse:collapse;overflow:hidden}
+th,td{padding:11px 10px;border-bottom:1px solid #f0e8d4;text-align:right}
+th{background:#f3edda;color:var(--emerald);font-size:13.5px}
+td{font-size:16px}
+.hidden{display:none!important}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.spacer{flex:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.stat{border-radius:16px;padding:12px 14px;text-align:center;border:1px solid transparent}
+.stat span{display:block;font-size:12.5px;font-weight:800;color:#6d6353;margin-bottom:2px}
+.stat b{font-size:21px;font-weight:900;letter-spacing:.3px}
+.stTotal{background:#eef4ef;border-color:#cfe0d4}.stTotal b{color:var(--emerald)}
+.stPaid{background:#e9f6ee;border-color:#bfe6cd}.stPaid b{color:var(--green)}
+.stRemain{background:#fdf0ef;border-color:#f3cdc9}.stRemain b{color:var(--red)}
+.opTitle{font-size:19px;font-weight:900;color:var(--ink)}
+.opCard{border-inline-start:5px solid var(--gold)}
+#operation.flaggedPage{background:#f6c1c1;border:2px solid var(--red);border-radius:24px;padding:6px 14px;margin-top:12px}
+#operation.flaggedPage .card{background:#ffe4e4;border-color:#d92d20}
+.customer{cursor:pointer;transition:transform .12s,border-color .12s,box-shadow .12s;margin:0}
+.customer:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 12px 30px #3a2f141c}
+.customer h3{margin:0 0 4px;font-size:20px;color:var(--ink)}
+.customer.flaggedCard{background:#ffe1e1;border:2px solid #d92d20}
+.customer.flaggedCard:hover{border-color:var(--red)}
+.pill{background:var(--goldSoft);color:#6b5518;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:800}
+.modalOverlay{position:fixed;inset:0;background:#14231cd9;backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:18px;z-index:50}
+.modal{background:#fff;border-radius:24px;padding:22px;max-width:760px;width:100%;margin:auto;box-shadow:0 24px 60px #0007;border-top:5px solid var(--gold)}
 .itemRow{display:grid;grid-template-columns:2fr 1fr auto;gap:8px;align-items:end}
-.payments{margin:10px 0;padding:10px 12px;background:#f6f1e7;border-radius:12px}.paymentLine{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #d8cbb2}.paymentLine:last-child{border-bottom:0}
+.payments{margin:10px 0;padding:12px 14px;background:var(--ivory);border:1px solid #eee2c8;border-radius:16px}
+.paymentLine{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #ddcfae}
+.paymentLine:last-child{border-bottom:0}
 #printArea{display:none}
 @media print{body>*{display:none!important}#printArea{display:block!important}}
 @page{size:A4 portrait;margin:8mm}
 .printSheet{height:140mm;overflow:hidden;border-bottom:1px dashed #999;padding-bottom:4mm;page-break-inside:avoid;font-family:Tahoma,Arial,sans-serif;color:#111}
-.printSheet h1{text-align:center;margin:0;font-size:22px}.printSheet h2{margin:8px 0 4px;font-size:16px}
+.printSheet h1{text-align:center;margin:0;font-size:22px}.printSheet h2{margin:8px 0 4px;font-size:16px;border:0;padding:0}
 .printShop{text-align:center;color:#444;margin-bottom:8px;font-size:14px}
-.printSheet table{width:100%;border-collapse:collapse}.printSheet th,.printSheet td{border:1px solid #999;padding:4px 6px;text-align:right;font-size:14px}
+.printSheet table{width:100%;border-collapse:collapse}.printSheet th,.printSheet td{border:1px solid #999;padding:4px 6px;text-align:right;font-size:14px;background:#fff}
 .printInfo{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:15px}
 .printCols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
 .printNotes{border:1px solid #999;padding:6px;margin-top:8px;font-size:14px}
 .printTotals{margin-top:8px;font-size:16px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
 .printTotals div{border:1px solid #999;padding:6px}.printThanks{text-align:center;margin-top:8px;font-size:14px}
 .printFull{font-family:Tahoma,Arial,sans-serif;color:#111}
-.printFull h1{text-align:center;margin:0;font-size:22px}.printFull h2{text-align:center;margin:6px 0;font-size:18px}
-.printFull table{width:100%;border-collapse:collapse}.printFull th,.printFull td{border:1px solid #999;padding:5px 6px;text-align:right;font-size:13px;vertical-align:top}
+.printFull h1{text-align:center;margin:0;font-size:22px}.printFull h2{text-align:center;margin:6px 0;font-size:18px;border:0;padding:0}
+.printFull table{width:100%;border-collapse:collapse}.printFull th,.printFull td{border:1px solid #999;padding:5px 6px;text-align:right;font-size:13px;vertical-align:top;background:#fff}
 .printFull thead{display:table-header-group}.printFull tr{page-break-inside:avoid}
-#langSwitch{width:auto;margin:0;padding:8px 10px;border-radius:10px;background:#ffffff22;color:#fff;border:1px solid #ffffff55;font-size:14px;font-weight:700;cursor:pointer}#langSwitch option{color:#241d16}
-.settingsGroup{border:1px solid #e2d5bd;border-radius:14px;padding:14px;margin:12px 0;background:#fbf7ee}.settingsGroup h3{margin:0 0 10px;font-size:17px;color:#173f35}
-@media(max-width:640px){h1{font-size:23px}button{flex:1}.wrap{padding:10px}.itemRow{grid-template-columns:1fr 80px auto}}
+#langSwitch{width:auto;margin:0;padding:9px 14px;border-radius:99px;background:#ffffff1f;color:#fff;border:1px solid #ffffff59;font-size:14px;font-weight:800;cursor:pointer}
+#langSwitch option{color:#241d16}
+.settingsGroup{border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;background:#fdfaf2}
+.settingsGroup h3{margin:0 0 12px;font-size:16.5px}
+@media(max-width:640px){h1{font-size:24px}.wrap{padding:12px 10px 32px}.card{padding:16px}.itemRow{grid-template-columns:1fr 80px auto}.stat b{font-size:17px}.stats{gap:7px}.stat{padding:10px 6px}nav{top:6px}}
 </style>
 </head>
 <body>
@@ -245,7 +291,8 @@ function renderCustomers(){
   return `<div class="card customer${c.blacklisted?' flaggedCard':''}" onclick="showHistory('${esc(c.phone)}')">
    <h3>${esc(c.name)}</h3><div>📞 ${esc(c.phone)}</div>
    <div class="muted">${c.measureNo?'رقم القياس: '+esc(c.measureNo):'القياسات مسجلة بالتفصيل'}</div>
-   <div class="row"><span class="pill">${ops.length} عملية</span><span class="paid">مدفوع ${money(paid)}</span><span class="remain">المتبقي ${money(rem)}</span></div>
+   <div class="row" style="margin-top:8px"><span class="pill">${ops.length} عملية</span></div>
+   <div class="stats" style="grid-template-columns:1fr 1fr"><div class="stat stPaid"><span>مدفوع</span><b>${money(paid)}</b></div><div class="stat stRemain"><span>المتبقي</span><b>${money(rem)}</b></div></div>
    <p class="muted">اختر لعرض سجل العميل الكامل</p></div>`}).join(''):'<p>لا يوجد عميل مطابق</p>';
 }
 function showHistory(phone){
@@ -269,9 +316,9 @@ function showHistory(phone){
 }
 function opCard(o,src){
  const payId='pay-'+src+'-'+o.id;
- return `<div class="card">
- <div class="row"><b>${o.items?o.items.map(i=>esc(i.product)+' × '+i.qty).join(' + '):esc(o.product)+' × '+o.qty}</b><span class="spacer"></span>
- <span>الإجمالي ${money(o.total)}</span><span class="paid">مدفوع ${money(o.paid)}</span><span class="remain">المتبقي ${money(o.total-o.paid)}</span></div>
+ return `<div class="card opCard">
+ <div class="opTitle">${o.items?o.items.map(i=>esc(i.product)+' × '+i.qty).join(' + '):esc(o.product)+' × '+o.qty}</div>
+ <div class="stats"><div class="stat stTotal"><span>الإجمالي</span><b>${money(o.total)}</b></div><div class="stat stPaid"><span>مدفوع</span><b>${money(o.paid)}</b></div><div class="stat stRemain"><span>المتبقي</span><b>${money(o.total-o.paid)}</b></div></div>
  <div class="muted">📅 تاريخ تسجيل العملية: <b>${fmtDateTime(o.date)}</b></div>
  <div class="payments"><b>الدفعات المسجلة</b>${(o.payments&&o.payments.length)?o.payments.map((x,i)=>`<div class="paymentLine"><span>دفعة ${i+1}: <b class="paid">${money(x.amount)} د.ك</b></span><span class="muted">📅 ${fmtDateTime(x.date)}</span></div>`).join(''):'<div class="muted">لا توجد دفعات مسجلة</div>'}</div>
  ${o.invoice?`<div class="muted">رقم الفاتورة: ${esc(o.invoice)}</div>`:''}
@@ -360,8 +407,7 @@ function renderSchedule(){
  const totalPieces=list.reduce((s,o)=>s+qtyOf(o),0);
  const fittingCount=list.filter(o=>day?o.fitting===day:!!o.fitting).length;
  const deliveryCount=list.filter(o=>day?o.delivery===day:!!o.delivery).length;
- document.getElementById('scheduleSummary').innerHTML=`<table><tr><th>إجمالي عدد القطع</th><th>عدد مواعيد البروفة</th><th>عدد مواعيد الاستلام</th></tr>
- <tr><td><b>${totalPieces}</b></td><td>${fittingCount}</td><td>${deliveryCount}</td></tr></table>`;
+ document.getElementById('scheduleSummary').innerHTML=`<div class="stats"><div class="stat stTotal"><span>إجمالي عدد القطع</span><b>${totalPieces}</b></div><div class="stat stPaid"><span>عدد مواعيد البروفة</span><b>${fittingCount}</b></div><div class="stat stRemain"><span>عدد مواعيد الاستلام</span><b>${deliveryCount}</b></div></div>`;
  document.getElementById('scheduleList').innerHTML=list.length?list.map(o=>{
   const c=customerByPhone(o.phone);
   const types=[(day?o.fitting===day:!!o.fitting)?'موعد بروفة':'',(day?o.delivery===day:!!o.delivery)?'موعد استلام':''].filter(Boolean).join(' + ');
