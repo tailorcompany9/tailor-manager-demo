@@ -76,6 +76,17 @@ td{font-size:16px}
 .opCard.readyCard{background:#c9f2d6;border:2px solid #1d9e57;border-inline-start:6px solid #128a47}
 .opCard.readyCard .payments{background:#e6f9ec;border-color:#8fd8ab}
 .readyBadge{background:#1d9e57;color:#fff;border-radius:99px;padding:3px 14px;font-size:13px;font-weight:900}
+.opDates{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.opDate{border-radius:16px;padding:12px 16px;text-align:center;border:2px solid transparent}
+.opDate span{display:block;font-size:13px;font-weight:900;margin-bottom:3px}
+.opDate b{font-size:21px;font-weight:900;letter-spacing:.4px}
+.opDate.fit{background:color-mix(in srgb,var(--gold) 16%,#fff);border-color:var(--gold)}
+.opDate.fit span{color:#8a6a14}.opDate.fit b{color:#6d5205}
+.opDate.del{background:color-mix(in srgb,var(--emerald) 12%,#fff);border-color:var(--emerald)}
+.opDate.del span{color:var(--emerald)}.opDate.del b{color:var(--emerald)}
+.opDate.meas{background:#fdf6e3;border-color:color-mix(in srgb,var(--gold) 65%,#fff);border-style:dashed}
+.opDate.meas span{color:#8a6a14}.opDate.meas b{color:var(--ink)}
+.opCard.readyCard .opDate.fit{background:#fff8e1}.opCard.readyCard .opDate.del{background:#e6f9ec}.opCard.readyCard .opDate.meas{background:#fffdf4}
 #operation.flaggedPage{background:#f6c1c1;border:2px solid var(--red);border-radius:24px;padding:6px 14px;margin-top:12px}
 #operation.flaggedPage .card{background:#ffe4e4;border-color:#d92d20}
 .customer{cursor:pointer;transition:transform .12s,border-color .12s,box-shadow .12s;margin:0}
@@ -425,9 +436,7 @@ function opCard(o,src){
  <div class="muted">📅 تاريخ تسجيل العملية: <b>${fmtDateTime(o.date)}</b></div>
  <div class="payments"><b>الدفعات المسجلة</b>${(o.payments&&o.payments.length)?o.payments.map((x,i)=>`<div class="paymentLine"><span>دفعة ${i+1}: <b class="paid">${money(x.amount)} د.ك</b></span><span class="muted">📅 ${fmtDateTime(x.date)}</span></div>`).join(''):'<div class="muted">لا توجد دفعات مسجلة</div>'}</div>
  ${o.invoice?`<div class="muted">رقم الفاتورة: ${esc(o.invoice)}</div>`:''}
- ${measureLabel(o)?`<div class="muted">رقم القياس: ${esc(measureLabel(o))}</div>`:''}
- ${o.fitting?`<div class="muted">موعد البروفة: ${esc(o.fitting)}</div>`:''}
- ${o.delivery?`<div class="muted">موعد الاستلام: ${esc(o.delivery)}</div>`:''}
+ ${(o.fitting||o.delivery||measureLabel(o))?`<div class="opDates">${o.fitting?`<div class="opDate fit"><span>📐 موعد البروفة</span><b>${esc(o.fitting)}</b></div>`:''}${o.delivery?`<div class="opDate del"><span>📦 موعد الاستلام</span><b>${esc(o.delivery)}</b></div>`:''}${measureLabel(o)?`<div class="opDate meas"><span>📏 رقم القياس</span><b>${esc(measureLabel(o))}</b></div>`:''}</div>`:''}
  ${o.notes?`<div class="payments">📝 <b>ملاحظات العملية:</b> ${esc(o.notes)}</div>`:''}
  <div class="row" style="margin:10px 0"><button class="${o.ready?'alt':'wa'} small" onclick="toggleReady(${o.id},'${src}')">${o.ready?'↩️ إلغاء تعليم الجاهز':'✅ تعليم كجاهز'}</button><button class="alt small" onclick="openEditOp(${o.id},'${src}')">✏️ تعديل العملية</button><button class="small" onclick="printMeasurement(${o.id})">🖨️ طباعة القياس</button><button class="small" onclick="printInvoice(${o.id})">🧾 طباعة الفاتورة</button><button class="wa small" onclick="sendWa(${o.id},'fitting')">واتساب: البروفة جاهزة</button><button class="wa small" onclick="sendWa(${o.id},'pickup')">واتساب: الطلب جاهز للاستلام</button><button class="alt small" onclick="openWaModal(${o.id})">واتساب: رسالة يدوية</button><button class="warn small" onclick="deleteOp(${o.id},'${src}')">🗑️ حذف العملية</button></div>
  ${o.total-o.paid>0?`<div class="row"><input id="${payId}" type="number" min="0" step="0.001" placeholder="مبلغ الدفعة" style="flex:1"><button class="small" onclick="payOp(${o.id},'${src}')">تسجيل دفعة</button></div>`:'<p class="paid">مدفوعة بالكامل ✅</p>'}
@@ -701,7 +710,7 @@ function printMeasurement(id){
  <div><b>تاريخ الاستلام:</b> ${esc(o.delivery||'—')}</div>
  </div>
  <div class="printCols"><div><h2>المنتجات</h2><table><tr><th>المنتج</th><th>العدد</th></tr>${products}</table></div>
- <div><h2>القياسات</h2>${measureLabel(o)?`<div style="margin:4px 0 8px"><b>الدفتر / رقم القياس:</b> ${esc(measureLabel(o))}</div>`:''}<table><tr><th>القياس</th><th>المقاس</th></tr>${measures}</table></div></div>
+ <div><h2>القياسات</h2><div style="margin:4px 0 8px;font-size:17px"><b>الدفتر / رقم القياس:</b> <b>${esc(measureLabel(o)||measureLabel(c)||'—')}</b></div><table><tr><th>القياس</th><th>المقاس</th></tr>${measures}</table></div></div>
  ${o.notes?`<div class="printNotes" style="border:2px solid #333"><b>📝 ملاحظات العملية:</b> ${esc(o.notes)}</div>`:''}
  ${c.measureNotes?`<div class="printNotes"><b>ملاحظات القياس:</b> ${esc(c.measureNotes)}</div>`:''}
  </div>`;
@@ -848,6 +857,7 @@ const T={
 "إضافة منتج آخر":["Add another product","एक और उत्पाद जोड़ें","ایک اور پروڈکٹ شامل کریں"],
 "رقم الفاتورة (اختياري)":["Invoice no. (optional)","बिल नंबर (वैकल्पिक)","بل نمبر (اختیاری)"],
 "موعد البروفة":["Fitting date","फिटिंग तारीख","فٹنگ تاریخ"],
+"موعد الاستلام":["Delivery date","डिलीवरी तारीख","وصولی تاریخ"],
 "تاريخ الاستلام":["Pickup date","डिलीवरी तारीख","وصولی تاریخ"],
 "ملاحظات العملية (اختياري)":["Operation notes (optional)","ऑर्डर नोट्स (वैकल्पिक)","آرڈر نوٹس (اختیاری)"],
 "أدخل ملاحظة متعلقة بالعملية":["Write a note for this operation","ऑर्डर के लिए नोट लिखें","آرڈر کے لیے نوٹ لکھیں"],
