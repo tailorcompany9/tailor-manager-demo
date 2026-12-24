@@ -80,7 +80,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <section id="schedule" class="hidden">
 <div class="card">
 <h2>مواعيد البروفة والاستلام</h2>
-<label>التاريخ</label><input id="scheduleDay" type="date" onchange="renderSchedule()">
+<label>التاريخ (اختياري)</label><div class="row"><input id="scheduleDay" type="date" onchange="renderSchedule()" style="flex:1"><button class="alt" onclick="document.getElementById('scheduleDay').value='';renderSchedule()">إظهار الكل</button></div>
 <div id="scheduleSummary" style="margin-top:12px"></div>
 <div id="scheduleList" style="margin-top:12px"></div>
 </div>
@@ -350,20 +350,19 @@ function addOperation(){
 
 function renderSchedule(){
  const input=document.getElementById('scheduleDay');if(!input)return;
- if(!input.value)input.value=dayKey(new Date());
  const day=input.value;
- const list=db.operations.filter(o=>o.fitting===day||o.delivery===day);
+ const list=(day?db.operations.filter(o=>o.fitting===day||o.delivery===day):db.operations.slice()).slice().reverse();
  const qtyOf=o=>o.items?o.items.reduce((s,i)=>s+Number(i.qty||0),0):Number(o.qty||0);
  const totalPieces=list.reduce((s,o)=>s+qtyOf(o),0);
- const fittingCount=list.filter(o=>o.fitting===day).length;
- const deliveryCount=list.filter(o=>o.delivery===day).length;
+ const fittingCount=list.filter(o=>day?o.fitting===day:!!o.fitting).length;
+ const deliveryCount=list.filter(o=>day?o.delivery===day:!!o.delivery).length;
  document.getElementById('scheduleSummary').innerHTML=`<table><tr><th>إجمالي عدد القطع</th><th>عدد مواعيد البروفة</th><th>عدد مواعيد الاستلام</th></tr>
  <tr><td><b>${totalPieces}</b></td><td>${fittingCount}</td><td>${deliveryCount}</td></tr></table>`;
  document.getElementById('scheduleList').innerHTML=list.length?list.map(o=>{
   const c=customerByPhone(o.phone);
-  const types=[o.fitting===day?'موعد بروفة':'',o.delivery===day?'موعد استلام':''].filter(Boolean).join(' + ');
+  const types=[(day?o.fitting===day:!!o.fitting)?'موعد بروفة':'',(day?o.delivery===day:!!o.delivery)?'موعد استلام':''].filter(Boolean).join(' + ');
   return `<div class="row" style="margin-top:14px"><b style="font-size:18px">${esc(c?c.name:o.phone)}</b><span>📞 ${esc(o.phone)}</span><span class="pill">${types}</span><span class="spacer"></span><button class="alt small" onclick="showHistory('${esc(o.phone)}')">عرض ملف العميل</button></div>`+opCard(o,'sched');
- }).join(''):'<p class="muted">لا توجد مواعيد بروفة أو استلام في هذا التاريخ</p>';
+ }).join(''):day?'<p class="muted">لا توجد مواعيد بروفة أو استلام في هذا التاريخ</p>':'<p class="muted">لا توجد عمليات مسجلة</p>';
 }
 function renderRecent(){
  const phone=document.getElementById('opPhone').value.trim();
@@ -542,6 +541,9 @@ const T={
 "العملاء":["Customers","ग्राहक","گاہک"],
 "المواعيد":["Schedule","समय-सारणी","اوقات"],
 "مواعيد البروفة والاستلام":["Fitting & pickup schedule","फिटिंग और डिलीवरी समय-सारणी","فٹنگ اور وصولی کے اوقات"],
+"التاريخ (اختياري)":["Date (optional)","तारीख (वैकल्पिक)","تاریخ (اختیاری)"],
+"إظهار الكل":["Show all","सभी दिखाएं","سب دکھائیں"],
+"لا توجد عمليات مسجلة":["No operations recorded","कोई ऑर्डर दर्ज नहीं","کوئی آرڈر درج نہیں"],
 "موعد بروفة":["Fitting appointment","फिटिंग अपॉइंटमेंट","فٹنگ ملاقات"],
 "موعد استلام":["Pickup appointment","डिलीवरी अपॉइंटमेंट","وصولی ملاقات"],
 "عدد مواعيد البروفة":["Fitting appointments","फिटिंग अपॉइंटमेंट","فٹنگ ملاقاتیں"],
