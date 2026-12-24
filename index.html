@@ -142,7 +142,8 @@ td{font-size:16px}
 #printArea{display:none}
 @media print{body>*{display:none!important}#printArea{display:block!important}}
 @page{size:A4 portrait;margin:8mm}
-.printSheet{height:140mm;overflow:hidden;border-bottom:1px dashed #999;padding-bottom:4mm;page-break-inside:avoid;font-family:Tahoma,Arial,sans-serif;color:#111}
+.printSheet{height:140mm;overflow:hidden;padding-bottom:4mm;page-break-inside:avoid;break-inside:avoid;font-family:Tahoma,Arial,sans-serif;color:#111}
+#printArea>.printSheet:not(:last-child){page-break-after:always;break-after:page}
 .printSheet h1{text-align:center;margin:0;font-size:22px}.printSheet h2{margin:8px 0 4px;font-size:16px;border:0;padding:0}
 .printShop{text-align:center;color:#444;margin-bottom:8px;font-size:14px}
 .printSheet table{width:100%;border-collapse:collapse}.printSheet th,.printSheet td{border:1px solid #999;padding:4px 6px;text-align:start;font-size:14px;background:#fff}
@@ -428,7 +429,7 @@ input[type=color]{height:42px}
 <h3>المواعيد</h3>
 <ul><li>تظهر كل العمليات في صفحة المواعيد مرتبة من الأخيرة إلى الأولى، ويمكن تحديد فترة أكيدة «من تاريخ» و«إلى تاريخ» معاً لتصفية العمليات داخلها.</li><li>يمكن البحث في العمليات برقم الهاتف أو الاسم أو رقم القياس، مع فلتر الفترة في الوقت نفسه.</li><li>ملخص المواعيد وحسابه لا يظهران إلا بعد تحديد فترة أكيدة، ويعرض إجمالي عدد القطع وعدد مواعيد البروفة والاستلام للفترة المحددة، بعناوين وأرقام منظمة في صفوف بمحاذاة واحدة.</li><li>نتائج المواعيد تظهر ببطاقات عمليات كاملة بكل أزرارها.</li><li>«طباعة كشف المواعيد» تطبع الفترة المحددة والبحث الحالي معاً، وفيها عمودا خياط وقصّاص وعمود ملاحظات فارغ للكتابة اليدوية، ومن دون فترة تطبع مواعيد اليوم.</li></ul>
 <h3>الطباعة</h3>
-<ul><li>«طباعة القياس» تطبع في النصف العلوي من ورقة A4: العميل والهاتف وموعد البروفة والاستلام والمنتجات والقياسات والدفتر ورقم القياس وملاحظات العملية والقياس، وبلغة البرنامج المختارة.</li><li>عدد نسخ طباعة القياس والفاتورة وكشف المواعيد يحددها المدير في إعدادات الطباعة بالإدارة، وكل نسخة قياس أو فاتورة في نصف ورقة.</li><li>«طباعة الفاتورة» تطبع فاتورة العميل بالعربية دائماً، دون ملاحظات العملية.</li><li>في هذا النموذج تظهر معاينة طباعة المتصفح، أما البرنامج النهائي المثبت فيمكنه الطباعة مباشرة.</li></ul>
+<ul><li>«طباعة القياس» تطبع في النصف العلوي من ورقة A4: العميل والهاتف وموعد البروفة والاستلام والمنتجات والقياسات والدفتر ورقم القياس وملاحظات العملية والقياس، وبلغة البرنامج المختارة.</li><li>عدد نسخ طباعة القياس والفاتورة وكشف المواعيد يحددها المدير في إعدادات الطباعة بالإدارة، وكل نسخة قياس أو فاتورة في ورقة نصف A4 لوحدها، فلا تُجمع نسختان في ورقة واحدة.</li><li>«طباعة الفاتورة» تطبع فاتورة العميل بالعربية دائماً، دون ملاحظات العملية.</li><li>في هذا النموذج تظهر معاينة طباعة المتصفح، أما البرنامج النهائي المثبت فيمكنه الطباعة مباشرة.</li></ul>
 <h3>واتساب</h3>
 <ul><li>لكل عملية ثلاث رسائل: البروفة جاهزة، الطلب جاهز للاستلام، ورسالة يدوية تُكتب ثم تُرسل.</li><li>يفتح واتساب والرسالة جاهزة لمراجعتها وإرسالها يدوياً.</li></ul>
 <h3>الإدارة</h3>
