@@ -72,6 +72,25 @@ td{font-size:16px}
 .schedListHead::before,.schedListHead::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
 @media(max-width:640px){.schedStat b{font-size:27px}.schedStat span{font-size:11.5px}.schedSummary{padding:14px 10px 16px}}
 .opTitle{font-size:19px;font-weight:900;color:var(--ink)}
+.opCard{padding:16px}
+.opItems{display:grid;gap:6px;flex:1;min-width:0}
+.opItem{display:flex;justify-content:space-between;gap:10px;align-items:baseline;background:color-mix(in srgb,var(--gold) 10%,#fff);border:1px solid color-mix(in srgb,var(--gold) 35%,#fff);border-radius:12px;padding:7px 12px}
+.opItemName{font-size:18px;font-weight:900;overflow-wrap:anywhere;white-space:normal}
+.opItemQty{font-weight:900;color:var(--emerald);white-space:nowrap}
+.opMeta{display:flex;gap:6px 14px;flex-wrap:wrap;color:var(--muted);font-size:13.5px;margin:6px 0}
+.opActions{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px;margin:10px 0}
+.opActions button{padding:9px 8px;font-size:13.5px}
+.opCard .stats{margin:8px 0}.opCard .opDates{margin:8px 0}
+.opCard .payments{margin:7px 0;padding:9px 12px}
+.itemRow select{white-space:normal;text-overflow:clip}
+@media(max-width:640px){
+ .opCard{padding:13px}.opItemName{font-size:17px}
+ .opDates{grid-template-columns:repeat(3,1fr);gap:6px}.opDate{padding:8px 4px;border-radius:12px}.opDate span{font-size:11px}.opDate b{font-size:14px}
+ .opActions{grid-template-columns:1fr 1fr}
+ .itemRow{grid-template-columns:1fr 84px auto}.itemRow>div:first-child{grid-column:1/-1}
+ .itemRow select{font-size:16px}
+}
+
 .opCard{border-inline-start:5px solid var(--gold)}
 .opCard.readyCard{background:#c9f2d6;border:2px solid #1d9e57;border-inline-start:6px solid #128a47}
 .opCard.readyCard .payments{background:#e6f9ec;border-color:#8fd8ab}
@@ -135,7 +154,7 @@ td{font-size:16px}
 input[type=color]{height:52px;padding:5px;cursor:pointer;background:#fff}
 #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:linear-gradient(180deg,color-mix(in srgb,var(--emerald) 82%,#fff),var(--emerald));color:var(--onPrimary);border:1px solid var(--gold);border-radius:99px;padding:12px 22px;font-weight:800;font-size:15px;box-shadow:0 14px 36px #0005;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:200;max-width:min(92vw,560px);text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:640px){h1{font-size:24px}.wrap{padding:12px 10px 32px}.card{padding:16px}.itemRow{grid-template-columns:1fr 80px auto}.stat b{font-size:17px}.stats{gap:7px}.stat{padding:10px 6px}nav{top:6px}}
+@media(max-width:640px){h1{font-size:24px}.wrap{padding:12px 10px 32px}.card{padding:16px}.stat b{font-size:17px}.stats{gap:7px}.stat{padding:10px 6px}nav{top:6px}}
 </style>
 </head>
 <body>
@@ -315,7 +334,7 @@ input[type=color]{height:52px;padding:5px;cursor:pointer;background:#fff}
 <h3>القياسات</h3>
 <ul><li>لكل عميل دفتر ورقم قياس، وقياسات بحسب الخانات التي يحددها المدير في الإدارة، وملاحظات قياس قابلة للحفظ والتعديل.</li><li>لكل عملية أيضاً دفتر ورقم قياس اختياريان خاصان بها، وهما ما يظهر في طباعة القياس وكشف المواعيد.</li></ul>
 <h3>العمليات</h3>
-<ul><li>تُضاف العملية من داخل صفحة العميل فقط، ويمكن أن تضم أكثر من منتج وبكميات مختلفة، ويُحسب الإجمالي تلقائياً.</li><li>يُدخل رقم الفاتورة والدفتر ورقم القياس وموعد البروفة وتاريخ الاستلام والمبلغ المدفوع وملاحظات العملية، ومعظمها اختياري.</li><li>إذا أُضيفت عملية جديدة لنفس العميل وبنفس تاريخ الاستلام، تُدمج تلقائياً في أول عملية بنفس الموعد كأنها عملية واحدة، وتظهر كل إضافة بمنتجاتها ووقتها في قسم «الإضافات على العملية».</li><li>يمكن تعديل أي عملية أو حذفها بعد التأكيد، وتعليمها كجاهزة فتتلون بالكامل بالأخضر.</li><li>بطاقة العملية تعرض الإجمالي والمدفوع والمتبقي بوضوح، والمتبقي صفر يظهر بالأخضر.</li><li>في نافذة العملية توجد خانة للخصم: تبقى كلمة «خصم» مخفية ما دامت الخانة فارغة، فإذا أُدخل مبلغ الخصم ظهرت الكلمة في النافذة وبطاقة العملية والفاتورة المطبوعة، وخُصم المبلغ من الإجمالي والمتبقي تلقائياً.</li></ul>
+<ul><li>تُضاف العملية من داخل صفحة العميل فقط، ويمكن أن تضم أكثر من منتج وبكميات مختلفة، ويُحسب الإجمالي تلقائياً.</li><li>يُدخل رقم الفاتورة والدفتر ورقم القياس وموعد البروفة وتاريخ الاستلام والمبلغ المدفوع وملاحظات العملية، ومعظمها اختياري.</li><li>إذا أُضيفت عملية جديدة لنفس العميل وبنفس تاريخ الاستلام، تُدمج تلقائياً في أول عملية بنفس الموعد كأنها عملية واحدة، وتظهر كل إضافة بمنتجاتها ووقتها في قسم «الإضافات على العملية».</li><li>يمكن تعديل أي عملية أو حذفها بعد التأكيد، وتعليمها كجاهزة فتتلون بالكامل بالأخضر.</li><li>بطاقة العملية مرتبة ومختصرة: اسم كل منتج كامل في سطر مستقل مع عدده، ثم مواعيد البروفة والاستلام ورقم القياس، ثم الإجمالي والمدفوع والمتبقي، ثم الدفعات والأزرار مجمعة بوضوح، والمتبقي صفر يظهر بالأخضر.</li><li>في نافذة العملية توجد خانة للخصم: تبقى كلمة «خصم» مخفية ما دامت الخانة فارغة، فإذا أُدخل مبلغ الخصم ظهرت الكلمة في النافذة وبطاقة العملية والفاتورة المطبوعة، وخُصم المبلغ من الإجمالي والمتبقي تلقائياً.</li></ul>
 <h3>الدفعات</h3>
 <ul><li>سجّل كل دفعة من بطاقة العملية، وتظهر كل دفعة منفصلة بمبلغها وتاريخها ووقتها.</li><li>يُحدّث المدفوع والمتبقي تلقائياً بعد كل دفعة.</li></ul>
 <h3>المواعيد</h3>
@@ -490,17 +509,14 @@ function measureLabel(o){const parts=[];if(o.measureBook)parts.push('دفتر '+
 function opCard(o,src){
  const payId='pay-'+src+'-'+o.id;
  return `<div class="card opCard${o.ready?' readyCard':''}">
- <div class="row"><div class="opTitle">${o.items?o.items.map(i=>esc(i.product)+' × '+i.qty).join(' + '):esc(o.product)+' × '+o.qty}</div><span class="spacer"></span>${o.ready?'<span class="readyBadge">✅ جاهز</span>':''}</div>
- ${o.ready&&o.readyAt?`<div class="muted">تاريخ التعليم كجاهز: <b>${fmtDateTime(o.readyAt)}</b></div>`:''}
+ <div class="row" style="align-items:flex-start"><div class="opItems">${(o.items&&o.items.length?o.items:[{product:o.product,qty:o.qty}]).map(i=>`<div class="opItem"><span class="opItemName">${esc(i.product)}</span><span class="opItemQty">× ${esc(i.qty)}</span></div>`).join('')}</div>${o.ready?'<span class="readyBadge">✅ جاهز</span>':''}</div>
+ ${(o.fitting||o.delivery||measureLabel(o))?`<div class="opDates">${o.fitting?`<div class="opDate fit"><span>📐 موعد البروفة</span><b>${esc(o.fitting)}</b></div>`:''}${o.delivery?`<div class="opDate del"><span>📦 موعد الاستلام</span><b>${esc(o.delivery)}</b></div>`:''}${measureLabel(o)?`<div class="opDate meas"><span>📏 رقم القياس</span><b>${esc(measureLabel(o))}</b></div>`:''}</div>`:''}
  <div class="stats"><div class="stat stTotal"><span>الإجمالي</span><b>${money(o.total)}</b></div><div class="stat stPaid"><span>مدفوع</span><b>${money(o.paid)}</b></div><div class="stat stRemain${o.total-o.paid<=0?' zero':''}"><span>المتبقي</span><b>${money(o.total-o.paid)}</b></div></div>
- ${o.discount>0?`<div class="muted">خصم: <b>-${money(o.discount)} د.ك</b></div>`:''}
- <div class="muted">📅 تاريخ تسجيل العملية: <b>${fmtDateTime(o.date)}</b></div>
+ <div class="opMeta"><span>📅 تاريخ تسجيل العملية: <b>${fmtDateTime(o.date)}</b></span>${o.invoice?`<span>رقم الفاتورة: <b>${esc(o.invoice)}</b></span>`:''}${o.discount>0?`<span>خصم: <b>-${money(o.discount)} د.ك</b></span>`:''}${o.ready&&o.readyAt?`<span>تاريخ التعليم كجاهز: <b>${fmtDateTime(o.readyAt)}</b></span>`:''}</div>
  ${(o.additions&&o.additions.length>1)?`<div class="payments"><b>الإضافات على العملية</b>${o.additions.map((a,i)=>`<div class="paymentLine"><span>إضافة ${i+1}: <b>${(a.items||[]).map(x=>esc(x.product)+' × '+esc(x.qty)).join(' + ')}</b></span><span class="muted">📅 ${fmtDateTime(a.date)}</span></div>`).join('')}</div>`:''}
  <div class="payments"><b>الدفعات المسجلة</b>${(o.payments&&o.payments.length)?o.payments.map((x,i)=>`<div class="paymentLine"><span>دفعة ${i+1}: <b class="paid">${money(x.amount)} د.ك</b></span><span class="muted">📅 ${fmtDateTime(x.date)}</span></div>`).join(''):'<div class="muted">لا توجد دفعات مسجلة</div>'}</div>
- ${o.invoice?`<div class="muted">رقم الفاتورة: ${esc(o.invoice)}</div>`:''}
- ${(o.fitting||o.delivery||measureLabel(o))?`<div class="opDates">${o.fitting?`<div class="opDate fit"><span>📐 موعد البروفة</span><b>${esc(o.fitting)}</b></div>`:''}${o.delivery?`<div class="opDate del"><span>📦 موعد الاستلام</span><b>${esc(o.delivery)}</b></div>`:''}${measureLabel(o)?`<div class="opDate meas"><span>📏 رقم القياس</span><b>${esc(measureLabel(o))}</b></div>`:''}</div>`:''}
  ${o.notes?`<div class="payments">📝 <b>ملاحظات العملية:</b> ${esc(o.notes)}</div>`:''}
- <div class="row" style="margin:10px 0"><button class="${o.ready?'alt':'wa'} small" onclick="toggleReady(${o.id},'${src}')">${o.ready?'↩️ إلغاء تعليم الجاهز':'✅ تعليم كجاهز'}</button><button class="alt small" onclick="openEditOp(${o.id},'${src}')">✏️ تعديل العملية</button><button class="small" onclick="printMeasurement(${o.id})">🖨️ طباعة القياس</button><button class="small" onclick="printInvoice(${o.id})">🧾 طباعة الفاتورة</button><button class="wa small" onclick="sendWa(${o.id},'fitting')">واتساب: البروفة جاهزة</button><button class="wa small" onclick="sendWa(${o.id},'pickup')">واتساب: الطلب جاهز للاستلام</button><button class="alt small" onclick="openWaModal(${o.id})">واتساب: رسالة يدوية</button><button class="warn small" onclick="deleteOp(${o.id},'${src}')">🗑️ حذف العملية</button></div>
+ <div class="opActions"><button class="${o.ready?'alt':'wa'} small" onclick="toggleReady(${o.id},'${src}')">${o.ready?'↩️ إلغاء تعليم الجاهز':'✅ تعليم كجاهز'}</button><button class="alt small" onclick="openEditOp(${o.id},'${src}')">✏️ تعديل العملية</button><button class="small" onclick="printMeasurement(${o.id})">🖨️ طباعة القياس</button><button class="small" onclick="printInvoice(${o.id})">🧾 طباعة الفاتورة</button><button class="wa small" onclick="sendWa(${o.id},'fitting')">واتساب: البروفة جاهزة</button><button class="wa small" onclick="sendWa(${o.id},'pickup')">واتساب: الطلب جاهز للاستلام</button><button class="alt small" onclick="openWaModal(${o.id})">واتساب: رسالة يدوية</button><button class="warn small" onclick="deleteOp(${o.id},'${src}')">🗑️ حذف العملية</button></div>
  ${o.total-o.paid>0?`<div class="row"><input id="${payId}" type="number" min="0" step="0.001" placeholder="مبلغ الدفعة" style="flex:1"><button class="small" onclick="payOp(${o.id},'${src}')">تسجيل دفعة</button></div>`:'<p class="paid">مدفوعة بالكامل ✅</p>'}
  </div>`;
 }
