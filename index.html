@@ -285,7 +285,7 @@ input[type=color]{height:42px}
 <div class="card">
 <h2>مواعيد البروفة والاستلام</h2>
 <label>البحث في العمليات</label><input id="scheduleSearch" placeholder="أدخل رقم الهاتف أو الاسم أو رقم القياس" oninput="renderSchedule()" style="margin-bottom:12px">
-<div class="row"><div style="flex:1"><label>من تاريخ</label><input id="scheduleFrom" type="date" onchange="renderSchedule()"></div><div style="flex:1"><label>إلى تاريخ</label><input id="scheduleTo" type="date" onchange="renderSchedule()"></div></div><div class="row" style="margin-top:8px"><button class="alt" onclick="document.getElementById('scheduleFrom').value='';document.getElementById('scheduleTo').value='';document.getElementById('scheduleSearch').value='';renderSchedule()">مسح الفترة والبحث</button><button onclick="printSchedule()">🖨️ طباعة كشف المواعيد</button></div>
+<div class="row"><div style="flex:1"><label>من تاريخ</label><input id="scheduleFrom" type="date" onchange="renderSchedule()"></div><div style="flex:1"><label>إلى تاريخ</label><input id="scheduleTo" type="date" onchange="renderSchedule()"></div></div><div class="row" style="margin-top:8px"><button class="alt" onclick="document.getElementById('scheduleFrom').value='';document.getElementById('scheduleTo').value='';document.getElementById('scheduleSearch').value='';renderSchedule()">إظهار الكل</button><button onclick="printSchedule()">🖨️ طباعة كشف المواعيد</button></div>
 <div id="scheduleSummary" style="margin-top:12px"></div>
 <div id="scheduleList" style="margin-top:12px"></div>
 </div>
@@ -426,7 +426,7 @@ input[type=color]{height:42px}
 <h3>الدفعات</h3>
 <ul><li>سجّل كل دفعة من بطاقة العملية، وتظهر كل دفعة منفصلة بمبلغها وتاريخها ووقتها، ولا يقبل البرنامج دفعة أكبر من المتبقي.</li><li>يُحدّث المدفوع والمتبقي تلقائياً بعد كل دفعة.</li><li>عند تعديل العملية تظهر كل دفعة منفصلة بمبلغها وتاريخها ووقتها، ويمكن تعديل كل دفعة على حدة أو حذفها أو إضافة دفعة جديدة، ويُعاد حساب المدفوع والمتبقي تلقائياً عند الحفظ.</li></ul>
 <h3>المواعيد</h3>
-<ul><li>لا تظهر بيانات المواعيد ولا تُحسب إلا بعد تحديد فترة أكيدة «من تاريخ» و«إلى تاريخ» معاً، فتظهر مواعيد البروفة والاستلام داخل هذه الفترة فقط.</li><li>يمكن البحث في العمليات برقم الهاتف أو الاسم أو رقم القياس، مع فلتر الفترة في الوقت نفسه.</li><li>ملخص المواعيد يعرض إجمالي عدد القطع وعدد مواعيد البروفة والاستلام للفترة المحددة، بعناوين وأرقام منظمة في صفوف بمحاذاة واحدة.</li><li>نتائج المواعيد تظهر ببطاقات عمليات كاملة بكل أزرارها.</li><li>«طباعة كشف المواعيد» تطبع الفترة المحددة والبحث الحالي معاً، وفيها عمودا خياط وقصّاص وعمود ملاحظات فارغ للكتابة اليدوية، ولا تتم الطباعة قبل تحديد الفترة.</li></ul>
+<ul><li>تظهر كل العمليات في صفحة المواعيد مرتبة من الأخيرة إلى الأولى، ويمكن تحديد فترة أكيدة «من تاريخ» و«إلى تاريخ» معاً لتصفية العمليات داخلها.</li><li>يمكن البحث في العمليات برقم الهاتف أو الاسم أو رقم القياس، مع فلتر الفترة في الوقت نفسه.</li><li>ملخص المواعيد وحسابه لا يظهران إلا بعد تحديد فترة أكيدة، ويعرض إجمالي عدد القطع وعدد مواعيد البروفة والاستلام للفترة المحددة، بعناوين وأرقام منظمة في صفوف بمحاذاة واحدة.</li><li>نتائج المواعيد تظهر ببطاقات عمليات كاملة بكل أزرارها.</li><li>«طباعة كشف المواعيد» تطبع الفترة المحددة والبحث الحالي معاً، وفيها عمودا خياط وقصّاص وعمود ملاحظات فارغ للكتابة اليدوية، ومن دون فترة تطبع مواعيد اليوم.</li></ul>
 <h3>الطباعة</h3>
 <ul><li>«طباعة القياس» تطبع في النصف العلوي من ورقة A4: العميل والهاتف وموعد البروفة والاستلام والمنتجات والقياسات والدفتر ورقم القياس وملاحظات العملية والقياس، وبلغة البرنامج المختارة.</li><li>عدد نسخ طباعة القياس والفاتورة وكشف المواعيد يحددها المدير في إعدادات الطباعة بالإدارة، وكل نسخة قياس أو فاتورة في نصف ورقة.</li><li>«طباعة الفاتورة» تطبع فاتورة العميل بالعربية دائماً، دون ملاحظات العملية.</li><li>في هذا النموذج تظهر معاينة طباعة المتصفح، أما البرنامج النهائي المثبت فيمكنه الطباعة مباشرة.</li></ul>
 <h3>واتساب</h3>
@@ -779,7 +779,6 @@ function renderSchedule(){
  const _restore=()=>{if(_sy!=null){window.scrollTo(0,_sy);requestAnimationFrame(()=>window.scrollTo(0,_sy))}};
  if(!document.getElementById('scheduleFrom'))return;
  const{has,inRange}=scheduleRange();
- if(!has){document.getElementById('scheduleSummary').innerHTML='';document.getElementById('scheduleList').innerHTML='<p class="muted" style="text-align:center;padding:18px 0">حدد الفترة من تاريخ إلى تاريخ لعرض المواعيد</p>';_restore();return}
  const q=(document.getElementById('scheduleSearch')?.value||'').trim().toLowerCase();
  const matches=o=>{if(!q)return true;const c=customerByPhone(o.phone);return o.phone.toLowerCase().includes(q)||(c&&c.name.toLowerCase().includes(q))||String(o.measureNo||'').toLowerCase().includes(q)||String(o.measureBook||'').toLowerCase().includes(q)||(c&&(String(c.measureNo||'').toLowerCase().includes(q)||String(c.measureBook||'').toLowerCase().includes(q)))};
  const list=db.operations.filter(o=>(!has||inRange(o.fitting)||inRange(o.delivery))&&matches(o)).slice().reverse();
@@ -787,7 +786,7 @@ function renderSchedule(){
  const totalPieces=list.reduce((s,o)=>s+qtyOf(o),0);
  const fittingCount=list.filter(o=>has?inRange(o.fitting):!!o.fitting).length;
  const deliveryCount=list.filter(o=>has?inRange(o.delivery):!!o.delivery).length;
- document.getElementById('scheduleSummary').innerHTML=`<div class="schedSummary"><div class="schedSummaryTitle">📊 ملخص المواعيد</div><div class="schedStats"><div class="schedStat main"><span><span class="ic">🧵</span>إجمالي عدد القطع</span><b>${totalPieces}</b></div><div class="schedStat"><span><span class="ic">📏</span>عدد مواعيد البروفة</span><b>${fittingCount}</b></div><div class="schedStat"><span><span class="ic">✅</span>عدد مواعيد الاستلام</span><b>${deliveryCount}</b></div></div></div>`;
+ document.getElementById('scheduleSummary').innerHTML=!has?'':`<div class="schedSummary"><div class="schedSummaryTitle">📊 ملخص المواعيد</div><div class="schedStats"><div class="schedStat main"><span><span class="ic">🧵</span>إجمالي عدد القطع</span><b>${totalPieces}</b></div><div class="schedStat"><span><span class="ic">📏</span>عدد مواعيد البروفة</span><b>${fittingCount}</b></div><div class="schedStat"><span><span class="ic">✅</span>عدد مواعيد الاستلام</span><b>${deliveryCount}</b></div></div></div>`;
  document.getElementById('scheduleList').innerHTML=list.length?'<div class="schedListHead">العمليات</div>'+list.map(o=>{
   const c=customerByPhone(o.phone);
   const types=[(has?inRange(o.fitting):!!o.fitting)?'موعد بروفة':'',(has?inRange(o.delivery):!!o.delivery)?'موعد استلام':''].filter(Boolean).join(' + ');
@@ -920,7 +919,7 @@ function deleteOp(id,src){
 }
 function printSchedule(){
  let{from,to,has,inRange}=scheduleRange();
- if(!has)return alert('حدد الفترة من تاريخ إلى تاريخ أولاً');
+ if(!has){const n=new Date();from=to=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');document.getElementById('scheduleFrom').value=from;document.getElementById('scheduleTo').value=to;renderSchedule();({from,to,has,inRange}=scheduleRange())}
  const q=(document.getElementById('scheduleSearch')?.value||'').trim().toLowerCase();
  const matches=o=>{if(!q)return true;const c=customerByPhone(o.phone);return o.phone.toLowerCase().includes(q)||(c&&c.name.toLowerCase().includes(q))||String(o.measureNo||'').toLowerCase().includes(q)||String(o.measureBook||'').toLowerCase().includes(q)||(c&&(String(c.measureNo||'').toLowerCase().includes(q)||String(c.measureBook||'').toLowerCase().includes(q)))};
  const list=db.operations.filter(o=>(inRange(o.fitting)||inRange(o.delivery))&&matches(o)).slice().sort((a,b)=>{const da=[a.fitting,a.delivery].filter(inRange).sort()[0]||'';const db2=[b.fitting,b.delivery].filter(inRange).sort()[0]||'';return da<db2?-1:da>db2?1:0});
