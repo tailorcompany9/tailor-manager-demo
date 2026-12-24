@@ -466,7 +466,23 @@ function addOperation(){
   alert('تم حفظ التعديلات');return;
  }
  const paid=Number(document.getElementById('opPaid').value||0);
- db.operations.push({id:Date.now(),phone,items,product:items.map(i=>i.product).join(' + '),qty:items.reduce((s,i)=>s+i.qty,0),total,paid,invoice:document.getElementById('opInvoice').value.trim(),fitting:document.getElementById('opFitting').value,delivery:document.getElementById('opDelivery').value,notes:document.getElementById('opNotes').value.trim(),date:new Date().toISOString(),payments:paid>0?[{amount:paid,date:new Date().toISOString()}]:[]});
+ const delivery=document.getElementById('opDelivery').value;
+ const existing=delivery?db.operations.find(o=>o.phone===phone&&o.delivery===delivery):null;
+ if(existing){
+  if(!Array.isArray(existing.items)||!existing.items.length)existing.items=[{product:existing.product,qty:existing.qty||1,price:existing.qty?existing.total/existing.qty:existing.total,lineTotal:existing.total}];
+  items.forEach(i=>{const same=existing.items.find(x=>x.product===i.product&&Number(x.price)===Number(i.price));if(same){same.qty=Number(same.qty||0)+i.qty;same.lineTotal=Number(same.price)*same.qty}else existing.items.push({...i})});
+  existing.product=existing.items.map(i=>i.product).join(' + ');
+  existing.qty=existing.items.reduce((s,i)=>s+Number(i.qty||0),0);
+  existing.total=existing.items.reduce((s,i)=>s+Number(i.lineTotal||Number(i.price||0)*Number(i.qty||0)),0);
+  if(!Array.isArray(existing.payments))existing.payments=[];
+  if(paid>0)existing.payments.push({amount:paid,date:new Date().toISOString()});
+  existing.paid=existing.payments.reduce((s,x)=>s+Number(x.amount||0),0);
+  const inv=document.getElementById('opInvoice').value.trim();if(inv&&!existing.invoice)existing.invoice=inv;
+  const fit=document.getElementById('opFitting').value;if(fit&&!existing.fitting)existing.fitting=fit;
+  const note=document.getElementById('opNotes').value.trim();if(note)existing.notes=existing.notes?existing.notes+'\n'+note:note;
+  save();closeOpModal();showHistory(phone);alert('تمت إضافة المنتجات إلى العملية القائمة بنفس تاريخ الاستلام');return;
+ }
+ db.operations.push({id:Date.now(),phone,items,product:items.map(i=>i.product).join(' + '),qty:items.reduce((s,i)=>s+i.qty,0),total,paid,invoice:document.getElementById('opInvoice').value.trim(),fitting:document.getElementById('opFitting').value,delivery,notes:document.getElementById('opNotes').value.trim(),date:new Date().toISOString(),payments:paid>0?[{amount:paid,date:new Date().toISOString()}]:[]});
  save();closeOpModal();showHistory(phone);alert('تم حفظ العملية');
 }
 
@@ -842,6 +858,7 @@ const T={
 "يرجى إضافة منتج واحد على الأقل":["Add at least one product","कम से कम एक उत्पाद जोड़ें","کم از کم ایک پروڈکٹ شامل کریں"],
 "يجب إضافة منتج واحد على الأقل":["At least one product is required","कम से कम एक उत्पाद ज़रूरी है","کم از کم ایک پروڈکٹ ضروری ہے"],
 "تم حفظ العملية":["Operation saved","ऑर्डर सहेजा गया","آرڈر محفوظ ہو گیا"],
+"تمت إضافة المنتجات إلى العملية القائمة بنفس تاريخ الاستلام":["Items added to the existing operation with the same pickup date","समान डिलीवरी तारीख वाले मौजूदा ऑर्डर में उत्पाद जोड़े गए","اسی وصولی تاریخ کے موجودہ آرڈر میں مصنوعات شامل کر دی گئیں"],
 "كلمة المرور غير صحيحة":["Wrong password","गलत पासवर्ड","غلط پاس ورڈ"],
 "تم حفظ الإعدادات":["Settings saved","सेटिंग सहेजी गई","ترتیبات محفوظ ہو گئیں"],
 "يرجى إدخال اسم المنتج والسعر":["Enter product and price","उत्पाद और कीमत लिखें","پروڈکٹ اور قیمت لکھیں"],
