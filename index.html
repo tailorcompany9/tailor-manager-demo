@@ -470,6 +470,7 @@ function opCard(o,src){
  ${o.ready&&o.readyAt?`<div class="muted">تاريخ التعليم كجاهز: <b>${fmtDateTime(o.readyAt)}</b></div>`:''}
  <div class="stats"><div class="stat stTotal"><span>الإجمالي</span><b>${money(o.total)}</b></div><div class="stat stPaid"><span>مدفوع</span><b>${money(o.paid)}</b></div><div class="stat stRemain${o.total-o.paid<=0?' zero':''}"><span>المتبقي</span><b>${money(o.total-o.paid)}</b></div></div>
  <div class="muted">📅 تاريخ تسجيل العملية: <b>${fmtDateTime(o.date)}</b></div>
+ ${(o.additions&&o.additions.length>1)?`<div class="payments"><b>الإضافات على العملية</b>${o.additions.map((a,i)=>`<div class="paymentLine"><span>إضافة ${i+1}: <b>${(a.items||[]).map(x=>esc(x.product)+' × '+esc(x.qty)).join(' + ')}</b></span><span class="muted">📅 ${fmtDateTime(a.date)}</span></div>`).join('')}</div>`:''}
  <div class="payments"><b>الدفعات المسجلة</b>${(o.payments&&o.payments.length)?o.payments.map((x,i)=>`<div class="paymentLine"><span>دفعة ${i+1}: <b class="paid">${money(x.amount)} د.ك</b></span><span class="muted">📅 ${fmtDateTime(x.date)}</span></div>`).join(''):'<div class="muted">لا توجد دفعات مسجلة</div>'}</div>
  ${o.invoice?`<div class="muted">رقم الفاتورة: ${esc(o.invoice)}</div>`:''}
  ${(o.fitting||o.delivery||measureLabel(o))?`<div class="opDates">${o.fitting?`<div class="opDate fit"><span>📐 موعد البروفة</span><b>${esc(o.fitting)}</b></div>`:''}${o.delivery?`<div class="opDate del"><span>📦 موعد الاستلام</span><b>${esc(o.delivery)}</b></div>`:''}${measureLabel(o)?`<div class="opDate meas"><span>📏 رقم القياس</span><b>${esc(measureLabel(o))}</b></div>`:''}</div>`:''}
@@ -549,15 +550,18 @@ function addOperation(){
  }
  const paid=Number(document.getElementById('opPaid').value||0);
  const delivery=document.getElementById('opDelivery').value;
- const existing=delivery?db.operations.find(o=>o.phone===phone&&o.delivery===delivery):null;
+ const existing=delivery?db.operations.filter(o=>o.phone===phone&&o.delivery===delivery).sort((a,b)=>String(a.date||'')<String(b.date||'')?-1:1)[0]:null;
  if(existing){
   if(!Array.isArray(existing.items)||!existing.items.length)existing.items=[{product:existing.product,qty:existing.qty||1,price:existing.qty?existing.total/existing.qty:existing.total,lineTotal:existing.total}];
+  const nowIso=new Date().toISOString();
+  if(!Array.isArray(existing.additions)||!existing.additions.length)existing.additions=[{date:existing.date,items:existing.items.map(i=>({...i}))}];
+  existing.additions.push({date:nowIso,items:items.map(i=>({...i}))});
   items.forEach(i=>{const same=existing.items.find(x=>x.product===i.product&&Number(x.price)===Number(i.price));if(same){same.qty=Number(same.qty||0)+i.qty;same.lineTotal=Number(same.price)*same.qty}else existing.items.push({...i})});
   existing.product=existing.items.map(i=>i.product).join(' + ');
   existing.qty=existing.items.reduce((s,i)=>s+Number(i.qty||0),0);
   existing.total=existing.items.reduce((s,i)=>s+Number(i.lineTotal||Number(i.price||0)*Number(i.qty||0)),0);
   if(!Array.isArray(existing.payments))existing.payments=[];
-  if(paid>0)existing.payments.push({amount:paid,date:new Date().toISOString()});
+  if(paid>0)existing.payments.push({amount:paid,date:nowIso});
   existing.paid=existing.payments.reduce((s,x)=>s+Number(x.amount||0),0);
   const inv=document.getElementById('opInvoice').value.trim();if(inv&&!existing.invoice)existing.invoice=inv;
   const mno=document.getElementById('opMeasureNo').value.trim();if(mno&&!existing.measureNo)existing.measureNo=mno;
@@ -566,7 +570,8 @@ function addOperation(){
   const note=document.getElementById('opNotes').value.trim();if(note)existing.notes=existing.notes?existing.notes+'\n'+note:note;
   save();closeOpModal();showHistory(phone);alert('تمت إضافة المنتجات إلى العملية القائمة بنفس تاريخ الاستلام');return;
  }
- db.operations.push({id:Date.now(),phone,items,product:items.map(i=>i.product).join(' + '),qty:items.reduce((s,i)=>s+i.qty,0),total,paid,invoice:document.getElementById('opInvoice').value.trim(),measureBook:document.getElementById('opMeasureBook').value.trim(),measureNo:document.getElementById('opMeasureNo').value.trim(),fitting:document.getElementById('opFitting').value,delivery,notes:document.getElementById('opNotes').value.trim(),date:new Date().toISOString(),payments:paid>0?[{amount:paid,date:new Date().toISOString()}]:[]});
+ const nowIso=new Date().toISOString();
+ db.operations.push({id:Date.now(),phone,items,product:items.map(i=>i.product).join(' + '),qty:items.reduce((s,i)=>s+i.qty,0),total,paid,invoice:document.getElementById('opInvoice').value.trim(),measureBook:document.getElementById('opMeasureBook').value.trim(),measureNo:document.getElementById('opMeasureNo').value.trim(),fitting:document.getElementById('opFitting').value,delivery,notes:document.getElementById('opNotes').value.trim(),date:nowIso,additions:[{date:nowIso,items:items.map(i=>({...i}))}],payments:paid>0?[{amount:paid,date:nowIso}]:[]});
  save();closeOpModal();showHistory(phone);alert('تم حفظ العملية');
 }
 
@@ -877,6 +882,8 @@ const T={
 "عمليات العميل":["Customer operations","ग्राहक के ऑर्डर","گاہک کے آرڈر"],
 "تاريخ تسجيل العملية":["Operation date","ऑर्डर की तारीख","آرڈر کی تاریخ"],
 "الدفعات المسجلة":["Payments","भुगतान","ادائیگیاں"],
+"الإضافات على العملية":["Additions to the operation","ऑर्डर में जोड़ी गई वस्तुएँ","آرڈر میں شامل کی گئی اشیاء"],
+"إضافة":["Addition","जोड़","اضافہ"],
 "لا توجد دفعات مسجلة":["No payments yet","अभी कोई भुगतान नहीं","ابھی کوئی ادائیگی نہیں"],
 "سداد":["Payment","भुगतान","ادائیگی"],
 "رقم الفاتورة":["Invoice no.","बिल नंबर","بل نمبر"],
