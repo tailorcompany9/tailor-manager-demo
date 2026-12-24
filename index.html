@@ -660,13 +660,12 @@ function printMeasurement(id){
  <div class="printInfo">
  <div><b>اسم العميل:</b> ${esc(c.name)}</div>
  <div><b>رقم الهاتف:</b> ${esc(c.phone)}</div>
- ${measureLabel(o)?`<div><b>رقم القياس:</b> ${esc(measureLabel(o))}</div>`:''}
  ${o.invoice?`<div><b>رقم الفاتورة:</b> ${esc(o.invoice)}</div>`:''}
  <div><b>موعد البروفة:</b> ${esc(o.fitting||'—')}</div>
  <div><b>تاريخ الاستلام:</b> ${esc(o.delivery||'—')}</div>
  </div>
  <div class="printCols"><div><h2>المنتجات</h2><table><tr><th>المنتج</th><th>العدد</th></tr>${products}</table></div>
- <div><h2>القياسات</h2><table><tr><th>القياس</th><th>المقاس</th></tr>${measures}</table></div></div>
+ <div><h2>القياسات</h2>${measureLabel(o)?`<div style="margin:4px 0 8px"><b>الدفتر / رقم القياس:</b> ${esc(measureLabel(o))}</div>`:''}<table><tr><th>القياس</th><th>المقاس</th></tr>${measures}</table></div></div>
  ${c.measureNotes?`<div class="printNotes"><b>ملاحظات القياس:</b> ${esc(c.measureNotes)}</div>`:''}
  ${o.notes?`<div class="printNotes"><b>ملاحظات العملية:</b> ${esc(o.notes)}</div>`:''}
  </div>`;
