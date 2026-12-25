@@ -870,7 +870,7 @@ function addCustomer(){
 }
 let editingOpId=null,editingFrom='cust';
 function nextInvoiceNo(){let max=0,width=0;for(const o of db.operations){if(editingOpId&&o.id===editingOpId)continue;const v=String(o.invoice||'').trim();if(/^\d+$/.test(v)){const n=parseInt(v,10);if(n>max){max=n;width=v.length}}}const next=String(max+1);return width>next.length?next.padStart(width,'0'):next}
-function setInvoiceSuggestion(){const el=document.getElementById('opInvoice');if(!el)return;const txt='مقترح: '+nextInvoiceNo();try{origAttr.set(el,{placeholder:txt})}catch(e){}el.placeholder=(typeof tr==='function')?tr(txt):txt}
+function setInvoiceSuggestion(){const el=document.getElementById('opInvoice');if(!el)return;const txt='مقترح: '+nextInvoiceNo();el.dataset.origPlaceholder=txt;el.placeholder=(typeof tr==='function')?tr(txt):txt}
 function openOpModal(phone){editingOpId=null;document.getElementById('opModalTitle').textContent='عملية جديدة لهذا العميل';document.getElementById('opSaveBtn').textContent='حفظ العملية';document.getElementById('opPaid').disabled=false;document.getElementById('opPaidWrap').classList.remove('hidden');document.getElementById('opPaymentsBox').classList.add('hidden');document.getElementById('opPayments').innerHTML='';document.getElementById('opPhone').value=phone;findOpCustomer();document.getElementById('opItems').innerHTML='';addItemRow();document.getElementById('opInvoice').value='';setInvoiceSuggestion();document.getElementById('opMeasureBook').value='';document.getElementById('opMeasureNo').value='';document.getElementById('opFitting').value='';document.getElementById('opDelivery').value='';document.getElementById('opPaid').value=0;document.getElementById('opDiscount').value='';document.getElementById('opNotes').value='';calcOp();document.getElementById('opModal').classList.remove('hidden')}
 function closeOpModal(){document.getElementById('opModal').classList.add('hidden')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeOpModal();closeCustModal();closeWaModal();closeHelpModal()}});
@@ -1507,7 +1507,7 @@ function translateNode(n){
  if(n.nodeType!==1)return;
  if(n.id==='langSwitch')return;
  if(n.dataset&&n.dataset.arabicOnly)return;
- for(const a of ['placeholder','title']){if(n.hasAttribute&&n.hasAttribute(a)){let m=origAttr.get(n);if(!m){m={};origAttr.set(n,m)}if(!(a in m))m[a]=n.getAttribute(a);const v=tr(m[a]);if(n.getAttribute(a)!==v)n.setAttribute(a,v)}}
+ for(const a of ['placeholder','title']){if(n.hasAttribute&&n.hasAttribute(a)){let m=origAttr.get(n);if(!m){m={};origAttr.set(n,m)}if(a==='placeholder'&&n.dataset&&n.dataset.origPlaceholder)m[a]=n.dataset.origPlaceholder;else if(!(a in m))m[a]=n.getAttribute(a);const v=tr(m[a]);if(n.getAttribute(a)!==v)n.setAttribute(a,v)}}
  n.childNodes.forEach(translateNode);
 }
 let obs;
