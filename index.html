@@ -132,7 +132,7 @@ td{font-size:16px}
 .modalOverlay{position:fixed;inset:0;background:color-mix(in srgb,var(--emerald) 86%,transparent);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:18px;z-index:50}
 .helpBody{line-height:1.9}.helpBody h3{margin:18px 0 6px}.helpBody ul{margin:4px 0;padding-inline-start:22px}.helpBody li{margin:3px 0}
 .opTitle{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--goldSoft);border:1px solid color-mix(in srgb,var(--gold) 45%,#fff);border-radius:14px;padding:9px 12px;margin-bottom:10px}.opTitleInvoice{font-size:18px;font-weight:900;color:var(--emerald)}.opTitleDate{font-size:13.5px;font-weight:800;color:var(--muted,#666);white-space:nowrap}.opTitle b{font-variant-numeric:tabular-nums}@media(max-width:420px){.opTitle{padding:8px 10px}.opTitleInvoice{font-size:16.5px}.opTitleDate{font-size:12.5px}}
-.opGroups{display:grid;gap:10px;margin-top:12px}.opGroup{border:1px solid var(--line);border-radius:16px;padding:10px 12px 2px;background:color-mix(in srgb,var(--ivory) 45%,#fff)}.opGroupTitle{font-weight:900;color:var(--emerald);margin:0 0 6px;font-size:15px}.opGroupFields{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.opGroupFields>div{min-width:0}.opGroupFields input{width:100%;box-sizing:border-box}.opGroupFields:has(>#opPaidWrap.hidden)>div:last-child{grid-column:1/-1}.opGroupFields:has(>#opPaidWrap.hidden) #opDiscountLabel{display:none}@media(max-width:420px){.opGroup{padding:9px 10px 0}.opGroupFields{gap:0 8px}.opGroupFields label{font-size:13.5px}}
+.opGroups{display:grid;gap:10px;margin-top:12px}.opGroup{border:1px solid var(--line);border-radius:16px;padding:8px 12px 2px;background:color-mix(in srgb,var(--ivory) 45%,#fff)}.opGroupTitle{font-weight:900;color:var(--emerald);margin:0 0 6px;font-size:15px}.opGroupFields{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.opGroupFields>div{min-width:0}.opGroupFields input{width:100%;box-sizing:border-box}.opGroupFields:has(>#opPaidWrap.hidden)>div:last-child{grid-column:1/-1}.opGroupFields:has(>#opPaidWrap.hidden) #opDiscountLabel{display:none}@media(max-width:420px){.opGroup{padding:9px 10px 0}.opGroupFields{gap:0 8px}.opGroupFields label{font-size:13.5px}}
 .fittingWarnOverlay{z-index:90}.fittingWarn{max-width:560px;border-top-color:#d97706}.fittingWarnBox{background:#fff7e6;border:1.5px solid #e6a23c;color:#6b4300;border-radius:16px;padding:14px 16px;line-height:1.8;font-weight:800}.fittingChoices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.fittingChoice{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px;cursor:pointer}.fittingChoice:has(input:checked){border-color:var(--gold);background:var(--goldSoft);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 20%,transparent)}.fittingChoice input{width:auto;margin:4px 0 0}.fittingChoice b{display:block;margin-bottom:4px}.fittingChoice span{font-variant-numeric:tabular-nums}.fittingWarnActions{display:flex;gap:10px;flex-wrap:wrap}.fittingWarnActions button{flex:1}@media(max-width:560px){.fittingChoices{grid-template-columns:1fr}.fittingWarn{padding:18px}.fittingWarnActions{display:grid;grid-template-columns:1fr}.fittingWarnActions button{width:100%}}
 .modal{background:#fff;border-radius:24px;padding:22px;max-width:760px;width:100%;margin:auto;box-shadow:0 24px 60px #0007;border-top:5px solid var(--gold)}
 .itemRow{display:grid;grid-template-columns:2fr 1fr auto;gap:8px;align-items:end}
@@ -614,15 +614,15 @@ header .sub{justify-content:center;margin-top:4px;font-size:12.5px}
 <button class="alt" onclick="addItemRow()">➕ إضافة منتج آخر</button>
 <div class="opGroups">
 <div class="opGroup"><div><label>رقم الفاتورة</label><input id="opInvoice" placeholder="يُسجل تلقائياً"></div></div>
-<div class="opGroup"><div class="opGroupTitle">الدفتر ورقم القياس</div><div class="opGroupFields">
+<div class="opGroup"><div class="opGroupFields">
 <div><label>الدفتر (اختياري)</label><input id="opMeasureBook" placeholder="اختياري"></div>
 <div><label>رقم القياس (اختياري)</label><input id="opMeasureNo" placeholder="اختياري"></div>
 </div></div>
-<div class="opGroup"><div class="opGroupTitle">المواعيد</div><div class="opGroupFields">
+<div class="opGroup"><div class="opGroupFields">
 <div><label>موعد البروفة</label><input id="opFitting" type="date"></div>
 <div><label>موعد الاستلام</label><input id="opDelivery" type="date"></div>
 </div></div>
-<div class="opGroup"><div class="opGroupTitle">المبالغ والخصم</div><div class="opGroupFields">
+<div class="opGroup"><div class="opGroupFields">
 <div id="opPaidWrap"><label>المبلغ المدفوع</label><input id="opPaid" type="number" min="0" step="0.001" value="0" oninput="calcOp()"></div>
 <div><label id="opDiscountLabel" style="visibility:hidden">خصم</label><input id="opDiscount" type="number" min="0" step="0.001" placeholder="0.000" oninput="calcOp()"></div>
 </div></div>
