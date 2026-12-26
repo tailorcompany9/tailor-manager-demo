@@ -131,6 +131,9 @@ td{font-size:16px}
 .pill{background:var(--goldSoft);color:color-mix(in srgb,var(--gold) 62%,#000);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:800}
 .modalOverlay{position:fixed;inset:0;background:color-mix(in srgb,var(--emerald) 86%,transparent);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:18px;z-index:50}
 .helpBody{line-height:1.9}.helpBody h3{margin:18px 0 6px}.helpBody ul{margin:4px 0;padding-inline-start:22px}.helpBody li{margin:3px 0}
+.opTitle{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--goldSoft);border:1px solid color-mix(in srgb,var(--gold) 45%,#fff);border-radius:14px;padding:9px 12px;margin-bottom:10px}.opTitleInvoice{font-size:18px;font-weight:900;color:var(--emerald)}.opTitleDate{font-size:13.5px;font-weight:800;color:var(--muted,#666);white-space:nowrap}.opTitle b{font-variant-numeric:tabular-nums}@media(max-width:420px){.opTitle{padding:8px 10px}.opTitleInvoice{font-size:16.5px}.opTitleDate{font-size:12.5px}}
+.opGroups{display:grid;gap:10px;margin-top:12px}.opGroup{border:1px solid var(--line);border-radius:16px;padding:10px 12px 2px;background:color-mix(in srgb,var(--ivory) 45%,#fff)}.opGroupTitle{font-weight:900;color:var(--emerald);margin:0 0 6px;font-size:15px}.opGroupFields{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.opGroupFields>div{min-width:0}.opGroupFields input{width:100%;box-sizing:border-box}.opGroupFields:has(>#opPaidWrap.hidden)>div:last-child{grid-column:1/-1}.opGroupFields:has(>#opPaidWrap.hidden) #opDiscountLabel{display:none}@media(max-width:420px){.opGroup{padding:9px 10px 0}.opGroupFields{gap:0 8px}.opGroupFields label{font-size:13.5px}}
+.fittingWarnOverlay{z-index:90}.fittingWarn{max-width:560px;border-top-color:#d97706}.fittingWarnBox{background:#fff7e6;border:1.5px solid #e6a23c;color:#6b4300;border-radius:16px;padding:14px 16px;line-height:1.8;font-weight:800}.fittingChoices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.fittingChoice{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px;cursor:pointer}.fittingChoice:has(input:checked){border-color:var(--gold);background:var(--goldSoft);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 20%,transparent)}.fittingChoice input{width:auto;margin:4px 0 0}.fittingChoice b{display:block;margin-bottom:4px}.fittingChoice span{font-variant-numeric:tabular-nums}.fittingWarnActions{display:flex;gap:10px;flex-wrap:wrap}.fittingWarnActions button{flex:1}@media(max-width:560px){.fittingChoices{grid-template-columns:1fr}.fittingWarn{padding:18px}.fittingWarnActions{display:grid;grid-template-columns:1fr}.fittingWarnActions button{width:100%}}
 .modal{background:#fff;border-radius:24px;padding:22px;max-width:760px;width:100%;margin:auto;box-shadow:0 24px 60px #0007;border-top:5px solid var(--gold)}
 .itemRow{display:grid;grid-template-columns:2fr 1fr auto;gap:8px;align-items:end}
 .payments{margin:10px 0;padding:12px 14px;background:var(--ivory);border:1px solid var(--line);border-radius:16px}
@@ -609,14 +612,20 @@ header .sub{justify-content:center;margin-top:4px;font-size:12.5px}
 <h3>المنتجات</h3>
 <div id="opItems"></div>
 <button class="alt" onclick="addItemRow()">➕ إضافة منتج آخر</button>
-<div class="grid" style="margin-top:12px">
-<div><label>رقم الفاتورة (اختياري)</label><input id="opInvoice" placeholder="يُترك فارغاً عند عدم توفره"></div>
-<div><label>الدفتر (اختياري)</label><input id="opMeasureBook" placeholder="يُترك فارغاً عند عدم توفره"></div>
-<div><label>رقم القياس (اختياري)</label><input id="opMeasureNo" placeholder="يُترك فارغاً عند عدم توفره"></div>
+<div class="opGroups">
+<div class="opGroup"><div><label>رقم الفاتورة</label><input id="opInvoice" placeholder="يُسجل تلقائياً"></div></div>
+<div class="opGroup"><div class="opGroupTitle">الدفتر ورقم القياس</div><div class="opGroupFields">
+<div><label>الدفتر (اختياري)</label><input id="opMeasureBook" placeholder="اختياري"></div>
+<div><label>رقم القياس (اختياري)</label><input id="opMeasureNo" placeholder="اختياري"></div>
+</div></div>
+<div class="opGroup"><div class="opGroupTitle">المواعيد</div><div class="opGroupFields">
 <div><label>موعد البروفة</label><input id="opFitting" type="date"></div>
 <div><label>موعد الاستلام</label><input id="opDelivery" type="date"></div>
-<div id="opPaidWrap"><label>المبلغ المدفوع عند التسجيل</label><input id="opPaid" type="number" min="0" step="0.001" value="0" oninput="calcOp()"></div>
+</div></div>
+<div class="opGroup"><div class="opGroupTitle">المبالغ والخصم</div><div class="opGroupFields">
+<div id="opPaidWrap"><label>المبلغ المدفوع</label><input id="opPaid" type="number" min="0" step="0.001" value="0" oninput="calcOp()"></div>
 <div><label id="opDiscountLabel" style="visibility:hidden">خصم</label><input id="opDiscount" type="number" min="0" step="0.001" placeholder="0.000" oninput="calcOp()"></div>
+</div></div>
 </div>
 <div id="opPaymentsBox" class="payments hidden"><b>الدفعات المسجلة</b><div id="opPayments"></div><button class="alt small" type="button" onclick="addPaymentRow()">➕ إضافة دفعة</button></div>
 <label>ملاحظات العملية (اختياري)</label><textarea id="opNotes" rows="2" placeholder="أدخل ملاحظة متعلقة بالعملية..."></textarea>
@@ -628,6 +637,17 @@ header .sub{justify-content:center;margin-top:4px;font-size:12.5px}
 <div class="rem"><span>المتبقي</span><b><span id="opRemain" class="remain zero">0.000</span> د.ك</b></div>
 </div>
 <br><button id="opSaveBtn" onclick="addOperation()">حفظ العملية</button>
+</div></div>
+<div id="fittingWarnModal" class="modalOverlay fittingWarnOverlay hidden" onclick="if(event.target===this)closeFittingWarn()">
+<div class="modal fittingWarn" role="alertdialog" aria-modal="true" aria-labelledby="fittingWarnTitle">
+<div class="row"><h2 style="margin:0" id="fittingWarnTitle">⚠️ تحذير: توجد عملية في نفس موعد الاستلام</h2></div>
+<div class="fittingWarnBox" id="fittingWarnText"></div>
+<p style="font-weight:800;margin:14px 0 0">اختر موعد بروفة واحداً للعملية بعد الدمج قبل الحفظ:</p>
+<div class="fittingChoices">
+<label class="fittingChoice"><input type="radio" name="fittingChoice" id="fittingChoiceOld"><span><b>موعد البروفة في العملية القديمة</b><span id="fittingOldDate"></span></span></label>
+<label class="fittingChoice"><input type="radio" name="fittingChoice" id="fittingChoiceNew"><span><b>موعد البروفة في الإضافة الجديدة</b><span id="fittingNewDate"></span></span></label>
+</div>
+<div class="fittingWarnActions"><button onclick="confirmFittingChoice()">حفظ بالموعد المختار</button><button class="alt" onclick="closeFittingWarn()">إلغاء والعودة دون حفظ</button></div>
 </div></div>
 <div id="waModal" class="modalOverlay hidden" onclick="if(event.target===this)closeWaModal()">
 <div class="modal">
@@ -648,7 +668,7 @@ header .sub{justify-content:center;margin-top:4px;font-size:12.5px}
 <h3>القياسات</h3>
 <ul><li>لكل عميل دفتر ورقم قياس، وقياسات بحسب الخانات التي يحددها المدير في الإدارة، وملاحظات قياس قابلة للحفظ والتعديل.</li><li>لكل عملية أيضاً دفتر ورقم قياس اختياريان خاصان بها، وهما ما يظهر في طباعة القياس وكشف المواعيد.</li></ul>
 <h3>العمليات</h3>
-<ul><li>تُضاف العملية من داخل صفحة العميل فقط، ويمكن أن تضم أكثر من منتج وبكميات مختلفة، ويُحسب الإجمالي تلقائياً.</li><li>يُدخل رقم الفاتورة والدفتر ورقم القياس وموعد البروفة وموعد الاستلام والمبلغ المدفوع وملاحظات العملية، ومعظمها اختياري. وتقترح خانة رقم الفاتورة دائماً الرقم التسلسلي التالي بخط باهت كاقتراح فقط ليعرف المستخدم الفاتورة التي عليها الدور، فيكتب الرقم لاعتماده أو يغيّره أو يترك الخانة فارغة دون أن يُحفظ الاقتراح.</li><li>إذا أُضيفت عملية جديدة لنفس العميل وبنفس موعد الاستلام، تُدمج تلقائياً في أول عملية بنفس الموعد كأنها عملية واحدة، وتظهر كل إضافة بمنتجاتها ووقتها في قسم «الإضافات على العملية».</li><li>إذا سُجلت عملية جديدة برقم فاتورة مسجل من قبل لنفس العميل وبنفس موعد الاستلام، تُضاف تلقائياً إلى العملية القديمة بنفس رقم الفاتورة ولا تُنشأ عملية منفصلة. أما إذا كان موعد الاستلام مختلفاً عن موعد العملية القديمة، فيظهر تحذير ولا تُسجل العملية أصلاً حتى يُصحح موعد الاستلام أو رقم الفاتورة.</li><li>سعر المنتج داخل العملية القديمة يبقى كما سُجل وقت إنشائها، فتغيير سعر المنتج في القائمة لا يغيّر إجمالي العمليات السابقة عند تعديل ملاحظة أو أي بيان آخر. وتعديل الكمية أو الخصم يُسجل كتصحيح بتاريخ يوم التعديل، فلا تتغير تقارير الأيام السابقة. وحذف عملية مدفوعة أو حذف دفعة أو تخفيضها يُسجل حركة رد/إلغاء بتاريخ يوم الحذف أو التعديل، فلا تختفي المبالغ المحصلة من تقارير أيامها الأصلية. ولا يقبل البرنامج تكرار رقم فاتورة مسجل من قبل عند إنشاء عملية أو تعديلها. وإذا تعذر الحفظ على الجهاز تظهر رسالة بذلك ولا تظهر رسالة نجاح.</li><li>يمكن تعديل أي عملية أو حذفها بعد التأكيد، وتعليمها كجاهزة فتتلون بالكامل بالأخضر، وإذا أُضيفت منتجات جديدة إلى عملية جاهزة يلغى تعليم الجاهز تلقائياً.</li><li>لا يقبل البرنامج موعد بروفة بعد موعد الاستلام، وينبّه عند تكرار رقم الفاتورة.</li><li>بطاقة العملية مرتبة ومختصرة: اسم كل منتج كامل في سطر مستقل مع عدده، ثم مواعيد البروفة والاستلام ورقم القياس، ثم الحساب مفصلاً: الإجمالي قبل الخصم، والخصم، والإجمالي بعد الخصم، والمدفوع، والمتبقي، ثم الدفعات والأزرار مجمعة بوضوح، والمتبقي صفر يظهر بالأخضر.</li><li>في نافذة العملية توجد خانة للخصم: تبقى كلمة «خصم» مخفية ما دامت الخانة فارغة، فإذا أُدخل مبلغ الخصم ظهرت الكلمة في النافذة وبطاقة العملية والفاتورة المطبوعة، وخُصم المبلغ من الإجمالي والمتبقي تلقائياً، ويظهر الحساب كاملاً في بطاقة العملية ونافذتها والفاتورة: الإجمالي قبل الخصم ناقص الخصم يساوي الإجمالي بعد الخصم، والمتبقي هو الإجمالي بعد الخصم ناقص المدفوع.</li></ul>
+<ul><li>تُضاف العملية من داخل صفحة العميل فقط، ويمكن أن تضم أكثر من منتج وبكميات مختلفة، ويُحسب الإجمالي تلقائياً.</li><li>يُدخل رقم الفاتورة والدفتر ورقم القياس وموعد البروفة وموعد الاستلام والمبلغ المدفوع وملاحظات العملية، ومعظمها اختياري، وخاناتها مجمعة بترتيب واضح: الدفتر ورقم القياس معاً، وموعدا البروفة والاستلام معاً، والمبلغ المدفوع والخصم معاً. ويُسجل رقم الفاتورة تلقائياً بالرقم التسلسلي التالي عند فتح عملية جديدة، ويمكن تغييره قبل الحفظ، وإذا تُركت الخانة فارغة عيّن البرنامج الرقم التالي تلقائياً عند الحفظ. وعند دمج الإضافة في عملية قديمة بنفس موعد الاستلام يبقى رقم فاتورة العملية القديمة هو رقم العملية، ولا يُستهلك الرقم التلقائي الجديد.</li><li>إذا أُضيفت عملية جديدة لنفس العميل وبنفس موعد الاستلام، تُدمج تلقائياً في أول عملية بنفس الموعد كأنها عملية واحدة، وتظهر كل إضافة بمنتجاتها ووقتها في قسم «الإضافات على العملية». وإذا كان للعملية القديمة موعد بروفة وللإضافة الجديدة موعد بروفة مختلف، يظهر تحذير قبل الحفظ بأن هناك عملية في نفس موعد الاستلام، ويختار المستخدم موعد بروفة واحداً منهما للعملية بعد الدمج، فلا يُحذف أي موعد دون اختياره.</li><li>إذا سُجلت عملية جديدة برقم فاتورة مسجل من قبل لنفس العميل وبنفس موعد الاستلام، تُضاف تلقائياً إلى العملية القديمة بنفس رقم الفاتورة ولا تُنشأ عملية منفصلة. أما إذا كان موعد الاستلام مختلفاً عن موعد العملية القديمة، فيظهر تحذير ولا تُسجل العملية أصلاً حتى يُصحح موعد الاستلام أو رقم الفاتورة.</li><li>سعر المنتج داخل العملية القديمة يبقى كما سُجل وقت إنشائها، فتغيير سعر المنتج في القائمة لا يغيّر إجمالي العمليات السابقة عند تعديل ملاحظة أو أي بيان آخر. وتعديل الكمية أو الخصم يُسجل كتصحيح بتاريخ يوم التعديل، فلا تتغير تقارير الأيام السابقة. وحذف عملية مدفوعة أو حذف دفعة أو تخفيضها يُسجل حركة رد/إلغاء بتاريخ يوم الحذف أو التعديل، فلا تختفي المبالغ المحصلة من تقارير أيامها الأصلية. ولا يقبل البرنامج تكرار رقم فاتورة مسجل من قبل عند إنشاء عملية أو تعديلها. وإذا تعذر الحفظ على الجهاز تظهر رسالة بذلك ولا تظهر رسالة نجاح.</li><li>يمكن تعديل أي عملية أو حذفها بعد التأكيد، وتعليمها كجاهزة فتتلون بالكامل بالأخضر، وإذا أُضيفت منتجات جديدة إلى عملية جاهزة يلغى تعليم الجاهز تلقائياً.</li><li>لا يقبل البرنامج موعد بروفة بعد موعد الاستلام، وينبّه عند تكرار رقم الفاتورة.</li><li>بطاقة العملية مرتبة ومختصرة، وعنوانها في الأعلى هو رقم الفاتورة وتاريخ تسجيل العملية: اسم كل منتج كامل في سطر مستقل مع عدده، ثم مواعيد البروفة والاستلام ورقم القياس، ثم الحساب مفصلاً: الإجمالي قبل الخصم، والخصم، والإجمالي بعد الخصم، والمدفوع، والمتبقي، ثم الدفعات والأزرار مجمعة بوضوح، والمتبقي صفر يظهر بالأخضر.</li><li>في نافذة العملية توجد خانة للخصم: تبقى كلمة «خصم» مخفية ما دامت الخانة فارغة، فإذا أُدخل مبلغ الخصم ظهرت الكلمة في النافذة وبطاقة العملية والفاتورة المطبوعة، وخُصم المبلغ من الإجمالي والمتبقي تلقائياً، ويظهر الحساب كاملاً في بطاقة العملية ونافذتها والفاتورة: الإجمالي قبل الخصم ناقص الخصم يساوي الإجمالي بعد الخصم، والمتبقي هو الإجمالي بعد الخصم ناقص المدفوع.</li></ul>
 <h3>الدفعات</h3>
 <ul><li>سجّل كل دفعة من بطاقة العملية، وتظهر كل دفعة منفصلة بمبلغها وتاريخها ووقتها، ولا يقبل البرنامج دفعة أكبر من المتبقي.</li><li>يُحدّث المدفوع والمتبقي تلقائياً بعد كل دفعة.</li><li>عند تعديل العملية تظهر كل دفعة في صف واحد منظم بمحاذاة واحدة: رقم الدفعة ومبلغها وتاريخها ووقتها وزر حذفها، ويمكن تعديل كل دفعة على حدة أو حذفها أو إضافة دفعة جديدة، ويُعاد حساب المدفوع والمتبقي تلقائياً عند الحفظ.</li></ul>
 <h3>المواعيد</h3>
@@ -841,10 +861,11 @@ function opCard(o,src){
  const payId='pay-'+src+'-'+o.id;
  const discount=Math.min(Math.max(0,Number(o.discount||0)),opGross(o)),gross=opGross(o),net=Math.max(0,gross-discount),remain=net-Number(o.paid||0);
  return `<div class="card opCard${o.ready?' readyCard':''}">
+ <div class="opTitle"><span class="opTitleInvoice">رقم الفاتورة: <b>${o.invoice?esc(o.invoice):'—'}</b></span><span class="opTitleDate">📅 تاريخ تسجيل العملية: <b>${fmtDateTime(o.date)}</b></span></div>
  <div class="row" style="align-items:flex-start"><div class="opItems">${(o.items&&o.items.length?o.items:[{product:o.product,qty:o.qty}]).map(i=>`<div class="opItem"><span class="opItemName">${esc(i.product)}</span><span class="opItemQty">× ${esc(i.qty)}</span></div>`).join('')}</div>${o.ready?'<span class="readyBadge">✅ جاهز</span>':''}</div>
  ${(o.fitting||o.delivery||measureLabel(o))?`<div class="opDates">${o.fitting?`<div class="opDate fit"><span>📐 موعد البروفة</span><b>${esc(o.fitting)}</b></div>`:''}${o.delivery?`<div class="opDate del"><span>📦 موعد الاستلام</span><b>${esc(o.delivery)}</b></div>`:''}${measureLabel(o)?`<div class="opDate meas"><span>📏 رقم القياس</span><b>${esc(measureLabel(o))}</b></div>`:''}</div>`:''}
  ${discount>0?`<div class="moneyBreakdown"><div><span>الإجمالي قبل الخصم</span><b>${money(gross)} د.ك</b></div><div class="disc"><span>خصم</span><b>-${money(discount)} د.ك</b></div><div class="after"><span>الإجمالي بعد الخصم</span><b>${money(net)} د.ك</b></div><div><span>مدفوع</span><b class="paid">${money(o.paid)} د.ك</b></div><div class="rem"><span>المتبقي</span><b class="remain${remain<=0?' zero':''}">${money(remain)} د.ك</b></div></div>`:`<div class="stats"><div class="stat stTotal"><span>الإجمالي</span><b>${money(net)}</b></div><div class="stat stPaid"><span>مدفوع</span><b>${money(o.paid)}</b></div><div class="stat stRemain${remain<=0?' zero':''}"><span>المتبقي</span><b>${money(remain)}</b></div></div>`}
- <div class="opMeta"><span>📅 تاريخ تسجيل العملية: <b>${fmtDateTime(o.date)}</b></span>${o.invoice?`<span>رقم الفاتورة: <b>${esc(o.invoice)}</b></span>`:''}${o.ready&&o.readyAt?`<span>تاريخ التعليم كجاهز: <b>${fmtDateTime(o.readyAt)}</b></span>`:''}</div>
+ ${o.ready&&o.readyAt?`<div class="opMeta"><span>تاريخ التعليم كجاهز: <b>${fmtDateTime(o.readyAt)}</b></span></div>`:''}
  ${(o.additions&&o.additions.length>1)?`<div class="payments"><b>الإضافات على العملية</b>${o.additions.map((a,i)=>`<div class="paymentLine"><span>${a.correction?'تصحيح':'إضافة'} ${i+1}: <b>${(a.items||[]).map(x=>esc(x.product)+' × '+esc(x.qty)).join(' + ')}</b></span><span class="muted">📅 ${fmtDateTime(a.date)}</span></div>`).join('')}</div>`:''}
  <div class="payments"><b>الدفعات المسجلة</b>${(o.payments&&o.payments.length)?o.payments.map((x,i)=>`<div class="paymentLine"><span>دفعة ${i+1}: <b class="paid">${money(x.amount)} د.ك</b></span><span class="muted">📅 ${fmtDateTime(x.date)}</span></div>`).join(''):'<div class="muted">لا توجد دفعات مسجلة</div>'}</div>
  ${o.notes?`<div class="payments">📝 <b>ملاحظات العملية:</b> ${esc(o.notes)}</div>`:''}
@@ -871,9 +892,23 @@ function addCustomer(){
 let editingOpId=null,editingFrom='cust';
 function nextInvoiceNo(){let max=0,width=0;for(const o of [...db.operations,...(db.deletedOperations||[])]){if(editingOpId&&o.id===editingOpId&&db.operations.includes(o))continue;const v=String(o.invoice||'').trim();if(/^\d+$/.test(v)){const n=parseInt(v,10);if(n>max){max=n;width=v.length}}}const next=String(max+1);return width>next.length?next.padStart(width,'0'):next}
 function setInvoiceSuggestion(){const el=document.getElementById('opInvoice');if(!el)return;const txt='مقترح: '+nextInvoiceNo();el.dataset.origPlaceholder=txt;el.placeholder=(typeof tr==='function')?tr(txt):txt}
-function openOpModal(phone){editingOpId=null;document.getElementById('opModalTitle').textContent='عملية جديدة لهذا العميل';document.getElementById('opSaveBtn').textContent='حفظ العملية';document.getElementById('opPaid').disabled=false;document.getElementById('opPaidWrap').classList.remove('hidden');document.getElementById('opPaymentsBox').classList.add('hidden');document.getElementById('opPayments').innerHTML='';document.getElementById('opPhone').value=phone;findOpCustomer();document.getElementById('opItems').innerHTML='';addItemRow();document.getElementById('opInvoice').value='';setInvoiceSuggestion();document.getElementById('opMeasureBook').value='';document.getElementById('opMeasureNo').value='';document.getElementById('opFitting').value='';document.getElementById('opDelivery').value='';document.getElementById('opPaid').value=0;document.getElementById('opDiscount').value='';document.getElementById('opNotes').value='';calcOp();document.getElementById('opModal').classList.remove('hidden')}
-function closeOpModal(){document.getElementById('opModal').classList.add('hidden')}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeOpModal();closeCustModal();closeWaModal();closeHelpModal()}});
+function openOpModal(phone){closeFittingWarn();editingOpId=null;document.getElementById('opModalTitle').textContent='عملية جديدة لهذا العميل';document.getElementById('opSaveBtn').textContent='حفظ العملية';document.getElementById('opPaid').disabled=false;document.getElementById('opPaidWrap').classList.remove('hidden');document.getElementById('opPaymentsBox').classList.add('hidden');document.getElementById('opPayments').innerHTML='';document.getElementById('opPhone').value=phone;findOpCustomer();document.getElementById('opItems').innerHTML='';addItemRow();setInvoiceSuggestion();document.getElementById('opInvoice').value=nextInvoiceNo();document.getElementById('opMeasureBook').value='';document.getElementById('opMeasureNo').value='';document.getElementById('opFitting').value='';document.getElementById('opDelivery').value='';document.getElementById('opPaid').value=0;document.getElementById('opDiscount').value='';document.getElementById('opNotes').value='';calcOp();document.getElementById('opModal').classList.remove('hidden')}
+function closeOpModal(){closeFittingWarn();document.getElementById('opModal').classList.add('hidden')}
+function closeFittingWarn(){const m=document.getElementById('fittingWarnModal');if(m)m.classList.add('hidden')}
+function openFittingWarn(existing,fitVal,delivery){
+ document.getElementById('fittingWarnText').textContent='تنبيه: توجد عملية مسجلة لهذا العميل في نفس موعد الاستلام (\u2066'+delivery+'\u2069)، وسيتم دمج الإضافة الجديدة فيها. موعد البروفة مختلف بين العملية القديمة والإضافة الجديدة، ولن يتم الحفظ قبل اختيار موعد بروفة واحد.';
+ const oldEl=document.getElementById('fittingChoiceOld'),newEl=document.getElementById('fittingChoiceNew');
+ oldEl.value=existing.fitting;newEl.value=fitVal;oldEl.checked=false;newEl.checked=false;
+ document.getElementById('fittingOldDate').textContent=existing.fitting;
+ document.getElementById('fittingNewDate').textContent=fitVal;
+ document.getElementById('fittingWarnModal').classList.remove('hidden');
+}
+function confirmFittingChoice(){
+ const chosen=document.querySelector('input[name="fittingChoice"]:checked');
+ if(!chosen)return alert('يرجى اختيار موعد بروفة واحد قبل الحفظ');
+ closeFittingWarn();addOperation(chosen.value);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const fw=document.getElementById('fittingWarnModal');if(fw&&!fw.classList.contains('hidden'))closeFittingWarn();else{closeOpModal();closeCustModal();closeWaModal();closeHelpModal()}}});
 function removeItemRow(btn){if(document.querySelectorAll('#opItems .itemRow').length<=1)return alert('يجب إضافة منتج واحد على الأقل');btn.parentElement.remove();calcOp()}
 function addItemRow(item){
  const d=document.createElement('div');d.className='itemRow';if(item){d.dataset.origProduct=item.product;d.dataset.origPrice=Number(item.price||0)}
@@ -934,13 +969,13 @@ function renderProducts(){
 function opItemsList(){return [...document.querySelectorAll('#opItems .itemRow')].map(r=>{const sel=r.querySelector('.opItemProduct');const qty=Math.max(1,Math.round(Number(r.querySelector('.opItemQty').value||1)));if(sel.value==='-1'){const opt=sel.selectedOptions[0];const price=Number(opt.dataset.price||0);return{product:opt.dataset.name,price,qty,lineTotal:price*qty}}const p=db.products[Number(sel.value)];if(!p)return null;const price=(r.dataset.origProduct===p.name&&r.dataset.origPrice!==undefined)?Number(r.dataset.origPrice):p.price;return{product:p.name,price,qty,lineTotal:price*qty}}).filter(Boolean)}
 function opDiscountVal(gross){const d=Math.max(0,Number(document.getElementById('opDiscount')?.value||0));return Math.min(d,gross)}
 function calcOp(){const gross=opItemsList().reduce((s,i)=>s+i.lineTotal,0);const discount=opDiscountVal(gross);const total=gross-discount;const paid=editingOpId?[...document.querySelectorAll('#opPayments .payAmount')].reduce((sum,el)=>sum+Math.max(0,Number(el.value||0)),0):Number(document.getElementById('opPaid').value||0);const lbl=document.getElementById('opDiscountLabel');if(lbl)lbl.style.visibility=discount>0?'visible':'hidden';const row=document.getElementById('opDiscountRow');if(row){row.classList.toggle('hidden',discount<=0);document.getElementById('opDiscountVal').textContent=money(discount)}const gr=document.getElementById('opGrossRow');if(gr){gr.classList.toggle('hidden',discount<=0);document.getElementById('opGross').textContent=money(gross)}const tl=document.getElementById('opTotalLabel');if(tl)tl.textContent=discount>0?'الإجمالي بعد الخصم':'الإجمالي';const pv=document.getElementById('opPaidVal');if(pv)pv.textContent=money(paid);document.getElementById('opTotal').textContent=money(total);const remEl=document.getElementById('opRemain');remEl.textContent=money(total-paid);remEl.classList.toggle('zero',total-paid<=0);return total}
-function addOperation(){
+function addOperation(chosenFitting){
  const phone=document.getElementById('opPhone').value.trim(),c=customerByPhone(phone);
  if(!c)return alert('يرجى اختيار عميل مسجل أولاً');
  const items=opItemsList();if(!items.length)return alert('يرجى إضافة منتج واحد على الأقل');
  const fitVal=document.getElementById('opFitting').value,delVal=document.getElementById('opDelivery').value;
  if(fitVal&&delVal&&fitVal>delVal)return alert('موعد البروفة لا يمكن أن يكون بعد موعد الاستلام');
- const invVal=document.getElementById('opInvoice').value.trim();
+ let invVal=document.getElementById('opInvoice').value.trim();if(!editingOpId&&!invVal){invVal=nextInvoiceNo();document.getElementById('opInvoice').value=invVal}
  let invoiceOp=null;
  if(!editingOpId&&invVal){
   invoiceOp=db.operations.filter(x=>String(x.invoice||'').trim()===invVal).sort((a,b)=>String(a.date||'')<String(b.date||'')?-1:1)[0]||null;
@@ -989,6 +1024,8 @@ function addOperation(){
  const existing=invoiceOp||(delivery?db.operations.filter(o=>o.phone===phone&&o.delivery===delivery).sort((a,b)=>String(a.date||'')<String(b.date||'')?-1:1)[0]:null);
  if(existing){
   if(paid>Math.max(0,Number(existing.total||0)-Number(existing.paid||0))+total+0.0005)return alert('المبلغ المدفوع أكبر من المتبقي');
+  if(existing.fitting&&fitVal&&existing.fitting!==fitVal&&typeof chosenFitting!=='string'){openFittingWarn(existing,fitVal,delivery);return}
+  if(existing.fitting&&fitVal&&existing.fitting!==fitVal&&chosenFitting!==existing.fitting&&chosenFitting!==fitVal){openFittingWarn(existing,fitVal,delivery);return}
   existing.ready=false;existing.readyAt=null;
   if(!Array.isArray(existing.items)||!existing.items.length)existing.items=[{product:existing.product,qty:existing.qty||1,price:existing.qty?existing.total/existing.qty:existing.total,lineTotal:existing.total}];
   const nowIso=new Date().toISOString();
@@ -1005,7 +1042,7 @@ function addOperation(){
   const inv=document.getElementById('opInvoice').value.trim();if(inv&&!existing.invoice)existing.invoice=inv;
   const mno=document.getElementById('opMeasureNo').value.trim();if(mno&&!existing.measureNo)existing.measureNo=mno;
   const mbk=document.getElementById('opMeasureBook').value.trim();if(mbk&&!existing.measureBook)existing.measureBook=mbk;
-  const fit=document.getElementById('opFitting').value;if(fit&&!existing.fitting)existing.fitting=fit;
+  const fit=document.getElementById('opFitting').value;if(typeof chosenFitting==='string'&&chosenFitting)existing.fitting=chosenFitting;else if(fit&&!existing.fitting)existing.fitting=fit;
   const note=document.getElementById('opNotes').value.trim();if(note)existing.notes=existing.notes?existing.notes+'\n'+note:note;
   if(!save())return;closeOpModal();showHistory(phone);alert(invoiceOp?'تمت إضافة العملية إلى العملية القديمة بنفس رقم الفاتورة':'تمت إضافة المنتجات إلى العملية القائمة بنفس موعد الاستلام');return;
  }
@@ -1530,7 +1567,23 @@ const T={
 "اسم القياس مسجل مسبقاً":["Measurement name is already registered","माप का नाम पहले से दर्ज है","پیمائش کا نام پہلے سے درج ہے"],
 "المحصل خلال الشهر":["Collected during the month","महीने के दौरान वसूली","مہینے کے دوران وصولی"],
 "المتبقي من عمليات الشهر":["Remaining from this month's operations","इस महीने के ऑपरेशनों का शेष","اس مہینے کی کارروائیوں کا باقی"],
-"يرجى إدخال مبلغ وتاريخ ووقت صحيحين لكل دفعة":["Enter a valid amount, date and time for each payment","हर भुगतान के लिए सही राशि, तारीख और समय डालें","ہر ادائیگی کے لیے درست رقم، تاریخ اور وقت ڈالیں"]
+"يرجى إدخال مبلغ وتاريخ ووقت صحيحين لكل دفعة":["Enter a valid amount, date and time for each payment","हर भुगतान के लिए सही राशि, तारीख और समय डालें","ہر ادائیگی کے لیے درست رقم، تاریخ اور وقت ڈالیں"],
+"تحذير: توجد عملية في نفس موعد الاستلام":["Warning: there is an operation with the same pickup date","चेतावनी: उसी डिलीवरी तारीख पर एक ऑर्डर है","انتباہ: اسی وصولی تاریخ پر ایک آرڈر موجود ہے"],
+"تنبيه: توجد عملية مسجلة لهذا العميل في نفس موعد الاستلام":["Warning: this customer already has an operation with the same pickup date","चेतावनी: इस ग्राहक का उसी डिलीवरी तारीख पर पहले से ऑर्डर है","انتباہ: اس گاہک کا اسی وصولی تاریخ پر پہلے سے آرڈر موجود ہے"],
+"وسيتم دمج الإضافة الجديدة فيها":["and the new items will be merged into it","और नए उत्पाद उसी में जोड़े जाएंगे","اور نئی مصنوعات اسی میں شامل کی جائیں گی"],
+"موعد البروفة مختلف بين العملية القديمة والإضافة الجديدة، ولن يتم الحفظ قبل اختيار موعد بروفة واحد":["The fitting date differs between the existing operation and the new items, and nothing will be saved before you choose one fitting date","पुराने ऑर्डर और नए उत्पादों की फिटिंग तारीख अलग है, और एक फिटिंग तारीख चुनने से पहले कुछ भी सहेजा नहीं जाएगा","پرانے آرڈر اور نئی مصنوعات کی فٹنگ تاریخ مختلف ہے، اور ایک فٹنگ تاریخ منتخب کرنے سے پہلے کچھ محفوظ نہیں ہوگا"],
+"اختر موعد بروفة واحداً للعملية بعد الدمج قبل الحفظ:":["Choose one fitting date for the merged operation before saving:","सहेजने से पहले मिलाए गए ऑर्डर के लिए एक फिटिंग तारीख चुनें:","محفوظ کرنے سے پہلے ملائے گئے آرڈر کے لیے ایک فٹنگ تاریخ منتخب کریں:"],
+"موعد البروفة في العملية القديمة":["Fitting date in the existing operation","पुराने ऑर्डर की फिटिंग तारीख","پرانے آرڈر کی فٹنگ تاریخ"],
+"موعد البروفة في الإضافة الجديدة":["Fitting date in the new items","नए उत्पादों की फिटिंग तारीख","نئی مصنوعات کی فٹنگ تاریخ"],
+"حفظ بالموعد المختار":["Save with the chosen date","चुनी हुई तारीख के साथ सहेजें","منتخب تاریخ کے ساتھ محفوظ کریں"],
+"إلغاء والعودة دون حفظ":["Cancel and go back without saving","रद्द करें और बिना सहेजे वापस जाएं","منسوخ کریں اور محفوظ کیے بغیر واپس جائیں"],
+"يرجى اختيار موعد بروفة واحد قبل الحفظ":["Choose one fitting date before saving","सहेजने से पहले एक फिटिंग तारीख चुनें","محفوظ کرنے سے پہلے ایک فٹنگ تاریخ منتخب کریں"],
+"الدفتر ورقم القياس":["Book and measurement number","बही और नाप नंबर","بہی اور ناپ نمبر"],
+"المواعيد":["Appointments","अपॉइंटमेंट","ملاقاتیں"],
+"المبالغ والخصم":["Amounts and discount","राशि और छूट","رقم اور رعایت"],
+"المبلغ المدفوع":["Amount paid","भुगतान राशि","ادا شدہ رقم"],
+"اختياري":["Optional","वैकल्पिक","اختیاری"],
+"يُسجل تلقائياً":["Recorded automatically","स्वतः दर्ज होगा","خودکار درج ہوگا"]
 };
 const idx={en:0,hi:1,ur:2};
 let lang=localStorage.getItem('tailorLang')||'ar';
