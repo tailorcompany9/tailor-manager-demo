@@ -470,7 +470,7 @@ header .sub{justify-content:center;margin-top:4px;font-size:12.5px}
  header .logoGet{font-size:9px;padding:1px 5px}
 }
 </style>
-</head>
+<style>.logoGet{white-space:normal!important;text-align:center}.small,header .alt.small,#langSwitch{min-height:40px!important}#shopName{overflow:visible}.customer{cursor:pointer}@media(max-width:560px){.payEditRow{grid-template-columns:34px minmax(0,1fr) auto!important}.payEditRow .payWhenWrap{grid-column:2/-1!important}.payEditRow label{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}}</style></head>
 <body>
 <header><div class="wrap" style="padding:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
 <div class="shopBlock"><h1 id="shopName">محل الخياطة</h1>
@@ -662,7 +662,7 @@ header .sub{justify-content:center;margin-top:4px;font-size:12.5px}
 <button class="wa" onclick="sendManualWa()">إرسال عبر واتساب</button>
 </div></div>
 <!-- طريقة التشغيل: عند إضافة أو تعديل أي ميزة مستقبلاً، حدّث هذا القسم في نفس التعديل -->
-<div id="helpModal" class="modalOverlay hidden" onclick="if(event.target===this)closeHelpModal()">
+<div id="helpModal" data-arabic-only="1" class="modalOverlay hidden" onclick="if(event.target===this)closeHelpModal()">
 <div class="modal">
 <div class="row"><h2 style="margin:0">📖 طريقة التشغيل</h2><p>اسم البرنامج <b>Tailor Manager</b> وأيقونته ماكينة خياطة.</p><span class="spacer"></span><button class="alt small" onclick="closeHelpModal()">إغلاق ✕</button></div>
 <div class="helpBody">
@@ -686,7 +686,7 @@ header .sub{justify-content:center;margin-top:4px;font-size:12.5px}
 <ul><li>صفحة الإدارة محمية بكلمة مرور المدير، وتُقفل تلقائياً عند مغادرتها.</li><li>منها تُضبط بيانات المحل وعدد نسخ الطباعة وكلمة مرور المدير وألوان البرنامج.</li><li>يمكن اختيار مجموعة ألوان جاهزة أو ألوان مخصصة، وتُحفظ وتُطبق مباشرة.</li><li>تُدار المنتجات وأسعارها وخانات القياس من الإدارة.</li><li>الملخص اليومي يعرض عدد القطع وقيمة العمليات المسجلة والمبالغ المحصلة في اليوم المختار، والملخص الشهري يعرض قيمة عمليات الشهر والمحصل خلاله والمتبقي من عمليات الشهر نفسه.</li></ul>
 <h3>اللغة</h3>
 <ul><li>يدعم البرنامج العربية والإنجليزية والهندية والأردية من القائمة أعلى الصفحة، ويُحفظ الاختيار على الجهاز.</li><li>طباعة القياس وكشف المواعيد يتبعان لغة البرنامج، وطباعة الفاتورة بالعربية دائماً.</li></ul>
-<h3>البيانات التجريبية</h3>
+<h3>البيانات التجريبية</h3><ul><li>تم تدقيق البرنامج واختبار الحسابات والحفظ والاستعادة؛ حافظ على نسخة احتياطية من فولدر البيانات.</li></ul>
 <ul><li>هذا نموذج تجريبي ببيانات وهمية للتجربة، وتُحفظ البيانات على نفس الجهاز أثناء التجربة.</li></ul>
 </div>
 </div></div>
@@ -791,12 +791,12 @@ applyTheme();
 const DEV_HASH='68f26d9603e7de196e27fbd03263c7882613cff987122053a89d2db412cf75d8';
 async function sha256Hex(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function opGross(o){const items=Array.isArray(o.items)?o.items:[];if(items.length)return items.reduce((s,i)=>s+Math.max(0,Number(i.lineTotal!=null?i.lineTotal:Number(i.price||0)*Number(i.qty||0))||0),0);return Math.max(0,Number(o.total||0)+Number(o.discount||0))}
-function nextId(list){return list.reduce((m,x)=>Math.max(m,Number(x.id)||0),0)+1}
-function normPhone(v){return String(v||'').replace(/[\s\-()]/g,'')}
+function nextId(list){return [...list,...(db.deletedOperations||[]),...(db.operations||[])].reduce((m,x)=>Math.max(m,Number(x.id)||0),0)+1}
+function normPhone(v){let t=String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[\s\-()]/g,'');if(/^\+965\d{8}$/.test(t))t=t.slice(4);else if(/^965\d{8}$/.test(t))t=t.slice(3);return t}
 function validPhone(v){return /^\+?\d{7,15}$/.test(normPhone(v))}
 function opNet(o){return Math.max(0,opGross(o)-Math.min(Number(o.discount||0),opGross(o)))}
 function normalizePayments(){db.operations.forEach(o=>{if(!Array.isArray(o.payments)){o.payments=Number(o.paid)>0?[{amount:Number(o.paid),date:o.date||new Date().toISOString()}]:[]}o.payments=o.payments.filter(x=>x&&Number.isFinite(Number(x.amount))&&Number(x.amount)>0).map(x=>({amount:Number(x.amount),date:x.date||o.date||new Date().toISOString()}));o.paid=o.payments.reduce((sum,x)=>sum+x.amount,0);o.discount=Math.min(Math.max(0,Number(o.discount)||0),opGross(o));o.total=opNet(o)})}
-function ensureDb(){if(!db||typeof db!=='object')db=structuredClone(seed);db.shop=db.shop||{name:'محل الخياطة',phone:''};if(!Array.isArray(db.products)||!db.products.length)db.products=structuredClone(seed.products);if(!Array.isArray(db.measures))db.measures=structuredClone(seed.measures);if(!Array.isArray(db.customers))db.customers=[];if(!Array.isArray(db.operations))db.operations=[];if(!Array.isArray(db.deletedOperations))db.deletedOperations=[];if(!Array.isArray(db.ledgerEntries))db.ledgerEntries=[];if(!Array.isArray(db.archivedPayments))db.archivedPayments=[];db.customers.forEach(c=>{c.measurements=c.measurements||{}})}
+function ensureDb(){if(!db||typeof db!=='object'||Array.isArray(db))db=structuredClone(seed);db.shop=(db.shop&&typeof db.shop==='object')?db.shop:{name:'محل الخياطة',phone:''};db.shop.name=String(db.shop.name||'محل الخياطة');db.shop.phone=String(db.shop.phone||'');if(!Array.isArray(db.products)||!db.products.length)db.products=structuredClone(seed.products);db.products=db.products.filter(x=>x&&typeof x==='object').map(x=>({name:String(x.name||'منتج'),price:Number.isFinite(Number(x.price))?Math.max(0,Number(x.price)):0}));if(!db.products.length)db.products=structuredClone(seed.products);if(!Array.isArray(db.measures))db.measures=structuredClone(seed.measures);db.measures=db.measures.map(String);['customers','operations','deletedOperations','ledgerEntries','archivedPayments'].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[];db[k]=db[k].filter(x=>x&&typeof x==='object')});const seenPhones=new Map();db.customers=db.customers.filter(c=>{c.name=String(c.name||'');c.phone=normPhone(c.phone);c.measureBook=String(c.measureBook||'');c.measureNo=String(c.measureNo||'');c.measureNotes=String(c.measureNotes||'');if(!c.phone||seenPhones.has(c.phone))return false;seenPhones.set(c.phone,c);if(!c.measurements||typeof c.measurements!=='object')c.measurements={};return true});let maxId=0;[...db.customers,...db.operations,...db.deletedOperations].forEach(x=>{x.id=Number(x.id);if(Number.isFinite(x.id))maxId=Math.max(maxId,x.id)});const usedIds=new Set();[...db.customers,...db.operations,...db.deletedOperations].forEach(x=>{if(!Number.isFinite(x.id)||usedIds.has(x.id))x.id=++maxId;usedIds.add(x.id)});[...db.operations,...db.deletedOperations,...db.ledgerEntries,...db.archivedPayments].forEach(o=>{if(o.phone!==undefined)o.phone=normPhone(o.phone);if(o.invoice!==undefined)o.invoice=String(o.invoice||'')});if(!db.adminPin)db.adminPin='1234';db.adminPin=String(db.adminPin)}
 ensureDb();normalizePayments();let lastSavedDb=JSON.stringify(db);
 function fmtDateTime(v){const d=new Date(v);return isNaN(d)?'':d.toLocaleString('ar-KW-u-nu-latn',{dateStyle:'medium',timeStyle:'short'})}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch{return structuredClone(seed)}}
@@ -804,6 +804,8 @@ function keepScroll(fn){const y=window.scrollY;const r=fn();window.scrollTo(0,y)
 function save(){let ok=false;keepScroll(()=>{try{normalizePayments();ok=localStorage.setItem(KEY,JSON.stringify(db))!==false}catch{ok=false}if(ok){lastSavedDb=JSON.stringify(db);renderAll()}else{try{db=JSON.parse(lastSavedDb)}catch{}ensureDb();normalizePayments();renderAll();alert('تعذر الحفظ على الجهاز، لم يتم حفظ التعديل')}});return ok}
 function money(n){return Number(n||0).toFixed(3)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function jsArg(s){return JSON.stringify(String(s??'')).replace(/</g,'\\u003c')}
+function invKey(v){const t=String(v??'').trim();return /^\d+$/.test(t)?String(parseInt(t,10)):t}
 function lockAdmin(){document.getElementById('adminBody').classList.add('hidden');document.getElementById('pinBox').classList.remove('hidden');document.getElementById('pin').value=''}
 function show(id){document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('activeTab',b.dataset.tab===(id==='operation'?'customers':id)));if(id!=='admin')lockAdmin();if(id!=='operation'){document.getElementById('operation').classList.remove('flaggedPage');document.getElementById('operation').classList.remove('vipPage')}const wasVisible=!document.getElementById(id).classList.contains('hidden');['customers','schedule','operation','admin'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));if(!wasVisible)window.scrollTo({top:0,behavior:'smooth'})}
 function toggleFlag(phone){const c=customerByPhone(phone);if(!c)return;c.blacklisted=!c.blacklisted;save();renderCustomers();showHistory(phone)}
@@ -828,7 +830,7 @@ function renderCustomers(){
  const list=db.customers.filter(c=>c.phone.includes(q)||c.name.includes(q)||String(c.measureNo||'').includes(q)||String(c.measureBook||'').includes(q)||opsFor(c.phone).some(o=>String(o.measureNo||'').includes(q)||String(o.measureBook||'').includes(q)));
  document.getElementById('customerList').innerHTML=list.length?list.map(c=>{
   const ops=opsFor(c.phone),paid=ops.reduce((s,o)=>s+o.paid,0),rem=ops.reduce((s,o)=>s+(o.total-o.paid),0);
-  return `<div class="card customer${c.blacklisted?' flaggedCard':c.distinguished?' vipCard':''}" onclick="showHistory('${esc(c.phone)}')">
+  return `<div class="card customer${c.blacklisted?' flaggedCard':c.distinguished?' vipCard':''}" onclick="showHistory(${jsArg(c.phone)})">
    <h3>${esc(c.name)}${c.distinguished?' <span class="vipBadge">⭐ عميل مميز</span>':''}</h3><div>📞 ${esc(c.phone)}</div>
    <div class="muted">${measureLabel(c)?'الدفتر / رقم القياس: '+esc(measureLabel(c)):'القياسات مسجلة بالتفصيل'}</div>
    <div class="row" style="margin-top:8px"><span class="pill">${ops.length} عملية</span></div>
@@ -846,17 +848,17 @@ function showHistory(phone){
  document.getElementById('operation').classList.toggle('flaggedPage',!!c.blacklisted);
  document.getElementById('operation').classList.toggle('vipPage',!c.blacklisted&&!!c.distinguished);
  document.getElementById('opPhone').value=phone;findOpCustomer();
- document.getElementById('customerPage').innerHTML=`<div class="card"><div class="row custHead"><button class="alt small" onclick="show('customers')">⬅ العودة إلى العملاء</button><span class="spacer"></span><button class="${c.distinguished?'alt':'wa'} small" onclick="toggleVip('${esc(c.phone)}')">${c.distinguished?'إزالة تمييز العميل':'⭐ تعليم كعميل مميز'}</button> <button class="${c.blacklisted?'alt':'warn'} small" onclick="toggleFlag('${esc(c.phone)}')">${c.blacklisted?'إزالة العلامة':'⚑ وضع علامة على العميل'}</button></div><h2>${esc(c.name)}</h2>
+ document.getElementById('customerPage').innerHTML=`<div class="card"><div class="row custHead"><button class="alt small" onclick="show('customers')">⬅ العودة إلى العملاء</button><span class="spacer"></span><button class="${c.distinguished?'alt':'wa'} small" onclick="toggleVip(${jsArg(c.phone)})">${c.distinguished?'إزالة تمييز العميل':'⭐ تعليم كعميل مميز'}</button> <button class="${c.blacklisted?'alt':'warn'} small" onclick="toggleFlag(${jsArg(c.phone)})">${c.blacklisted?'إزالة العلامة':'⚑ وضع علامة على العميل'}</button></div><h2>${esc(c.name)}</h2>
  <div class="grid" style="margin-top:12px">
  <div><label>اسم العميل</label><input id="editCustName" value="${esc(c.name)}"></div>
  <div><label>رقم الهاتف</label><input id="editCustPhone" inputmode="tel" value="${esc(c.phone)}" oninput="checkEditDup('${esc(c.phone)}')"><div id="editDupAlert"></div></div>
  </div>
- <button onclick="saveCustomerInfo('${esc(c.phone)}')">حفظ بيانات العميل</button>
+ <button onclick="saveCustomerInfo(${jsArg(c.phone)})">حفظ بيانات العميل</button>
  <h3>قياسات العميل</h3>
  <div class="grid"><div><label>الدفتر</label><input id="editMeasureBook" value="${esc(c.measureBook||'')}"></div><div><label>رقم القياس</label><input id="editMeasureNo" value="${esc(c.measureNo||'')}"></div>
  ${db.measures.map(m=>`<div><label>${esc(m)}</label><input data-edit-measure="${esc(m)}" value="${esc((c.measurements||{})[m]||'')}"></div>`).join('')}
  <div><label>ملاحظات القياس</label><textarea id="editMeasureNotes" rows="2" placeholder="أدخل ملاحظة متعلقة بالقياس...">${esc(c.measureNotes||'')}</textarea></div></div>
- <button onclick="saveMeasurements('${esc(c.phone)}')">حفظ القياسات والملاحظات</button> <button onclick="openOpModal('${esc(c.phone)}')">➕ عملية جديدة</button></div>`;
+ <button onclick="saveMeasurements(${jsArg(c.phone)})">حفظ القياسات والملاحظات</button> <button onclick="openOpModal(${jsArg(c.phone)})">➕ عملية جديدة</button></div>`;
  if(unsaved){document.getElementById('editCustName').value=unsaved.name;document.getElementById('editCustPhone').value=unsaved.phone;document.getElementById('editMeasureBook').value=unsaved.book;document.getElementById('editMeasureNo').value=unsaved.no;document.getElementById('editMeasureNotes').value=unsaved.notes;document.querySelectorAll('[data-edit-measure]').forEach(i=>{if(i.dataset.editMeasure in unsaved.measures)i.value=unsaved.measures[i.dataset.editMeasure]})}
  renderCustomerOps(phone);
  finish();
@@ -1010,18 +1012,18 @@ function calcOp(){const gross=opItemsList().reduce((s,i)=>s+i.lineTotal,0);const
 function addOperation(chosenFitting){
  const phone=document.getElementById('opPhone').value.trim(),c=customerByPhone(phone);
  if(!c)return alert('يرجى اختيار عميل مسجل أولاً');
- const items=opItemsList();if(!items.length)return alert('يرجى إضافة منتج واحد على الأقل');
+ if([...document.querySelectorAll('#opItems .opItemQty')].some(el=>!Number.isInteger(Number(el.value))||Number(el.value)<1))return alert('يرجى إدخال عدد صحيح أكبر من صفر لكل منتج');const items=opItemsList();if(!items.length)return alert('يرجى إضافة منتج واحد على الأقل');
  const fitVal=document.getElementById('opFitting').value,delVal=document.getElementById('opDelivery').value;
  if(fitVal&&delVal&&fitVal>delVal)return alert('موعد البروفة لا يمكن أن يكون بعد موعد الاستلام');
  let invVal=document.getElementById('opInvoice').value.trim();if(!editingOpId&&!invVal){invVal=nextInvoiceNo();document.getElementById('opInvoice').value=invVal}
  let invoiceOp=null;
  if(!editingOpId&&invVal){
-  invoiceOp=db.operations.filter(x=>String(x.invoice||'').trim()===invVal).sort((a,b)=>String(a.date||'')<String(b.date||'')?-1:1)[0]||null;
+  invoiceOp=db.operations.filter(x=>invKey(x.invoice)===invKey(invVal)).sort((a,b)=>String(a.date||'')<String(b.date||'')?-1:1)[0]||null;
   if(invoiceOp&&invoiceOp.phone!==phone)return alert('تحذير: رقم الفاتورة مسجل من قبل لعميل آخر، لن تُسجل العملية');
   if(invoiceOp&&(invoiceOp.delivery||'')!==(delVal||''))return alert('تحذير: رقم الفاتورة مسجل من قبل بموعد استلام مختلف، لن تُسجل العملية');
-  if(!invoiceOp&&(db.deletedOperations||[]).some(x=>String(x.invoice||'').trim()===invVal))return alert('تحذير: رقم الفاتورة مسجل من قبل، لن تُسجل العملية');
+  if(!invoiceOp&&(db.deletedOperations||[]).some(x=>invKey(x.invoice)===invKey(invVal)))return alert('تحذير: رقم الفاتورة مسجل من قبل، لن تُسجل العملية');
  }
- if(editingOpId&&invVal&&(db.operations.some(x=>String(x.invoice||'').trim()===invVal&&x.id!==editingOpId)||(db.deletedOperations||[]).some(x=>String(x.invoice||'').trim()===invVal)))return alert('تحذير: رقم الفاتورة مسجل من قبل، لن يُحفظ التعديل');
+ if(editingOpId&&invVal&&(db.operations.some(x=>invKey(x.invoice)===invKey(invVal)&&x.id!==editingOpId)||(db.deletedOperations||[]).some(x=>invKey(x.invoice)===invKey(invVal))))return alert('تحذير: رقم الفاتورة مسجل من قبل، لن يُحفظ التعديل');
  const gross=items.reduce((s,i)=>s+i.lineTotal,0);const discount=opDiscountVal(gross);const total=gross-discount;
  if(editingOpId){
   const o=db.operations.find(x=>x.id===editingOpId);if(!o)return;
@@ -1032,7 +1034,7 @@ function addOperation(chosenFitting){
   ensureDb();
   const origPays=Array.isArray(o.payments)?o.payments.map(x=>({amount:Number(x.amount||0),date:x.date})):[];
   const keptOrig=new Set();
-  editedPayments.forEach(x=>{if(x._origDate){const idx=origPays.findIndex((y,i)=>!keptOrig.has(i)&&y.date===x._origDate&&Math.abs(y.amount-Number(x._origAmount||0))<0.0005);if(idx>=0)keptOrig.add(idx);const delta=x.amount-Number(x._origAmount||0);if(Math.abs(delta)>0.0005){db.archivedPayments.push({amount:-delta,date:x._origDate,opId:o.id,invoice:o.invoice||'',phone:o.phone,kind:'payment-edit-offset'});db.ledgerEntries.push({date:nowEdit,kind:delta<0?'refund':'payment-adjustment',qty:0,sales:0,payment:delta,remain:0,count:0,opId:o.id,invoice:o.invoice||'',phone:o.phone})}}});
+  editedPayments.forEach(x=>{if(x._origDate){const idx=origPays.findIndex((y,i)=>!keptOrig.has(i)&&y.date===x._origDate&&Math.abs(y.amount-Number(x._origAmount||0))<0.0005);if(idx>=0)keptOrig.add(idx);const delta=x.amount-Number(x._origAmount||0);if(Math.abs(delta)<=0.0005&&x._origDate&&x.date!==x._origDate){db.archivedPayments.push({amount:x.amount,date:x._origDate,opId:o.id,invoice:o.invoice||'',phone:o.phone,kind:'payment-date-offset'});db.ledgerEntries.push({date:x.date,kind:'payment-date',qty:0,sales:0,payment:x.amount,remain:0,count:0,opId:o.id,invoice:o.invoice||'',phone:o.phone})}if(Math.abs(delta)>0.0005){db.archivedPayments.push({amount:-delta,date:x._origDate,opId:o.id,invoice:o.invoice||'',phone:o.phone,kind:'payment-edit-offset'});db.ledgerEntries.push({date:nowEdit,kind:delta<0?'refund':'payment-adjustment',qty:0,sales:0,payment:delta,remain:0,count:0,opId:o.id,invoice:o.invoice||'',phone:o.phone})}}});
   origPays.forEach((y,i)=>{if(!keptOrig.has(i)&&y.amount>0){db.archivedPayments.push({amount:y.amount,date:y.date,opId:o.id,invoice:o.invoice||'',phone:o.phone,kind:'payment-removed'});db.ledgerEntries.push({date:nowEdit,kind:'refund',qty:0,sales:0,payment:-y.amount,remain:0,count:0,opId:o.id,invoice:o.invoice||'',phone:o.phone})}});
   o.payments=editedPayments.map(x=>({amount:x.amount,date:x.date}));o.paid=o.payments.reduce((sum,x)=>sum+x.amount,0);
   const oldItems=(o.items&&o.items.length?o.items:[{product:o.product,qty:o.qty||1,price:o.qty?(Number(o.total||0)+Number(o.discount||0))/o.qty:Number(o.total||0)+Number(o.discount||0),lineTotal:Number(o.total||0)+Number(o.discount||0)}]).map(i=>({...i}));
@@ -1066,9 +1068,9 @@ function addOperation(chosenFitting){
   if(existing.fitting&&fitVal&&existing.fitting!==fitVal&&typeof chosenFitting!=='string'){openFittingWarn(existing,fitVal,delivery);return}
   if(existing.fitting&&fitVal&&existing.fitting!==fitVal&&chosenFitting!==existing.fitting&&chosenFitting!==fitVal){openFittingWarn(existing,fitVal,delivery);return}
   existing.ready=false;existing.readyAt=null;
-  if(!Array.isArray(existing.items)||!existing.items.length)existing.items=[{product:existing.product,qty:existing.qty||1,price:existing.qty?existing.total/existing.qty:existing.total,lineTotal:existing.total}];
+  if(!Array.isArray(existing.items)||!existing.items.length)existing.items=[{product:existing.product,qty:existing.qty||1,price:existing.qty?(Number(existing.total||0)+Number(existing.discount||0))/existing.qty:Number(existing.total||0)+Number(existing.discount||0),lineTotal:Number(existing.total||0)+Number(existing.discount||0)}];
   const nowIso=new Date().toISOString();
-  if(!Array.isArray(existing.additions)||!existing.additions.length)existing.additions=[{date:existing.date,items:existing.items.map(i=>({...i}))}];
+  if(!Array.isArray(existing.additions)||!existing.additions.length)existing.additions=[{date:existing.date,items:existing.items.map(i=>({...i})),discount:Number(existing.discount||0)}];
   existing.additions.push({date:nowIso,items:items.map(i=>({...i})),discount});
   items.forEach(i=>{const same=existing.items.find(x=>x.product===i.product&&Number(x.price)===Number(i.price));if(same){same.qty=Number(same.qty||0)+i.qty;same.lineTotal=Number(same.price)*same.qty}else existing.items.push({...i})});
   existing.product=existing.items.map(i=>i.product).join(' + ');
@@ -1117,7 +1119,7 @@ function renderSchedule(){
  document.getElementById('scheduleList').innerHTML=list.length?'<div class="schedListHead">العمليات</div>'+list.map(o=>{
   const c=customerByPhone(o.phone);
   const types=[(has?inRange(o.fitting):!!o.fitting)?'موعد بروفة':'',(has?inRange(o.delivery):!!o.delivery)?'موعد استلام':''].filter(Boolean).join(' + ');
-  return `<div class="row schedHead" style="margin-top:14px"><b style="font-size:18px">${esc(c?c.name:o.phone)}</b><span>📞 ${esc(o.phone)}</span><span class="pill">${types}</span><span class="spacer"></span><button class="alt small" onclick="showHistory('${esc(o.phone)}')">عرض ملف العميل</button></div>`+opCard(o,'sched');
+  return `<div class="row schedHead" style="margin-top:14px"><b style="font-size:18px">${esc(c?c.name:o.phone)}</b><span>📞 ${esc(o.phone)}</span><span class="pill">${types}</span><span class="spacer"></span><button class="alt small" onclick="showHistory(${jsArg(o.phone)})">عرض ملف العميل</button></div>`+opCard(o,'sched');
  }).join(''):q?'<p class="muted">لا توجد عمليات مطابقة للبحث</p>':has?'<p class="muted">لا توجد مواعيد بروفة أو استلام في هذه الفترة</p>':'<p class="muted">لا توجد عمليات مسجلة</p>';
  _restore();
 }
@@ -1142,8 +1144,8 @@ async function unlock(){
  }
  alert('كلمة المرور غير صحيحة');
 }
-function saveSettings(){saveCustomTheme();db.printCopies=Math.min(20,Math.max(1,Math.round(Number(document.getElementById('setPrintCopies').value)||1)));db.invoicePrintCopies=Math.min(20,Math.max(1,Math.round(Number(document.getElementById('setInvoicePrintCopies').value)||1)));db.schedulePrintCopies=Math.min(20,Math.max(1,Math.round(Number(document.getElementById('setSchedulePrintCopies').value)||1)));db.shop.name=document.getElementById('setShop').value.trim()||db.shop.name;db.shop.phone=document.getElementById('setPhone').value.trim();const np=document.getElementById('setAdminPin').value;if(np&&np.length<4)return alert('كلمة مرور المدير يجب ألا تقل عن 4 خانات');if(np){db.adminPin=np;document.getElementById('setAdminPin').value=''}if(save())alert('تم حفظ الإعدادات')}
-function addProduct(){const name=document.getElementById('newProduct').value.trim(),priceRaw=document.getElementById('newPrice').value,price=Number(priceRaw);if(!name||priceRaw===''||!(price>=0))return alert('يرجى إدخال اسم المنتج والسعر');if(db.products.some(p=>p.name===name))return alert('هذا المنتج مسجل مسبقاً');db.products.push({name,price});document.getElementById('newProduct').value='';document.getElementById('newPrice').value='';save()}
+function saveSettings(){const _np=document.getElementById('setAdminPin').value;if(_np&&_np.length<4)return alert('كلمة مرور المدير يجب ألا تقل عن 4 خانات');saveCustomTheme();db.printCopies=Math.min(20,Math.max(1,Math.round(Number(document.getElementById('setPrintCopies').value)||1)));db.invoicePrintCopies=Math.min(20,Math.max(1,Math.round(Number(document.getElementById('setInvoicePrintCopies').value)||1)));db.schedulePrintCopies=Math.min(20,Math.max(1,Math.round(Number(document.getElementById('setSchedulePrintCopies').value)||1)));db.shop.name=document.getElementById('setShop').value.trim()||db.shop.name;db.shop.phone=document.getElementById('setPhone').value.trim();const np=document.getElementById('setAdminPin').value;if(np&&np.length<4)return alert('كلمة مرور المدير يجب ألا تقل عن 4 خانات');if(np){db.adminPin=np;document.getElementById('setAdminPin').value=''}if(save())alert('تم حفظ الإعدادات')}
+function addProduct(){const name=document.getElementById('newProduct').value.trim(),priceRaw=document.getElementById('newPrice').value,price=Number(priceRaw);if(!name||priceRaw===''||!Number.isFinite(price)||!(price>=0))return alert('يرجى إدخال اسم المنتج والسعر');if(db.products.some(p=>p.name===name))return alert('هذا المنتج مسجل مسبقاً');db.products.push({name,price});document.getElementById('newProduct').value='';document.getElementById('newPrice').value='';save()}
 function deleteProduct(i){if(db.products.length<=1)return alert('يجب بقاء منتج واحد على الأقل');if(confirm('هل تريد حذف المنتج؟')){db.products.splice(i,1);save()}}
 function renderMeasureNames(){document.getElementById('measureNames').innerHTML=db.measures.map((m,i)=>`<div class="row prodRow"><b>${esc(m)}</b><span></span><button class="small warn" onclick="deleteMeasure(${i})">حذف</button></div>`).join('')}
 function addMeasure(){const v=document.getElementById('newMeasure').value.trim();if(!v)return;if(db.measures.includes(v))return alert('اسم القياس مسجل مسبقاً');db.measures.push(v);document.getElementById('newMeasure').value='';save()}
@@ -1159,8 +1161,8 @@ function renderDaily(){
   const pays=Array.isArray(o.payments)&&o.payments.length?o.payments:(o.paid>0?[{amount:o.paid,date:o.date}]:[]);
   pays.forEach(x=>{if(dayKey(x.date)===day){payCount++;payTotal+=Number(x.amount||0)}});
  });
- (db.archivedPayments||[]).forEach(x=>{if(dayKey(x.date)===day){payTotal+=Number(x.amount||0);if(x.kind==='payment-removed')payCount++}});
- (db.ledgerEntries||[]).forEach(x=>{if(dayKey(x.date)===day){prodCount+=Number(x.qty||0);prodTotal+=Number(x.sales||0);payTotal+=Number(x.payment||0);if(Number(x.payment||0)!==0)payCount++}});
+ (db.archivedPayments||[]).forEach(x=>{if(dayKey(x.date)===day){payTotal+=Number(x.amount||0);if(x.kind==='payment-removed')payCount=Math.max(0,payCount-1)}});
+ (db.ledgerEntries||[]).forEach(x=>{if(dayKey(x.date)===day){prodCount+=Number(x.qty||0);prodTotal+=Number(x.sales||0);payTotal+=Number(x.payment||0);if(Number(x.payment||0)>0)payCount++;else if(Number(x.payment||0)<0)payCount=Math.max(0,payCount-1)}});
  document.getElementById('daily').innerHTML=`<label>التاريخ</label>
  <input id="daySel" type="date" value="${day}" onchange="renderDaily()">
  <h3>العمليات المسجلة</h3>
@@ -1190,7 +1192,7 @@ function renderMonthly(){
 }
 function checkDup(){
  const phone=normPhone(document.getElementById('cPhone').value),c=customerByPhone(phone);
- document.getElementById('dupAlert').innerHTML=c?`<div class="card" style="background:#fdecea;border-color:#b42318">⚠️ هذا الرقم مسجل مسبقاً باسم <b>${esc(c.name)}</b> <button class="small" onclick="closeCustModal();showHistory('${esc(c.phone)}')">عرض ملف العميل</button></div>`:'';
+ document.getElementById('dupAlert').innerHTML=c?`<div class="card" style="background:#fdecea;border-color:#b42318">⚠️ هذا الرقم مسجل مسبقاً باسم <b>${esc(c.name)}</b> <button class="small" onclick="closeCustModal();showHistory(${jsArg(c.phone)})">عرض ملف العميل</button></div>`:'';
 }
 function saveMeasurements(phone){
  const c=customerByPhone(phone);if(!c)return;
