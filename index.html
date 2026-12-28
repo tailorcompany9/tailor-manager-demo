@@ -604,6 +604,15 @@ header .sub{justify-content:center;margin-top:4px;font-size:12.5px}
 </div>
 
 <div class="card">
+<h2>📊 إكسيل</h2>
+<p class="muted">نزّل نسخة إكسيل فيها العملاء والعمليات والدفعات والمنتجات، أو استورد ملف إكسيل من نفس النسخة بعد تعديله.</p>
+<div class="row" style="gap:10px">
+<button onclick="exportExcel()">⬇️ تنزيل نسخة إكسيل</button>
+<button class="alt" onclick="importExcel()">⬆️ استيراد إكسيل</button>
+</div>
+</div>
+
+<div class="card">
 <h2>البيانات التجريبية</h2>
 <button class="warn" onclick="resetDemo()">استعادة البيانات التجريبية</button>
 </div>
@@ -679,7 +688,7 @@ header .sub{justify-content:center;margin-top:4px;font-size:12.5px}
 <h3>المواعيد</h3>
 <ul><li>تظهر كل العمليات في صفحة المواعيد مرتبة من الأخيرة إلى الأولى، ويمكن تحديد فترة أكيدة «من تاريخ» و«إلى تاريخ» معاً لتصفية العمليات داخلها.</li><li>يمكن البحث في العمليات برقم الهاتف أو الاسم أو رقم القياس، مع فلتر الفترة في الوقت نفسه.</li><li>ملخص المواعيد وحسابه لا يظهران إلا بعد تحديد فترة أكيدة، ويعرض إجمالي عدد القطع وعدد مواعيد البروفة والاستلام للفترة المحددة، بعناوين وأرقام منظمة في صفوف بمحاذاة واحدة.</li><li>نتائج المواعيد تظهر ببطاقات عمليات كاملة بكل أزرارها.</li><li>«طباعة كشف المواعيد» تطبع الفترة المحددة والبحث الحالي معاً، وفيها عمودا خياط وقصّاص وعمود ملاحظات فارغ للكتابة اليدوية، ومن دون فترة تطبع مواعيد اليوم.</li></ul>
 <h3>الطباعة</h3>
-<ul><li>«طباعة القياس» تطبع في النصف العلوي من ورقة A4: العميل والهاتف وموعد البروفة والاستلام والمنتجات والقياسات والدفتر ورقم القياس وملاحظات العملية والقياس، وبلغة البرنامج المختارة.</li><li>عدد نسخ طباعة القياس والفاتورة وكشف المواعيد يحددها المدير في إعدادات الطباعة بالإدارة، وكل نسخة قياس أو فاتورة في ورقة نصف A4 لوحدها، فلا تُجمع نسختان في ورقة واحدة.</li><li>«طباعة الفاتورة» تطبع فاتورة العميل بالعربية دائماً، دون ملاحظات العملية.</li><li>في هذا النموذج تظهر معاينة طباعة المتصفح، أما البرنامج النهائي المثبت فيمكنه الطباعة مباشرة.</li></ul>
+<ul><li>«طباعة القياس» تطبع في النصف العلوي من ورقة A4: العميل والهاتف وموعد البروفة والاستلام والمنتجات والقياسات والدفتر ورقم القياس وملاحظات العملية والقياس، وبلغة البرنامج المختارة.</li><li>عدد نسخ طباعة القياس والفاتورة وكشف المواعيد يحددها المدير في إعدادات الطباعة بالإدارة، وكل نسخة قياس أو فاتورة في ورقة نصف A4 لوحدها، فلا تُجمع نسختان في ورقة واحدة.</li><li>«طباعة الفاتورة» تطبع فاتورة العميل بالعربية دائماً، دون ملاحظات العملية.</li><li>من صفحة الإدارة قسم «إكسيل»: «تنزيل نسخة إكسيل» ينزّل ملف إكسيل فيه العملاء بقياساتهم والعمليات والدفعات والمنتجات، و«استيراد إكسيل» يستورد ملفاً من نفس النسخة بعد تعديله؛ الموجود بنفس رقم الهاتف أو رقم الفاتورة يُحدَّث، والجديد يُضاف، ولا يُحذف أي بيان، وتُحفظ نسخة احتياطية قبل الاستيراد.</li><li>في هذا النموذج تظهر معاينة طباعة المتصفح، أما البرنامج النهائي المثبت فيمكنه الطباعة مباشرة.</li></ul>
 <h3>واتساب</h3>
 <ul><li>لكل عملية ثلاث رسائل: البروفة جاهزة، الطلب جاهز للاستلام، ورسالة يدوية تُكتب ثم تُرسل.</li><li>يفتح واتساب والرسالة جاهزة لمراجعتها وإرسالها يدوياً.</li></ul>
 <h3>الإدارة</h3>
@@ -1356,6 +1365,185 @@ function openWaModal(id){const o=db.operations.find(x=>x.id===id);if(!o)return;w
 function closeWaModal(){document.getElementById('waModal').classList.add('hidden')}
 function sendManualWa(){const o=db.operations.find(x=>x.id===waOpId);if(!o)return;const text=document.getElementById('waText').value.trim();if(!text)return alert('يرجى إدخال نص الرسالة أولاً');closeWaModal();openWaLink(o.phone,text)}
 function resetDemo(){if(confirm('هل تريد استعادة البيانات التجريبية؟')){db=structuredClone(seed);normalizePayments();if(save())alert('تمت الإعادة')}}
+// ===== إكسيل: تنزيل نسخة إكسيل واستيراد إكسيل (بدون مكتبات خارجية) =====
+const XL_CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}})();
+function xlEsc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function xlCol(n){let s='';n++;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-m-1)/26}return s}
+function xlSheetXml(rows){let out='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" rightToLeft="1"/></sheetViews><sheetData>';
+ rows.forEach((row,r)=>{out+='<row r="'+(r+1)+'">';row.forEach((v,c)=>{if(v===''||v==null)return;const ref=xlCol(c)+(r+1);
+  if(typeof v==='number'&&isFinite(v))out+='<c r="'+ref+'"><v>'+v+'</v></c>';
+  else out+='<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+xlEsc(v)+'</t></is></c>'});out+='</row>'});
+ return out+'</sheetData></worksheet>'}
+function xlZip(files){const enc=new TextEncoder();let offset=0;const chunks=[],central=[];
+ for(const f of files){const name=enc.encode(f.name),data=enc.encode(f.data),crc=XL_CRC(data);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);
+  h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);
+  chunks.push(new Uint8Array(h.buffer),name,data);
+  const cd=new DataView(new ArrayBuffer(46));cd.setUint32(0,0x02014b50,true);cd.setUint16(4,20,true);cd.setUint16(6,20,true);cd.setUint16(8,0x0800,true);
+  cd.setUint32(16,crc,true);cd.setUint32(20,data.length,true);cd.setUint32(24,data.length,true);cd.setUint16(28,name.length,true);cd.setUint32(42,offset,true);
+  central.push(new Uint8Array(cd.buffer),name);offset+=30+name.length+data.length}
+ const cdSize=central.reduce((s,c)=>s+c.length,0);
+ const end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);
+ end.setUint32(12,cdSize,true);end.setUint32(16,offset,true);
+ return new Blob([...chunks,...central,new Uint8Array(end.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function xlBuild(sheets){
+ const types='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+sheets.map((s,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>';
+ const rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+ const wb='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheets.map((s,i)=>'<sheet name="'+xlEsc(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>';
+ const wbRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((s,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'</Relationships>';
+ return xlZip([{name:'[Content_Types].xml',data:types},{name:'_rels/.rels',data:rels},{name:'xl/workbook.xml',data:wb},{name:'xl/_rels/workbook.xml.rels',data:wbRels},
+  ...sheets.map((s,i)=>({name:'xl/worksheets/sheet'+(i+1)+'.xml',data:xlSheetXml(s.rows)}))])}
+function xlDateOnly(v){if(!v)return'';const s=String(v);return /^\d{4}-\d{2}-\d{2}/.test(s)?s.slice(0,10):s}
+function xlSheets(){
+ const meas=db.measures||[];
+ const cust=[['اسم العميل','رقم الهاتف','الدفتر','رقم القياس',...meas,'ملاحظات القياس','عميل مميز','معلّم بالأحمر']];
+ db.customers.forEach(c=>cust.push([c.name||'',c.phone||'',c.measureBook||'',c.measureNo||'',...meas.map(m=>(c.measurements||{})[m]??''),c.measureNotes||'',c.distinguished?'نعم':'',c.blacklisted?'نعم':'']));
+ const ops=[['رقم الفاتورة','رقم الهاتف','اسم العميل','المنتجات','عدد القطع','الإجمالي قبل الخصم','الخصم','الإجمالي','المدفوع','المتبقي','الدفتر','رقم القياس','موعد البروفة','موعد الاستلام','تاريخ التسجيل','جاهز','ملاحظات']];
+ const pays=[['رقم الفاتورة','رقم الهاتف','المبلغ','التاريخ']];
+ db.operations.forEach(o=>{const c=customerByPhone(o.phone);const items=(o.items||[]).map(i=>i.product+' × '+i.qty+' ('+money(i.price)+')').join(' + ')||o.product||'';
+  ops.push([o.invoice||'',o.phone||'',c?c.name:'',items,Number(o.qty)||0,Number(money(opGross(o))),Number(o.discount)||0,Number(money(opNet(o))),Number(money(o.paid)),Number(money(Math.max(0,opNet(o)-o.paid))),o.measureBook||'',o.measureNo||'',xlDateOnly(o.fitting),xlDateOnly(o.delivery),xlDateOnly(o.date),o.ready?'نعم':'',o.notes||'']);
+  (o.payments||[]).forEach(p=>pays.push([o.invoice||'',o.phone||'',Number(p.amount)||0,xlDateOnly(p.date)]))});
+ const prods=[['المنتج','السعر']];db.products.forEach(p=>prods.push([p.name,Number(p.price)||0]));
+ return [{name:'العملاء',rows:cust},{name:'العمليات',rows:ops},{name:'الدفعات',rows:pays},{name:'المنتجات',rows:prods}]}
+async function exportExcel(){
+ try{
+  const blob=xlBuild(xlSheets());
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  const name='tailor-manager-excel-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.xlsx';
+  if(window.desktop&&window.desktop.saveExcel){
+   const b64=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.readAsDataURL(blob)});
+   const saved=await window.desktop.saveExcel(name,b64);
+   if(saved)alert('تم تنزيل ملف الإكسيل: '+saved);
+   return;
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  alert('تم تنزيل ملف الإكسيل: '+name+' — هتلاقيه في مجلد التنزيلات (Downloads)');
+ }catch(e){alert('تعذر تنزيل ملف الإكسيل')}
+}
+// --- قراءة إكسيل ---
+async function xlUnzip(buf){
+ const bytes=new Uint8Array(buf),dv=new DataView(buf);let eocd=-1;
+ for(let i=bytes.length-22;i>=0;i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
+ if(eocd<0)throw new Error('zip');
+ const count=dv.getUint16(eocd+10,true);let off=dv.getUint32(eocd+16,true);const files={};
+ const dec=new TextDecoder();
+ for(let n=0;n<count;n++){
+  if(dv.getUint32(off,true)!==0x02014b50)break;
+  const method=dv.getUint16(off+10,true),size=dv.getUint32(off+20,true),nl=dv.getUint16(off+28,true),el=dv.getUint16(off+30,true),cl=dv.getUint16(off+32,true),lho=dv.getUint32(off+42,true);
+  const name=dec.decode(bytes.slice(off+46,off+46+nl));
+  const lnl=dv.getUint16(lho+26,true),lel=dv.getUint16(lho+28,true),start=lho+30+lnl+lel;
+  const comp=bytes.slice(start,start+size);
+  if(method===0)files[name]=comp;
+  else if(method===8){const ds=new DecompressionStream('deflate-raw');
+   files[name]=new Uint8Array(await new Response(new Blob([comp]).stream().pipeThrough(ds)).arrayBuffer())}
+  off+=46+nl+el+cl}
+ return files}
+function xlParseSheet(xml,shared){
+ const doc=new DOMParser().parseFromString(xml,'application/xml');const rows=[];
+ doc.querySelectorAll('row').forEach(r=>{const row=[];
+  r.querySelectorAll('c').forEach(c=>{const ref=c.getAttribute('r')||'';const letters=ref.replace(/[0-9]/g,'');
+   let idx=0;for(const ch of letters)idx=idx*26+(ch.charCodeAt(0)-64);idx--;
+   const t=c.getAttribute('t');let v='';
+   if(t==='s'){const vEl=c.querySelector('v');v=vEl?shared[Number(vEl.textContent)]??'':''}
+   else if(t==='inlineStr'){v=[...c.querySelectorAll('t')].map(x=>x.textContent).join('')}
+   else{const vEl=c.querySelector('v');v=vEl?vEl.textContent:''}
+   if(idx>=0)row[idx]=v});
+  rows.push(row)});
+ return rows}
+async function xlRead(buf){
+ const files=await xlUnzip(buf);const dec=new TextDecoder();
+ let shared=[];
+ if(files['xl/sharedStrings.xml']){const doc=new DOMParser().parseFromString(dec.decode(files['xl/sharedStrings.xml']),'application/xml');
+  shared=[...doc.querySelectorAll('si')].map(si=>[...si.querySelectorAll('t')].map(x=>x.textContent).join(''))}
+ const wbDoc=new DOMParser().parseFromString(dec.decode(files['xl/workbook.xml']),'application/xml');
+ const relDoc=files['xl/_rels/workbook.xml.rels']?new DOMParser().parseFromString(dec.decode(files['xl/_rels/workbook.xml.rels']),'application/xml'):null;
+ const rels={};if(relDoc)relDoc.querySelectorAll('Relationship').forEach(r=>rels[r.getAttribute('Id')]=r.getAttribute('Target'));
+ const sheets={};
+ wbDoc.querySelectorAll('sheet').forEach((s,i)=>{const name=s.getAttribute('name');
+  let target=rels[s.getAttribute('r:id')]||('worksheets/sheet'+(i+1)+'.xml');
+  target=target.replace(/^\//,'');if(!target.startsWith('xl/'))target='xl/'+target;
+  if(files[target])sheets[name]=xlParseSheet(dec.decode(files[target]),shared)});
+ return sheets}
+function xlNum(v){const t=String(v??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[,٬\s]/g,'').replace('٫','.');
+ const n=Number(t);return isFinite(n)?n:0}
+function xlDate(v){const s=String(v??'').trim();if(!s)return'';
+ if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);
+ const n=Number(s);if(isFinite(n)&&n>20000&&n<80000){const d=new Date(Date.UTC(1899,11,30)+n*86400000);return d.toISOString().slice(0,10)}
+ const m=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+ return s}
+function xlHead(rows){const h=(rows[0]||[]).map(x=>String(x??'').trim());const map={};h.forEach((x,i)=>{if(x)map[x]=i});return{map,body:rows.slice(1).filter(r=>r.some(c=>String(c??'').trim()!==''))}}
+async function importExcelFile(file){
+ try{
+  const sheets=await xlRead(await file.arrayBuffer());
+  const custSheet=sheets['العملاء'],opsSheet=sheets['العمليات'],paySheet=sheets['الدفعات'],prodSheet=sheets['المنتجات'];
+  if(!custSheet&&!opsSheet)throw new Error('sheets');
+  const cust=custSheet?xlHead(custSheet):{map:{},body:[]};
+  const ops=opsSheet?xlHead(opsSheet):{map:{},body:[]};
+  const pays=paySheet?xlHead(paySheet):{map:{},body:[]};
+  const prods=prodSheet?xlHead(prodSheet):{map:{},body:[]};
+  if(!confirm('استيراد الإكسيل: '+cust.body.length+' عميل، '+ops.body.length+' عملية، '+pays.body.length+' دفعة، '+prods.body.length+' منتج.\nالموجود بنفس رقم الهاتف/الفاتورة هيتحدث، والجديد هيتضاف، ومفيش حاجة هتتمسح. أكمل؟'))return;
+  // نسخة احتياطية قبل الاستيراد
+  try{if(window.desktop&&window.desktop.devBackup)await window.desktop.devBackup()}catch{}
+  const get=(row,map,name)=>{const i=map[name];return i==null?'':String(row[i]??'').trim()};
+  // المنتجات
+  prods.body.forEach(r=>{const name=get(r,prods.map,'المنتج');if(!name)return;const price=xlNum(get(r,prods.map,'السعر'));
+   const ex=db.products.find(p=>p.name===name);if(ex)ex.price=price;else db.products.push({name,price})});
+  // العملاء
+  const measCols=Object.keys(cust.map).filter(h=>!['اسم العميل','رقم الهاتف','الدفتر','رقم القياس','ملاحظات القياس','عميل مميز','معلّم بالأحمر'].includes(h));
+  measCols.forEach(m=>{if(!db.measures.includes(m))db.measures.push(m)});
+  let addedC=0,updC=0;
+  cust.body.forEach(r=>{const phone=normPhone(get(r,cust.map,'رقم الهاتف'));const name=get(r,cust.map,'اسم العميل');
+   if(!phone||!name)return;
+   const measurements={};measCols.forEach(m=>{const v=get(r,cust.map,m);if(v!=='')measurements[m]=v});
+   const data={name,phone,measureBook:get(r,cust.map,'الدفتر'),measureNo:get(r,cust.map,'رقم القياس'),measurements,
+    measureNotes:get(r,cust.map,'ملاحظات القياس'),distinguished:get(r,cust.map,'عميل مميز')==='نعم',blacklisted:get(r,cust.map,'معلّم بالأحمر')==='نعم'};
+   const ex=db.customers.find(c=>c.phone===phone);
+   if(ex){Object.assign(ex,data);updC++}else{db.customers.push({id:nextId(db.customers),...data});addedC++}});
+  // الدفعات مجمعة برقم الفاتورة+الهاتف
+  const payMap={};
+  pays.body.forEach(r=>{const key=invKey(get(r,pays.map,'رقم الفاتورة'))+'|'+normPhone(get(r,pays.map,'رقم الهاتف'));
+   const amount=xlNum(get(r,pays.map,'المبلغ'));if(amount<=0)return;
+   (payMap[key]=payMap[key]||[]).push({amount,date:(xlDate(get(r,pays.map,'التاريخ'))||demoDate(0))+'T12:00:00.000Z'})});
+  // العمليات
+  let addedO=0,updO=0,skipped=0;
+  ops.body.forEach(r=>{const phone=normPhone(get(r,ops.map,'رقم الهاتف'));const invoice=get(r,ops.map,'رقم الفاتورة');
+   if(!phone){skipped++;return}
+   if(!db.customers.find(c=>c.phone===phone)){const name=get(r,ops.map,'اسم العميل')||'عميل';
+    db.customers.push({id:nextId(db.customers),name,phone,measureBook:get(r,ops.map,'الدفتر'),measureNo:get(r,ops.map,'رقم القياس'),measurements:{},measureNotes:''});addedC++}
+   const total=xlNum(get(r,ops.map,'الإجمالي'))||xlNum(get(r,ops.map,'الإجمالي قبل الخصم'));
+   const discount=xlNum(get(r,ops.map,'الخصم'));
+   const prodText=get(r,ops.map,'المنتجات');
+   const items=[];
+   prodText.split('+').forEach(part=>{const m=part.trim().match(/^(.*?)\s*×\s*([\d٠-٩.]+)\s*(?:\(([\d٠-٩.]+)\))?$/);
+    if(m&&m[1].trim()){const qty=Math.max(1,Math.round(xlNum(m[2]))||1);const price=m[3]!=null?xlNum(m[3]):0;
+     items.push({product:m[1].trim(),qty,price,lineTotal:qty*price})}});
+   if(!items.length)items.push({product:prodText||'عملية',qty:Math.max(1,Math.round(xlNum(get(r,ops.map,'عدد القطع')))||1),price:0,lineTotal:total+discount});
+   const key=invKey(invoice)+'|'+phone;
+   const payments=payMap[key]||(xlNum(get(r,ops.map,'المدفوع'))>0?[{amount:xlNum(get(r,ops.map,'المدفوع')),date:(xlDate(get(r,ops.map,'تاريخ التسجيل'))||demoDate(0))+'T12:00:00.000Z'}]:[]);
+   const data={phone,items,product:items.map(i=>i.product).join(' + '),qty:items.reduce((s,i)=>s+i.qty,0),
+    discount,invoice,measureBook:get(r,ops.map,'الدفتر'),measureNo:get(r,ops.map,'رقم القياس'),
+    fitting:xlDate(get(r,ops.map,'موعد البروفة')),delivery:xlDate(get(r,ops.map,'موعد الاستلام')),
+    date:(xlDate(get(r,ops.map,'تاريخ التسجيل'))||demoDate(0))+'T12:00:00.000Z',
+    ready:get(r,ops.map,'جاهز')==='نعم',notes:get(r,ops.map,'ملاحظات'),payments};
+   const ex=invoice?db.operations.find(o=>invKey(o.invoice)===invKey(invoice)&&o.phone===phone):null;
+   if(ex){Object.assign(ex,data);updO++}else{db.operations.push({id:nextId(db.operations),...data});addedO++}});
+  ensureDb();normalizePayments();
+  if(save())alert('تم استيراد الإكسيل: عملاء جدد '+addedC+'، عملاء اتحدثوا '+updC+'، عمليات جديدة '+addedO+'، عمليات اتحدثت '+updO+(skipped?'، واتخطى '+skipped+' صف بدون رقم هاتف':''));
+ }catch(e){alert('تعذر استيراد الإكسيل، تأكد إن الملف هو نسخة إكسيل من البرنامج (.xlsx)')}
+}
+function importExcel(){
+ if(window.desktop&&window.desktop.pickExcel){
+  window.desktop.pickExcel().then(async r=>{if(!r)return;
+   const bin=atob(r.b64);const bytes=new Uint8Array(bin.length);
+   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+   await importExcelFile(new File([bytes],r.name))}).catch(()=>alert('تعذر فتح ملف الإكسيل'));
+  return;
+ }
+ const input=document.createElement('input');input.type='file';input.accept='.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+ input.onchange=()=>{if(input.files[0])importExcelFile(input.files[0])};
+ input.click();
+}
 renderAll();
 </script>
 <script>
@@ -1507,6 +1695,10 @@ const T={
 "عدد الدفعات":["Payments count","भुगतानों की संख्या","ادائیگیوں کی تعداد"],
 "إجمالي المبالغ المحصلة":["Total amounts collected","कुल प्राप्त राशि","کل وصول شدہ رقم"],
 "الملخص الشهري":["Monthly revenue","मासिक आय","ماہانہ آمدنی"],
+"📊 إكسيل":["📊 Excel","📊 एक्सेल","📊 ایکسل"],
+"نزّل نسخة إكسيل فيها العملاء والعمليات والدفعات والمنتجات، أو استورد ملف إكسيل من نفس النسخة بعد تعديله.":["Download an Excel file with customers, operations, payments and products, or import an edited copy of the same file.","ग्राहकों, कार्यों, भुगतानों और उत्पादों वाली एक्सेल फ़ाइल डाउनलोड करें, या उसी फ़ाइल की संपादित प्रति आयात करें।","گاہکوں، کاموں، ادائیگیوں اور مصنوعات والی ایکسل فائل ڈاؤن لوڈ کریں، یا اسی فائل کی ترمیم شدہ نقل درآمد کریں۔"],
+"⬇️ تنزيل نسخة إكسيل":["⬇️ Download Excel","⬇️ एक्सेल डाउनलोड करें","⬇️ ایکسل ڈاؤن لوڈ کریں"],
+"⬆️ استيراد إكسيل":["⬆️ Import Excel","⬆️ एक्सेल आयात करें","⬆️ ایکسل درآمد کریں"],
 "الشهر":["Choose month","महीना चुनें","مہینہ منتخب کریں"],
 "الإيراد":["Revenue","आय","آمدنی"],
 "المدفوع":["Paid","भुगतान","ادا شدہ"],
