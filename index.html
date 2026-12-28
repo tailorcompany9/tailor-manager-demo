@@ -606,6 +606,7 @@ header .sub{justify-content:center;margin-top:4px;font-size:12.5px}
 <div class="card">
 <h2>📊 إكسيل</h2>
 <p class="muted">نزّل نسخة إكسيل فيها العملاء والعمليات والدفعات والمنتجات، أو استورد ملف إكسيل من نفس النسخة بعد تعديله.</p>
+<p class="muted">وفي البرنامج المثبت تُحفظ نسخة إكسيل يومية تلقائياً في مجلد «Data tailor manager»، ومن صفحة المطور يمكن تصدير نسخة كاملة واستعادتها بالكامل.</p>
 <div class="row" style="gap:10px">
 <button onclick="exportExcel()">⬇️ تنزيل نسخة إكسيل</button>
 <button class="alt" onclick="importExcel()">⬆️ استيراد إكسيل</button>
@@ -695,7 +696,7 @@ header .sub{justify-content:center;margin-top:4px;font-size:12.5px}
 <ul><li>صفحة الإدارة محمية بكلمة مرور المدير، وتُقفل تلقائياً عند مغادرتها.</li><li>منها تُضبط بيانات المحل وعدد نسخ الطباعة وكلمة مرور المدير وألوان البرنامج.</li><li>يمكن اختيار مجموعة ألوان جاهزة أو ألوان مخصصة، وتُحفظ وتُطبق مباشرة.</li><li>تُدار المنتجات وأسعارها وخانات القياس من الإدارة.</li><li>الملخص اليومي يعرض عدد القطع وقيمة العمليات المسجلة والمبالغ المحصلة في اليوم المختار، والملخص الشهري يعرض قيمة عمليات الشهر والمحصل خلاله والمتبقي من عمليات الشهر نفسه.</li></ul>
 <h3>اللغة</h3>
 <ul><li>يدعم البرنامج العربية والإنجليزية والهندية والأردية من القائمة أعلى الصفحة، ويُحفظ الاختيار على الجهاز.</li><li>طباعة القياس وكشف المواعيد يتبعان لغة البرنامج، وطباعة الفاتورة بالعربية دائماً.</li></ul>
-<h3>البيانات التجريبية</h3><ul><li>تم تدقيق البرنامج واختبار الحسابات والحفظ والاستعادة؛ حافظ على نسخة احتياطية من فولدر البيانات.</li><li>عند تصدير البيانات أو عمل نسخة احتياطية ينزل ملف باسمه وتاريخه في مجلد التنزيلات (Downloads) على الموبايل، وعلى الويندوز تختار مكانه بنفسك ويظهر لك المسار الكامل بعد الحفظ.</li><li>في البرنامج المثبت على الويندوز والموبايل تُحفظ البيانات تلقائياً في مجلد اسمه «Data tailor manager» داخل المستندات، وفيه ملف البيانات data.json والنسخ الاحتياطية.</li></ul>
+<h3>البيانات التجريبية</h3><ul><li>تم تدقيق البرنامج واختبار الحسابات والحفظ والاستعادة؛ حافظ على نسخة احتياطية من فولدر البيانات.</li><li>عند تصدير البيانات أو عمل نسخة احتياطية ينزل ملف باسمه وتاريخه في مجلد التنزيلات (Downloads) على الموبايل، وعلى الويندوز تختار مكانه بنفسك ويظهر لك المسار الكامل بعد الحفظ.</li><li>في البرنامج المثبت على الويندوز والموبايل تُحفظ البيانات تلقائياً في مجلد اسمه «Data tailor manager» داخل المستندات، وفيه ملف البيانات data.json والنسخ الاحتياطية.</li><li>في البرنامج المثبت تُحفظ أيضاً نسخة إكسيل يومية تلقائياً في مجلد «Data tailor manager» نفسه، باسم فيه تاريخ اليوم، وتُحدَّث مع كل تعديل، ويُحتفظ بآخر 14 نسخة يومية. وفيها العملاء بقياساتهم والعمليات والدفعات والمنتجات وصفحة «استعادة كاملة» ببيانات البرنامج كاملة.</li><li>من صفحة المطور: «تصدير نسخة إكسيل كاملة» يصدّر ملف إكسيل يرجّع بيانات البرنامج كاملة متكاملة، و«استعادة كاملة من إكسيل» تستعيد منه البيانات بالكامل بعد التأكيد وحفظ نسخة احتياطية من الحالية أولاً، وفي البرنامج المثبت تظهر النسخ اليومية في صفحة المطور ويمكن استعادة أي نسخة منها مباشرة. حافظ على ملف النسخة الكاملة في مكان آمن لأنه يحتوي كل بيانات المحل.</li></ul>
 <ul><li>هذا نموذج تجريبي ببيانات وهمية للتجربة، وتُحفظ البيانات على نفس الجهاز أثناء التجربة.</li></ul>
 </div>
 </div></div>
@@ -791,7 +792,7 @@ function renderThemePresets(t){
   return `<button type="button" class="presetBtn${active?' activePreset':''}" onclick="setThemePreset('${k}')"><span class="swatch" style="background:${p.primary}"></span><span class="swatch" style="background:${p.accent};margin-inline-start:-14px"></span>${p.name}</button>`;
  }).join('');
 }
-function persistTheme(){db.theme=currentTheme();let ok=false;try{ok=localStorage.setItem(KEY,JSON.stringify(db))!==false}catch{ok=false}if(ok){lastSavedDb=JSON.stringify(db)}else{try{db=JSON.parse(lastSavedDb)}catch{}alert('تعذر الحفظ على الجهاز، لم يتم حفظ التعديل')}applyTheme();return ok}
+function persistTheme(){db.theme=currentTheme();let ok=false;try{ok=localStorage.setItem(KEY,JSON.stringify(db))!==false}catch{ok=false}if(ok){lastSavedDb=JSON.stringify(db);scheduleDailyExcel()}else{try{db=JSON.parse(lastSavedDb)}catch{}alert('تعذر الحفظ على الجهاز، لم يتم حفظ التعديل')}applyTheme();return ok}
 function setThemePreset(k){const p=THEME_PRESETS[k];if(!p)return;db.theme={primary:p.primary,accent:p.accent,bg:p.bg};persistTheme()}
 function previewCustomTheme(){db.theme={primary:document.getElementById('setColorPrimary').value,accent:document.getElementById('setColorAccent').value,bg:document.getElementById('setColorBg').value};applyTheme()}
 function saveCustomTheme(){previewCustomTheme();persistTheme()}
@@ -810,7 +811,7 @@ ensureDb();normalizePayments();let lastSavedDb=JSON.stringify(db);
 function fmtDateTime(v){const d=new Date(v);return isNaN(d)?'':d.toLocaleString('ar-KW-u-nu-latn',{dateStyle:'medium',timeStyle:'short'})}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch{return structuredClone(seed)}}
 function keepScroll(fn){const y=window.scrollY;const r=fn();window.scrollTo(0,y);requestAnimationFrame(()=>window.scrollTo(0,y));return r}
-function save(){let ok=false;keepScroll(()=>{try{normalizePayments();ok=localStorage.setItem(KEY,JSON.stringify(db))!==false}catch{ok=false}if(ok){lastSavedDb=JSON.stringify(db);renderAll()}else{try{db=JSON.parse(lastSavedDb)}catch{}ensureDb();normalizePayments();renderAll();alert('تعذر الحفظ على الجهاز، لم يتم حفظ التعديل')}});return ok}
+function save(){let ok=false;keepScroll(()=>{try{normalizePayments();ok=localStorage.setItem(KEY,JSON.stringify(db))!==false}catch{ok=false}if(ok){lastSavedDb=JSON.stringify(db);renderAll();scheduleDailyExcel()}else{try{db=JSON.parse(lastSavedDb)}catch{}ensureDb();normalizePayments();renderAll();alert('تعذر الحفظ على الجهاز، لم يتم حفظ التعديل')}});return ok}
 function money(n){return Number(n||0).toFixed(3)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function jsArg(s){return JSON.stringify(String(s??'')).replace(/</g,'\\u003c')}
@@ -1404,12 +1405,21 @@ function xlSheets(){
   ops.push([o.invoice||'',o.phone||'',c?c.name:'',items,Number(o.qty)||0,Number(money(opGross(o))),Number(o.discount)||0,Number(money(opNet(o))),Number(money(o.paid)),Number(money(Math.max(0,opNet(o)-o.paid))),o.measureBook||'',o.measureNo||'',xlDateOnly(o.fitting),xlDateOnly(o.delivery),xlDateOnly(o.date),o.ready?'نعم':'',o.notes||'']);
   (o.payments||[]).forEach(p=>pays.push([o.invoice||'',o.phone||'',Number(p.amount)||0,xlDateOnly(p.date)]))});
  const prods=[['المنتج','السعر']];db.products.forEach(p=>prods.push([p.name,Number(p.price)||0]));
- return [{name:'العملاء',rows:cust},{name:'العمليات',rows:ops},{name:'الدفعات',rows:pays},{name:'المنتجات',rows:prods}]}
-async function exportExcel(){
+ // صفحة الاستعادة الكاملة: بيانات البرنامج كاملة كما هي، لاستعادتها بالضبط من صفحة المطور
+ const fullJson=JSON.stringify(db);
+ const chars=Array.from(fullJson);const chunks=[];
+ for(let i=0;i<chars.length;i+=20000)chunks.push(chars.slice(i,i+20000).join(''));
+ const full=[['نسخة إكسيل كاملة لاستعادة بيانات البرنامج — لا تعدّل هذه الصفحة'],
+  ['الإصدار','1'],['تاريخ النسخة',new Date().toISOString()],
+  ['بصمة التحقق',XL_CRC(new TextEncoder().encode(fullJson)).toString(16)],
+  ['عدد الأجزاء',chunks.length]];
+ chunks.forEach((c,i)=>full.push([i+1,c]));
+ return [{name:'العملاء',rows:cust},{name:'العمليات',rows:ops},{name:'الدفعات',rows:pays},{name:'المنتجات',rows:prods},{name:'استعادة كاملة',rows:full}]}
+async function exportExcel(kind){
  try{
   const blob=xlBuild(xlSheets());
   const d=new Date(),p=n=>String(n).padStart(2,'0');
-  const name='tailor-manager-excel-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.xlsx';
+  const name=(kind==='full'?'tailor-manager-full-backup-':'tailor-manager-excel-')+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.xlsx';
   if(window.desktop&&window.desktop.saveExcel){
    const b64=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.readAsDataURL(blob)});
    const saved=await window.desktop.saveExcel(name,b64);
@@ -1420,6 +1430,77 @@ async function exportExcel(){
   setTimeout(()=>URL.revokeObjectURL(a.href),3000);
   alert('تم تنزيل ملف الإكسيل: '+name+' — هتلاقيه في مجلد التنزيلات (Downloads)');
  }catch(e){alert('تعذر تنزيل ملف الإكسيل')}
+}
+// نسخة إكسيل يومية تلقائية في مجلد البيانات نفسه (البرنامج المثبت فقط)
+let dailyExcelTimer=null,dailyExcelRunning=false,dailyExcelPending=false;
+function scheduleDailyExcel(){
+ if(!(window.desktop&&window.desktop.saveDailyExcel))return;
+ clearTimeout(dailyExcelTimer);
+ dailyExcelTimer=setTimeout(runDailyExcel,3000);
+}
+async function runDailyExcel(){
+ if(dailyExcelRunning){dailyExcelPending=true;return}
+ dailyExcelRunning=true;
+ try{
+  const blob=xlBuild(xlSheets());
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  const name='tailor-manager-daily-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.xlsx';
+  const b64=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.readAsDataURL(blob)});
+  await window.desktop.saveDailyExcel(name,b64);
+ }catch(e){}
+ dailyExcelRunning=false;
+ if(dailyExcelPending){dailyExcelPending=false;scheduleDailyExcel()}
+}
+// صفحة المطور: تصدير نسخة إكسيل كاملة واستعادتها بالكامل
+function devExcelExport(){return exportExcel('full')}
+async function restoreFullExcelFile(file){
+ try{
+  const sheets=await xlRead(await file.arrayBuffer());
+  const rows=sheets['استعادة كاملة'];
+  if(!rows)throw new Error('not-full');
+  let stamp='',check='';const parts=[];
+  rows.forEach(r=>{const a=String(r[0]??'').trim();
+   if(a==='تاريخ النسخة')stamp=String(r[1]??'');
+   else if(a==='بصمة التحقق')check=String(r[1]??'').trim();
+   else if(/^\d+$/.test(a))parts.push([Number(a),String(r[1]??'')])});
+  parts.sort((x,y)=>x[0]-y[0]);
+  const json=parts.map(x=>x[1]).join('');
+  if(!json)throw new Error('empty');
+  if(check&&XL_CRC(new TextEncoder().encode(json)).toString(16)!==check)throw new Error('checksum');
+  const parsed=JSON.parse(json);
+  if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||!Array.isArray(parsed.customers)||!Array.isArray(parsed.operations))throw new Error('shape');
+  if(!confirm('استعادة كاملة من نسخة إكسيل'+(stamp?' بتاريخ '+fmtDateTime(stamp):'')+'؟\nفيها '+parsed.customers.length+' عميل و'+parsed.operations.length+' عملية، وستحل محل البيانات الحالية ('+db.customers.length+' عميل و'+db.operations.length+' عملية) بالكامل.\nتُحفظ نسخة احتياطية من الحالية أولاً. أكمل؟'))return;
+  try{
+   if(window.desktop&&window.desktop.devBackup)await window.desktop.devBackup();
+   else{const d=new Date(),p=n=>String(n).padStart(2,'0');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));
+    a.download='tailor-manager-before-restore-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.json';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+  }catch{}
+  db=parsed;if(!db.adminPin)db.adminPin='1234';ensureDb();normalizePayments();
+  if(save()){alert('تمت الاستعادة الكاملة من نسخة الإكسيل');if(window.openDeveloper)openDeveloper()}
+ }catch(e){alert('تعذر الاستعادة، تأكد إن الملف نسخة إكسيل كاملة من البرنامج (.xlsx)')}
+}
+function devExcelRestore(){
+ if(window.desktop&&window.desktop.pickExcel){
+  window.desktop.pickExcel().then(async r=>{if(!r)return;
+   const bin=atob(r.b64);const bytes=new Uint8Array(bin.length);
+   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+   await restoreFullExcelFile(new File([bytes],r.name))}).catch(()=>alert('تعذر فتح ملف الإكسيل'));
+  return;
+ }
+ const input=document.createElement('input');input.type='file';input.accept='.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+ input.onchange=()=>{if(input.files[0])restoreFullExcelFile(input.files[0])};
+ input.click();
+}
+async function devRestoreDaily(name){
+ try{
+  const b64=await window.desktop.readDailyExcel(name);
+  if(!b64)throw new Error('missing');
+  const bin=atob(b64);const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  await restoreFullExcelFile(new File([bytes],name));
+ }catch(e){alert('تعذر قراءة النسخة اليومية')}
 }
 // --- قراءة إكسيل ---
 async function xlUnzip(buf){
@@ -1545,6 +1626,7 @@ function importExcel(){
  input.click();
 }
 renderAll();
+scheduleDailyExcel();
 </script>
 <script>
 (function(){
@@ -1699,6 +1781,7 @@ const T={
 "نزّل نسخة إكسيل فيها العملاء والعمليات والدفعات والمنتجات، أو استورد ملف إكسيل من نفس النسخة بعد تعديله.":["Download an Excel file with customers, operations, payments and products, or import an edited copy of the same file.","ग्राहकों, कार्यों, भुगतानों और उत्पादों वाली एक्सेल फ़ाइल डाउनलोड करें, या उसी फ़ाइल की संपादित प्रति आयात करें।","گاہکوں، کاموں، ادائیگیوں اور مصنوعات والی ایکسل فائل ڈاؤن لوڈ کریں، یا اسی فائل کی ترمیم شدہ نقل درآمد کریں۔"],
 "⬇️ تنزيل نسخة إكسيل":["⬇️ Download Excel","⬇️ एक्सेल डाउनलोड करें","⬇️ ایکسل ڈاؤن لوڈ کریں"],
 "⬆️ استيراد إكسيل":["⬆️ Import Excel","⬆️ एक्सेल आयात करें","⬆️ ایکسل درآمد کریں"],
+"وفي البرنامج المثبت تُحفظ نسخة إكسيل يومية تلقائياً في مجلد «Data tailor manager»، ومن صفحة المطور يمكن تصدير نسخة كاملة واستعادتها بالكامل.":["In the installed program, a daily Excel backup is saved automatically in the «Data tailor manager» folder, and from the developer page a full backup can be exported and fully restored.","इंस्टॉल किए गए प्रोग्राम में रोज़ाना एक्सेल बैकअप अपने आप «Data tailor manager» फ़ोल्डर में सहेजा जाता है, और डेवलपर पेज से पूरा बैकअप निर्यात और पूरी तरह बहाल किया जा सकता है।","انسٹال شدہ پروگرام میں روزانہ ایکسل بیک اپ خودکار طور پر «Data tailor manager» فولڈر میں محفوظ ہوتا ہے، اور ڈویلپر صفحے سے مکمل بیک اپ برآمد اور مکمل بحال کیا جا سکتا ہے۔"],
 "الشهر":["Choose month","महीना चुनें","مہینہ منتخب کریں"],
 "الإيراد":["Revenue","आय","آمدنی"],
 "المدفوع":["Paid","भुगतान","ادا شدہ"],
@@ -1869,7 +1952,22 @@ apply();
       <button class="alt" onclick="devAct('export')">تصدير البيانات</button>
       <button class="alt" onclick="devAct('import')">استيراد / استعادة بيانات</button>
       <button class="alt" onclick="devAct('folder')">فتح فولدر البيانات</button>
+      <button onclick="devAct('excelExport')">📊 تصدير نسخة إكسيل كاملة</button>
+      <button class="alt" onclick="devAct('excelRestore')">📊 استعادة كاملة من إكسيل</button>
     </div>
+    <h3>📂 أماكن البيانات والنسخ</h3>
+    <div class="muted" style="line-height:1.9">
+      <div>• بيانات البرنامج: مجلد <b>«Data tailor manager»</b> داخل <b>المستندات</b>، ملف <span dir="ltr">data.json</span></div>
+      <div>• نسخ إكسيل اليومية التلقائية: نفس المجلد <b>«Data tailor manager»</b>، ملفات <span dir="ltr">tailor-manager-daily-YYYY-MM-DD.xlsx</span> (آخر 14 نسخة)</div>
+      <div>• النسخ الاحتياطية التلقائية: مجلد <span dir="ltr">backups</span> داخل مجلد البيانات على الويندوز، وداخل البرنامج على الموبايل مع إمكانية تصديرها</div>
+      <div>• التصدير اليدوي (بيانات أو إكسيل كاملة): على الموبايل ينزل في مجلد <b>التنزيلات (Downloads)</b>، وعلى الويندوز تختار مكانه ويظهر المسار الكامل</div>
+      <div>• الاستعادة الكاملة: من زر «استعادة كاملة من إكسيل» واختيار ملف النسخة اليومية أو الكاملة، أو من قائمة النسخ اليومية أسفل هذه الصفحة في البرنامج المثبت</div>
+    </div>
+    <div class="row" style="gap:10px">
+      <button onclick="devAct('folder')">📂 افتح مجلد البيانات دلوقتي</button>
+      <button class="alt" onclick="devAct('source')">💻 تنزيل كود البرنامج</button>
+    </div>
+    <p class="muted">كود البرنامج ملف مضغوط فيه كود البرمجة كاملاً مع طريقة البناء، يتحط في أي برنامج برمجة ويطلع البرنامج (ديمو وويندوز وأندرويد).</p>
     <h3>🔑 تغيير كلمة مرور المدير</h3>
     <div class="grid">
       <label>كلمة مرور المدير الجديدة<input id="devManagerPin" type="password" autocomplete="new-password" placeholder="اكتب كلمة المرور الجديدة"></label>
@@ -1914,6 +2012,9 @@ apply();
   window.devAct=function(a){
     if(a==='backup'||a==='export'){const n=downloadDb();alert('تم تنزيل الملف: '+n+' — هتلاقيه في مجلد التنزيلات (Downloads)') }
     if(a==='folder')alert('فولدر البيانات متاح في البرنامج المثبت على الجهاز');
+    if(a==='excelExport')devExcelExport();
+    if(a==='excelRestore')devExcelRestore();
+    if(a==='source')window.open('https://github.com/tailorcompany9/tailor-manager-demo/releases/download/v1.0.23/Tailor-Manager-Source-1.0.23.zip','_blank');
     if(a==='import'){
       const input=document.createElement('input');input.type='file';input.accept='application/json,.json';
       input.onchange=async()=>{
