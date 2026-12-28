@@ -686,7 +686,7 @@ header .sub{justify-content:center;margin-top:4px;font-size:12.5px}
 <ul><li>صفحة الإدارة محمية بكلمة مرور المدير، وتُقفل تلقائياً عند مغادرتها.</li><li>منها تُضبط بيانات المحل وعدد نسخ الطباعة وكلمة مرور المدير وألوان البرنامج.</li><li>يمكن اختيار مجموعة ألوان جاهزة أو ألوان مخصصة، وتُحفظ وتُطبق مباشرة.</li><li>تُدار المنتجات وأسعارها وخانات القياس من الإدارة.</li><li>الملخص اليومي يعرض عدد القطع وقيمة العمليات المسجلة والمبالغ المحصلة في اليوم المختار، والملخص الشهري يعرض قيمة عمليات الشهر والمحصل خلاله والمتبقي من عمليات الشهر نفسه.</li></ul>
 <h3>اللغة</h3>
 <ul><li>يدعم البرنامج العربية والإنجليزية والهندية والأردية من القائمة أعلى الصفحة، ويُحفظ الاختيار على الجهاز.</li><li>طباعة القياس وكشف المواعيد يتبعان لغة البرنامج، وطباعة الفاتورة بالعربية دائماً.</li></ul>
-<h3>البيانات التجريبية</h3><ul><li>تم تدقيق البرنامج واختبار الحسابات والحفظ والاستعادة؛ حافظ على نسخة احتياطية من فولدر البيانات.</li></ul>
+<h3>البيانات التجريبية</h3><ul><li>تم تدقيق البرنامج واختبار الحسابات والحفظ والاستعادة؛ حافظ على نسخة احتياطية من فولدر البيانات.</li><li>عند تصدير البيانات أو عمل نسخة احتياطية ينزل ملف باسمه وتاريخه في مجلد التنزيلات (Downloads) على الموبايل، وعلى الويندوز تختار مكانه بنفسك ويظهر لك المسار الكامل بعد الحفظ.</li><li>في البرنامج المثبت على الويندوز والموبايل تُحفظ البيانات تلقائياً في مجلد اسمه «Data tailor manager» داخل المستندات، وفيه ملف البيانات data.json والنسخ الاحتياطية.</li></ul>
 <ul><li>هذا نموذج تجريبي ببيانات وهمية للتجربة، وتُحفظ البيانات على نفس الجهاز أثناء التجربة.</li></ul>
 </div>
 </div></div>
@@ -1654,7 +1654,7 @@ window.setLang=function(l){lang=l;localStorage.setItem('tailorLang',l);apply()};
 window.applyLangNow=apply;
 const _confirm=window.confirm;
 let toastTimer;
-window.alert=m=>{let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=tr(String(m));t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)};
+window.alert=m=>{let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=tr(String(m));t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),Math.min(10000,Math.max(2600,String(m).length*70)))};
 window.confirm=m=>_confirm(tr(String(m)));
 obs=new MutationObserver(()=>apply());
 apply();
@@ -1693,9 +1693,12 @@ apply();
   document.body.appendChild(modal);
   modal.addEventListener('click',e=>{if(e.target===modal)closeDeveloper()});
   function downloadDb(){
+    const d=new Date(),p=n=>String(n).padStart(2,'0');
+    const name='tailor-manager-backup-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.json';
     const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-    a.download='tailor-manager-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    return name;
   }
   window.openDeveloper=function(){
     document.getElementById('adminBody').classList.add('hidden');
@@ -1717,7 +1720,7 @@ apply();
     alert('تم تغيير كلمة مرور المدير بنجاح');
   };
   window.devAct=function(a){
-    if(a==='backup'||a==='export'){downloadDb();alert('تم حفظ النسخة الاحتياطية')}
+    if(a==='backup'||a==='export'){const n=downloadDb();alert('تم تنزيل الملف: '+n+' — هتلاقيه في مجلد التنزيلات (Downloads)') }
     if(a==='folder')alert('فولدر البيانات متاح في البرنامج المثبت على الجهاز');
     if(a==='import'){
       const input=document.createElement('input');input.type='file';input.accept='application/json,.json';
