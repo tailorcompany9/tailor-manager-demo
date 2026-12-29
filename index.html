@@ -10,11 +10,7 @@
 :root{--ink:#1e1a13;--muted:#7a7163;--emerald:#0f3d31;--emerald2:#14532d;--gold:#c39a3f;--goldSoft:#f3e7c8;--ivory:#f7f3ea;--line:#e6dcc6;--green:#177245;--red:#b42318;--onPrimary:#fff;--onAccent:#2a2110}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(180deg,color-mix(in srgb,var(--ivory) 90%,var(--gold)),var(--ivory) 320px);color:var(--ink);line-height:1.55}
 header{background:radial-gradient(900px 300px at 85% -60px,color-mix(in srgb,var(--emerald) 72%,#fff),transparent),linear-gradient(135deg,color-mix(in srgb,var(--emerald) 70%,#000),var(--emerald));color:var(--onPrimary);padding:26px 18px 22px;border-bottom:3px solid var(--gold)}
-.designerBox{pointer-events:none;user-select:none;display:flex;flex-direction:column;align-items:center;gap:2px;flex:0 0 auto;border:1px solid #ffffff38;border-radius:16px;padding:8px 14px;background:#ffffff14}
-.designerBox svg{width:44px;height:44px;filter:drop-shadow(0 4px 10px #00000055)}
-.logoPhone{color:var(--goldSoft);font-weight:900;font-size:14.5px;letter-spacing:.6px;text-decoration:none;direction:ltr;unicode-bidi:embed}
 .logoContact{color:#ffffffcc;font-size:11.5px;font-weight:700;text-align:center}
-.logoGet{color:var(--goldSoft);font-size:13.5px;font-weight:900;text-align:center;line-height:1.35}
 .wrap{max-width:1060px;margin:auto;padding:18px 16px 40px}
 h1{margin:0;font-size:30px;font-weight:800;letter-spacing:.2px}
 h2{font-size:21px;margin:0 0 14px;padding-inline-start:12px;border-inline-start:4px solid var(--gold);line-height:1.3}
@@ -186,11 +182,7 @@ input[type=color]{height:52px;padding:5px;cursor:pointer;background:#fff}
  .badge{font-size:10.5px;padding:2px 8px}
  #langSwitch{padding:6px 8px;font-size:12.5px}
  header .alt.small{padding:6px 10px;font-size:12.5px;white-space:nowrap}
- .designerBox{flex-direction:row;padding:5px 9px;gap:7px;border-radius:12px}
- .designerBox svg{width:26px;height:26px}
  .logoContact{display:none}
- .logoGet{font-size:11.5px;white-space:nowrap}
- .logoPhone{font-size:12.5px;white-space:nowrap}
  .headerSide{gap:6px!important;align-items:flex-end!important}
 }
 /* استغلال المساحات: حواف وفراغات مضغوطة في كل الشاشات */
@@ -232,8 +224,6 @@ th,td{padding:8px}
 .themePresets{margin:2px 0 10px;gap:6px}
 .presetBtn{padding:7px 11px}
 input[type=color]{height:42px}
-.designerBox{padding:6px 11px}
-.designerBox svg{width:36px;height:36px}
 @media(max-width:640px){
  .wrap{padding:9px 8px 22px}
  .card{padding:12px;margin:8px 0}
@@ -245,20 +235,10 @@ input[type=color]{height:42px}
  .opCard{padding:11px}
  .schedSummary{padding:11px 11px 8px}
 }
-/* شارة المصمم وشارة النموذج */
-.designerBox{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:5px 9px;padding:8px 11px;border-radius:16px;background:linear-gradient(160deg,#ffffff22,#ffffff0d);border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);box-shadow:0 8px 22px #00000030,inset 0 1px 0 #ffffff2e}
-.designerBox svg{width:34px;height:34px}
-.designerText{display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.3;min-width:0}
 .logoContact{display:block;font-size:11px;white-space:nowrap}
-.logoPhone{font-size:14px;white-space:nowrap}
-.logoGet{grid-column:1/-1;display:block;background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 72%,#fff),var(--gold));color:var(--onAccent);border-radius:99px;padding:3px 12px;font-size:12.5px;font-weight:900;text-align:center;line-height:1.45;white-space:nowrap;box-shadow:0 3px 10px #00000038}
 .badge{border-radius:12px;white-space:normal;line-height:1.4;padding:3px 10px;text-align:center;max-width:100%}
 @media(max-width:640px){
- .designerBox{gap:4px 7px;padding:6px 8px;border-radius:13px}
- .designerBox svg{width:26px;height:26px}
  .logoContact{display:block;font-size:9.5px}
- .logoPhone{font-size:12px}
- .logoGet{font-size:11px;padding:2px 9px}
  .badge{font-size:11px;padding:2px 8px}
 }
 /* واجهة المحل: الاسم هو البطل، وباقي عناصر الهيدر صغيرة */
@@ -269,11 +249,7 @@ header .sub{margin-top:8px;font-size:14px}
 .headerSide{gap:6px!important}
 #langSwitch{padding:5px 9px;font-size:12px}
 header .alt.small{padding:5px 11px;font-size:12px}
-.designerBox{gap:4px 7px;padding:6px 9px;border-radius:13px}
-.designerBox svg{width:26px;height:26px}
 .logoContact{font-size:9.5px}
-.logoPhone{font-size:12px}
-.logoGet{font-size:11px;padding:2px 10px}
 @media(max-width:640px){
  header{padding:14px 12px 12px}
  #shopName{font-size:28px;line-height:1.25}
@@ -282,11 +258,7 @@ header .alt.small{padding:5px 11px;font-size:12px}
  .headerSide{gap:5px!important}
  #langSwitch{padding:4px 6px;font-size:11px}
  header .alt.small{padding:4px 8px;font-size:11px}
- .designerBox{gap:3px 6px;padding:5px 7px;border-radius:11px}
- .designerBox svg{width:20px;height:20px}
  .logoContact{font-size:8.5px}
- .logoPhone{font-size:10.5px}
- .logoGet{font-size:10px;padding:1px 8px}
 }
 /* ===== نظام تصميم موحد UI/UX — شاشة فقط، دون مساس بالطباعة أو المنطق ===== */
 @media screen{
@@ -352,23 +324,11 @@ header .alt.small{padding:5px 11px;font-size:12px}
  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 }
 @media screen and (max-width:640px){
- .designerBox{max-width:164px}
  .logoContact{white-space:normal;text-align:center;line-height:1.3}
- .logoGet{white-space:normal;line-height:1.4}
 }
 </style>
 <style>
-/* شارة المصمم: اللوجو والرقم، و«احصل على برنامجك الخاص» تحت الرقم */
-header .designerBox{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:6px 10px;padding:8px 13px 9px;border-radius:15px;min-width:176px;max-width:none}
-header .designerBox svg{width:30px;height:30px}
-header .designerText{align-items:center;justify-content:center}
-header .logoPhone{font-size:15.5px;font-weight:900;letter-spacing:.4px;color:#fff;direction:ltr;unicode-bidi:isolate;white-space:nowrap;text-shadow:0 2px 8px #00000066}
-header .logoGet{grid-column:1/-1;font-size:12px;padding:3px 14px;white-space:nowrap}
 @media(max-width:640px){
- header .designerBox{min-width:160px;padding:6px 10px 7px;gap:5px 8px;border-radius:13px}
- header .designerBox svg{width:24px;height:24px}
- header .logoPhone{font-size:13.5px}
- header .logoGet{font-size:11px;padding:2px 11px;white-space:nowrap}
 }
 </style>
 <style>
@@ -441,10 +401,6 @@ header .wrap{display:flex!important;flex-direction:column!important;gap:2px!impo
 .headerSide{order:-1;display:flex!important;flex-direction:row!important;flex-wrap:nowrap;justify-content:space-between;align-items:center!important;gap:8px!important;width:100%}
 #langSwitch{width:auto;flex:0 1 150px;min-height:32px;margin:0;padding:4px 10px;font-size:12px;text-align:center}
 header .alt.small{width:auto;flex:0 1 160px;min-height:32px;padding:4px 10px;font-size:12px;white-space:nowrap}
-header .designerBox{flex:0 1 auto;min-width:0;max-width:100%;padding:4px 9px 5px;gap:2px 7px;border-radius:12px;justify-content:center}
-header .designerBox svg{width:20px;height:20px}
-header .logoPhone{font-size:12.5px}
-header .logoGet{font-size:10.5px;padding:1px 8px}
 .shopBlock{min-width:0;width:100%;text-align:center;padding:2px 2px 0}
 #shopName{font-family:'ShopNameRuqaa','Amiri','Traditional Arabic',serif;font-size:clamp(38px,5.6vw,58px);font-weight:700;line-height:1.6;padding:2px 0 6px;white-space:nowrap;overflow:hidden;text-align:center;background:linear-gradient(180deg,#fff8e6,#f3e7c8 45%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 10px #00000066)}
 #shopName::after{content:"◆ ◆ ◆";font-family:system-ui,sans-serif;display:block;margin:-6px auto 0;width:auto;height:auto;background:none;color:var(--gold);font-size:11px;letter-spacing:14px;text-indent:14px;line-height:1}
@@ -454,35 +410,23 @@ header .sub{justify-content:center;margin-top:4px;font-size:12.5px}
  .headerSide{gap:5px!important}
  #langSwitch{flex:0 1 104px;min-height:30px;font-size:11.5px;padding:3px 6px}
  header .alt.small{flex:0 1 108px;min-height:30px;font-size:11.5px;padding:3px 6px}
- header .designerBox{padding:3px 7px 4px;gap:2px 5px;border-radius:11px}
- header .designerBox svg{width:17px;height:17px}
- header .logoPhone{font-size:11px;letter-spacing:0}
- header .logoGet{font-size:9.5px;padding:1px 6px}
  #shopName{font-size:clamp(32px,9.6vw,40px);line-height:1.55}
  header .sub{font-size:11px;margin-top:2px}
 }
 @media(max-width:400px){
  #langSwitch{flex-basis:84px;font-size:10.5px;padding:3px 4px}
  header .alt.small{flex-basis:92px;font-size:10.5px;padding:3px 4px}
- header .designerBox{padding:3px 5px 4px}
- header .designerBox svg{width:15px;height:15px}
- header .logoPhone{font-size:10px}
- header .logoGet{font-size:9px;padding:1px 5px}
 }
 </style>
-<style>.logoGet{white-space:normal!important;text-align:center}.small,header .alt.small,#langSwitch{min-height:40px!important}#shopName{overflow:visible}.customer{cursor:pointer}@media(max-width:560px){.payEditRow{grid-template-columns:34px minmax(0,1fr) auto!important}.payEditRow .payWhenWrap{grid-column:2/-1!important}.payEditRow label{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}}</style></head>
+<style>.small,header .alt.small,#langSwitch{min-height:40px!important}#shopName{overflow:visible}.customer{cursor:pointer}@media(max-width:560px){.payEditRow{grid-template-columns:34px minmax(0,1fr) auto!important}.payEditRow .payWhenWrap{grid-column:2/-1!important}.payEditRow label{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}}</style></head>
 <body>
 <header><div class="wrap" style="padding:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
 <div class="shopBlock"><h1 id="shopName">محل الخياطة</h1>
-<div class="sub"><span id="shopPhone" dir="ltr"></span> · <span class="badge">نموذج تجريبي — بيانات تجريبية</span> · <span class="badge">الإصدار 1.0.25</span></div></div>
+<div class="sub"><span id="shopPhone" dir="ltr"></span> · <span class="badge">نموذج تجريبي — بيانات تجريبية</span></div></div>
 <div class="headerSide">
 <select id="langSwitch" onchange="setLang(this.value)" aria-label="اللغة"><option value="ar">🌐 العربية</option><option value="en">🌐 English</option><option value="hi">🌐 हिन्दी</option><option value="ur">🌐 اردو</option></select>
 <button class="alt small" onclick="openHelpModal()">📖 طريقة التشغيل</button>
-<div class="designerBox" aria-label="مصمم البرنامج">
-<svg viewBox="0 0 100 100" role="img" aria-label="شعار مصمم برامج"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8cf8a"/><stop offset=".55" stop-color="#c39a3f"/><stop offset="1" stop-color="#8f6b1d"/></linearGradient></defs><circle cx="50" cy="50" r="46" fill="#0a2e24" stroke="url(#lg)" stroke-width="3"/><circle cx="50" cy="50" r="39" fill="none" stroke="url(#lg)" stroke-width="1" stroke-dasharray="3 4" opacity=".8"/><path d="M36 34 L20 50 L36 66" fill="none" stroke="#f3e7c8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 34 L80 50 L64 66" fill="none" stroke="#f3e7c8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 28 L44 72" stroke="url(#lg)" stroke-width="5" stroke-linecap="round"/></svg>
-<span class="designerText"><span class="logoPhone" dir="ltr">+965 94714518</span></span>
-<span class="logoGet">احصل على برنامجك الخاص</span>
-</div></div>
+</div>
 </div></header>
 
 <main class="wrap">
@@ -606,7 +550,7 @@ header .sub{justify-content:center;margin-top:4px;font-size:12.5px}
 <div class="card">
 <h2>📊 إكسيل</h2>
 <p class="muted">نزّل نسخة إكسيل فيها العملاء والعمليات والدفعات والمنتجات، أو استورد ملف إكسيل من نفس النسخة بعد تعديله.</p>
-<p class="muted">وفي البرنامج المثبت تُحفظ نسخة إكسيل يومية تلقائياً في مجلد «Data tailor manager»، ومن صفحة المطور يمكن تصدير نسخة كاملة واستعادتها بالكامل.</p>
+<p class="muted">وفي البرنامج المثبت تُحفظ نسخة إكسيل يومية تلقائياً في مجلد «Data tailor manager»، واحفظ نسخة منها في مكان آمن لاستعادتها عند الحاجة.</p>
 <div class="row" style="gap:10px">
 <button onclick="exportExcel()">⬇️ تنزيل نسخة إكسيل</button>
 <button class="alt" onclick="importExcel()">⬆️ استيراد إكسيل</button>
@@ -677,7 +621,7 @@ header .sub{justify-content:center;margin-top:4px;font-size:12.5px}
 <div class="row"><h2 style="margin:0">📖 طريقة التشغيل</h2><p>اسم البرنامج <b>Tailor Manager</b> وأيقونته ماكينة خياطة، وتظهر نفس الأيقونة على سطح المكتب وفي شريط المهام أسفل شاشة الويندوز أثناء تشغيل البرنامج.</p><span class="spacer"></span><button class="alt small" onclick="closeHelpModal()">إغلاق ✕</button></div>
 <div class="helpBody">
 <h3>نظرة عامة</h3>
-<ul><li>البرنامج لإدارة عملاء محل الخياطة وقياساتهم وعملياتهم ومواعيدهم ودفعاتهم.</li><li>التبويبات الأساسية: العملاء، المواعيد، الإدارة. التبويب المفتوح يظهر باللون الأساسي.</li><li>في أعلى الصفحة صف واحد صغير فيه اللغة وطريقة التشغيل وبيانات مصمم البرنامج، وتحته اسم المحل في سطر واحد بخط عربي مزخرف كواجهة للبرنامج.</li><li>الرسائل التأكيدية تظهر أسفل الشاشة وتختفي تلقائياً دون إيقاف العمل.</li><li>بعد أي إجراء داخل الصفحة (تسجيل دفعة، تعليم كجاهز، حفظ، تعديل) يبقى موضع التمرير كما هو دون الرجوع إلى بداية الصفحة.</li></ul>
+<ul><li>البرنامج لإدارة عملاء محل الخياطة وقياساتهم وعملياتهم ومواعيدهم ودفعاتهم.</li><li>التبويبات الأساسية: العملاء، المواعيد، الإدارة. التبويب المفتوح يظهر باللون الأساسي.</li><li>في أعلى الصفحة صف واحد صغير فيه اللغة وطريقة التشغيل، وتحته اسم المحل في سطر واحد بخط عربي مزخرف كواجهة للبرنامج.</li><li>الرسائل التأكيدية تظهر أسفل الشاشة وتختفي تلقائياً دون إيقاف العمل.</li><li>بعد أي إجراء داخل الصفحة (تسجيل دفعة، تعليم كجاهز، حفظ، تعديل) يبقى موضع التمرير كما هو دون الرجوع إلى بداية الصفحة.</li></ul>
 <h3>العملاء</h3>
 <ul><li>ابحث برقم الهاتف أو الاسم أو رقم القياس أو رقم الفاتورة، ويظهر العميل المطلوب فقط. يقبل البحث رقم الهاتف بصيغة ‎+965 والأرقام العربية والمسافات.</li><li>«إضافة عميل جديد» تفتح نافذة لإدخال الاسم والهاتف والدفتر ورقم القياس والقياسات وملاحظات القياس، مع تنبيه فوري إذا كان الهاتف مسجلاً.</li><li>من صفحة العميل يمكن تعديل الاسم ورقم الهاتف، بشرط ألا يكون الرقم مستخدماً لعميل آخر.</li><li>تعليم العميل بالأحمر يلوّن صفحته وبطاقته في البحث بالكامل، وتعليمه كعميل مميز يلوّنهما بالأخضر مع شارة «عميل مميز».</li></ul>
 <h3>القياسات</h3>
@@ -689,14 +633,14 @@ header .sub{justify-content:center;margin-top:4px;font-size:12.5px}
 <h3>المواعيد</h3>
 <ul><li>تظهر كل العمليات في صفحة المواعيد مرتبة من الأخيرة إلى الأولى، ويمكن تحديد «من تاريخ» أو «إلى تاريخ» وحده أو الفترة كاملة لتصفية العمليات داخلها.</li><li>يمكن البحث في العمليات برقم الهاتف أو الاسم أو رقم القياس، مع فلتر الفترة في الوقت نفسه.</li><li>ملخص المواعيد وحسابه لا يظهران إلا بعد تحديد فترة أكيدة، ويعرض إجمالي عدد القطع وعدد مواعيد البروفة والاستلام للفترة المحددة، بعناوين وأرقام منظمة في صفوف بمحاذاة واحدة.</li><li>نتائج المواعيد تظهر ببطاقات عمليات كاملة بكل أزرارها.</li><li>«طباعة كشف المواعيد» تطبع الفترة المحددة والبحث الحالي معاً، وفيها عمودا خياط وقصّاص وعمود ملاحظات فارغ للكتابة اليدوية، ومن دون فترة تطبع مواعيد اليوم.</li></ul>
 <h3>الطباعة</h3>
-<ul><li>«طباعة القياس» تطبع في النصف العلوي من ورقة A4: العميل والهاتف وموعد البروفة والاستلام والمنتجات والقياسات والدفتر ورقم القياس وملاحظات العملية والقياس، وبلغة البرنامج المختارة.</li><li>عدد نسخ طباعة القياس والفاتورة وكشف المواعيد يحددها المدير في إعدادات الطباعة بالإدارة، وكل نسخة قياس أو فاتورة في ورقة نصف A4 لوحدها، فلا تُجمع نسختان في ورقة واحدة.</li><li>«طباعة الفاتورة» تطبع فاتورة العميل بالعربية دائماً، دون ملاحظات العملية.</li><li>من صفحة الإدارة قسم «إكسيل»: «تنزيل نسخة إكسيل» ينزّل ملف إكسيل فيه العملاء بقياساتهم والعمليات والدفعات والمنتجات، و«استيراد إكسيل» يستورد ملفاً من نفس النسخة بعد تعديله؛ الموجود بنفس رقم الهاتف أو رقم الفاتورة يُحدَّث، والجديد يُضاف، ولا يُحذف أي بيان، وتُحفظ نسخة احتياطية قبل الاستيراد. تُتخطى الصفوف غير الصحيحة، مثل دفعات أكبر من إجمالي العملية أو هاتف غير صحيح أو رقم فاتورة لعميل آخر أو عملية محذوفة، ويُبلَّغ بعددها. نسخة الإكسيل العادية من الإدارة تحتوي الجداول الظاهرة فقط، أما النسخة الكاملة للاستعادة فمن صفحة المطور فقط.</li><li>في هذا النموذج تظهر معاينة طباعة المتصفح، أما البرنامج النهائي المثبت فيمكنه الطباعة مباشرة.</li></ul>
+<ul><li>«طباعة القياس» تطبع في النصف العلوي من ورقة A4: العميل والهاتف وموعد البروفة والاستلام والمنتجات والقياسات والدفتر ورقم القياس وملاحظات العملية والقياس، وبلغة البرنامج المختارة.</li><li>عدد نسخ طباعة القياس والفاتورة وكشف المواعيد يحددها المدير في إعدادات الطباعة بالإدارة، وكل نسخة قياس أو فاتورة في ورقة نصف A4 لوحدها، فلا تُجمع نسختان في ورقة واحدة.</li><li>«طباعة الفاتورة» تطبع فاتورة العميل بالعربية دائماً، دون ملاحظات العملية.</li><li>من صفحة الإدارة قسم «إكسيل»: «تنزيل نسخة إكسيل» ينزّل ملف إكسيل فيه العملاء بقياساتهم والعمليات والدفعات والمنتجات، و«استيراد إكسيل» يستورد ملفاً من نفس النسخة بعد تعديله؛ الموجود بنفس رقم الهاتف أو رقم الفاتورة يُحدَّث، والجديد يُضاف، ولا يُحذف أي بيان، وتُحفظ نسخة احتياطية قبل الاستيراد. تُتخطى الصفوف غير الصحيحة، مثل دفعات أكبر من إجمالي العملية أو هاتف غير صحيح أو رقم فاتورة لعميل آخر أو عملية محذوفة، ويُبلَّغ بعددها. نسخة الإكسيل العادية من الإدارة تحتوي الجداول الظاهرة فقط، واحفظ ملف النسخة في مكان آمن لأنه يحتوي بيانات محلك.</li><li>في هذا النموذج تظهر معاينة طباعة المتصفح، أما البرنامج النهائي المثبت فيمكنه الطباعة مباشرة.</li></ul>
 <h3>واتساب</h3>
 <ul><li>لكل عملية ثلاث رسائل: البروفة جاهزة، الطلب جاهز للاستلام، ورسالة يدوية تُكتب ثم تُرسل.</li><li>يفتح واتساب والرسالة جاهزة لمراجعتها وإرسالها يدوياً.</li></ul>
 <h3>الإدارة</h3>
 <ul><li>صفحة الإدارة محمية بكلمة مرور المدير، وتُقفل تلقائياً عند مغادرتها.</li><li>منها تُضبط بيانات المحل وعدد نسخ الطباعة وكلمة مرور المدير وألوان البرنامج.</li><li>يمكن اختيار مجموعة ألوان جاهزة أو ألوان مخصصة، وتُحفظ وتُطبق مباشرة.</li><li>تُدار المنتجات وأسعارها وخانات القياس من الإدارة.</li><li>الملخص اليومي يعرض عدد القطع وقيمة العمليات المسجلة والمبالغ المحصلة في اليوم المختار، والملخص الشهري يعرض قيمة عمليات الشهر والمحصل خلاله والمتبقي من عمليات الشهر نفسه.</li></ul>
 <h3>اللغة</h3>
 <ul><li>يدعم البرنامج العربية والإنجليزية والهندية والأردية من القائمة أعلى الصفحة، ويُحفظ الاختيار على الجهاز.</li><li>طباعة القياس وكشف المواعيد يتبعان لغة البرنامج، وطباعة الفاتورة بالعربية دائماً.</li></ul>
-<h3>البيانات التجريبية</h3><ul><li>تم تدقيق البرنامج واختبار الحسابات والحفظ والاستعادة؛ حافظ على نسخة احتياطية من مجلد البيانات. إذا تلف ملف البيانات ينبّه البرنامج ويتوقف عن الحفظ فوق النسخ السليمة حتى تُستعاد نسخة احتياطية من صفحة المطور.</li><li>عند تصدير البيانات أو عمل نسخة احتياطية ينزل ملف باسمه وتاريخه في مجلد التنزيلات (Downloads) على الموبايل، وعلى الويندوز تختار مكانه بنفسك ويظهر لك المسار الكامل بعد الحفظ.</li><li>في البرنامج المثبت على الويندوز والموبايل تُحفظ البيانات تلقائياً في مجلد اسمه «Data tailor manager» داخل المستندات، وفيه ملف البيانات data.json والنسخ الاحتياطية.</li><li>في البرنامج المثبت تُحفظ أيضاً نسخة إكسيل يومية تلقائياً في مجلد «Data tailor manager» نفسه، باسم فيه تاريخ اليوم، وتُحدَّث مع كل تعديل، ويُحتفظ بآخر 14 نسخة يومية. وفيها العملاء بقياساتهم والعمليات والدفعات والمنتجات وصفحة «استعادة كاملة» ببيانات البرنامج كاملة.</li><li>من صفحة المطور: «تصدير نسخة إكسيل كاملة» يصدّر ملف إكسيل يستعيد بيانات البرنامج كاملة متكاملة، و«استعادة كاملة من إكسيل» تستعيد منه البيانات بالكامل بعد التأكيد وحفظ نسخة احتياطية من الحالية أولاً، وفي البرنامج المثبت تظهر النسخ اليومية في صفحة المطور ويمكن استعادة أي نسخة منها مباشرة. حافظ على ملف النسخة الكاملة في مكان آمن لأنه يحتوي كل بيانات المحل.</li></ul>
+<h3>البيانات التجريبية</h3><ul><li>تم تدقيق البرنامج واختبار الحسابات والحفظ والاستعادة؛ حافظ على نسخة احتياطية من مجلد البيانات. إذا تلف ملف البيانات ينبّه البرنامج ويتوقف عن الحفظ فوق النسخ السليمة حتى تُستعاد نسخة احتياطية سليمة محفوظة لديك.</li><li>عند تصدير البيانات أو عمل نسخة احتياطية ينزل ملف باسمه وتاريخه في مجلد التنزيلات (Downloads) على الموبايل، وعلى الويندوز تختار مكانه بنفسك ويظهر لك المسار الكامل بعد الحفظ.</li><li>في البرنامج المثبت على الويندوز والموبايل تُحفظ البيانات تلقائياً في مجلد اسمه «Data tailor manager» داخل المستندات، وفيه ملف البيانات data.json والنسخ الاحتياطية.</li><li>في البرنامج المثبت تُحفظ أيضاً نسخة إكسيل يومية تلقائياً في مجلد «Data tailor manager» نفسه، باسم فيه تاريخ اليوم، وتُحدَّث مع كل تعديل، ويُحتفظ بآخر 14 نسخة يومية. وفيها العملاء بقياساتهم والعمليات والدفعات والمنتجات وصفحة «استعادة كاملة» ببيانات البرنامج كاملة.</li><li>حافظ على نسخة إكسيل اليومية في مكان آمن خارج الجهاز أيضاً، لأنها تحتوي كل بيانات محلك ويمكن استعادة بياناتك منها كاملة عند أي عطل.</li></ul>
 <ul><li>هذا نموذج تجريبي ببيانات وهمية للتجربة، وتُحفظ البيانات على نفس الجهاز أثناء التجربة.</li></ul>
 </div>
 </div></div>
@@ -813,10 +757,10 @@ function fmtDateTime(v){const d=new Date(v);return isNaN(d)?'':d.toLocaleString(
 function corruptDb(){window.__dbCorrupt=true;const d=structuredClone(seed);d.customers=[];d.operations=[];d.demoSeedVersion=3;return d}
 function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return structuredClone(seed);const parsed=JSON.parse(raw);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||!Array.isArray(parsed.customers)||!Array.isArray(parsed.operations))return corruptDb();return parsed}catch{return corruptDb()}}
 function keepScroll(fn){const y=window.scrollY;const r=fn();window.scrollTo(0,y);requestAnimationFrame(()=>window.scrollTo(0,y));return r}
-function save(){if(window.__dbCorrupt){alert('تنبيه: ملف البيانات تالف، ولم يتم حفظ أي تعديل حتى لا تُفقد البيانات. استعد نسخة احتياطية من صفحة المطور');return false}let ok=false;keepScroll(()=>{try{normalizePayments();ok=localStorage.setItem(KEY,JSON.stringify(db))!==false}catch{ok=false}if(ok){lastSavedDb=JSON.stringify(db);renderAll();scheduleDailyExcel()}else{try{db=JSON.parse(lastSavedDb)}catch{}ensureDb();normalizePayments();renderAll();alert('تعذر الحفظ على الجهاز، لم يتم حفظ التعديل')}});return ok}
+function save(){if(window.__dbCorrupt){alert('تنبيه: ملف البيانات تالف، ولم يتم حفظ أي تعديل حتى لا تُفقد البيانات. استعد نسخة احتياطية سليمة محفوظة لديك');return false}let ok=false;keepScroll(()=>{try{normalizePayments();ok=localStorage.setItem(KEY,JSON.stringify(db))!==false}catch{ok=false}if(ok){lastSavedDb=JSON.stringify(db);renderAll();scheduleDailyExcel()}else{try{db=JSON.parse(lastSavedDb)}catch{}ensureDb();normalizePayments();renderAll();alert('تعذر الحفظ على الجهاز، لم يتم حفظ التعديل')}});return ok}
 function money(n){return Number(n||0).toFixed(3)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function jsArg(s){return JSON.stringify(String(s??'')).replace(/</g,'\\u003c')}
+function jsArg(s){return "'"+String(s??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;').replace(/</g,'\\u003c').replace(/\n/g,'\\n').replace(/\r/g,'\\r')+"'"}
 function invKey(v){const t=String(v??'').trim();return /^\d+$/.test(t)?String(parseInt(t,10)):t}
 function lockAdmin(){document.getElementById('adminBody').classList.add('hidden');document.getElementById('pinBox').classList.remove('hidden');document.getElementById('pin').value=''}
 function show(id){document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('activeTab',b.dataset.tab===(id==='operation'?'customers':id)));if(id!=='admin')lockAdmin();if(id!=='operation'){document.getElementById('operation').classList.remove('flaggedPage');document.getElementById('operation').classList.remove('vipPage')}const wasVisible=!document.getElementById(id).classList.contains('hidden');['customers','schedule','operation','admin'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));if(!wasVisible)window.scrollTo({top:0,behavior:'smooth'})}
@@ -1656,7 +1600,7 @@ function importExcel(){
 }
 renderAll();
 scheduleDailyExcel();
-if(window.__dbCorrupt)setTimeout(()=>alert('تنبيه: ملف البيانات تالف، والبرنامج يعرض بيانات فارغة مؤقتاً دون الكتابة فوق النسخ السليمة. استعد نسخة احتياطية من صفحة المطور'),600);
+if(window.__dbCorrupt)setTimeout(()=>alert('تنبيه: ملف البيانات تالف، والبرنامج يعرض بيانات فارغة مؤقتاً دون الكتابة فوق النسخ السليمة. استعد نسخة احتياطية سليمة محفوظة لديك'),600);
 </script>
 <script>
 (function(){
@@ -1712,7 +1656,6 @@ const T={
 "عمليات":["operations","ऑर्डर","آرڈر"],
 "مدفوع":["Paid","भुगतान","ادا شدہ"],
 "المتبقي":["Remaining","बाकी","باقی"],
-"احصل على برنامجك الخاص":["Get your own program","अपना खुद का प्रोग्राम पाएं","اپنا ذاتی پروگرام حاصل کریں"],
 "طريقة التشغيل":["How to use","उपयोग विधि","استعمال کا طریقہ"],
 "إغلاق":["Close","बंद करें","بند کریں"],
 "اسم العميل":["Customer name","ग्राहक का नाम","گاہک کا نام"],
@@ -1811,7 +1754,7 @@ const T={
 "نزّل نسخة إكسيل فيها العملاء والعمليات والدفعات والمنتجات، أو استورد ملف إكسيل من نفس النسخة بعد تعديله.":["Download an Excel file with customers, operations, payments and products, or import an edited copy of the same file.","ग्राहकों, कार्यों, भुगतानों और उत्पादों वाली एक्सेल फ़ाइल डाउनलोड करें, या उसी फ़ाइल की संपादित प्रति आयात करें।","گاہکوں، کاموں، ادائیگیوں اور مصنوعات والی ایکسل فائل ڈاؤن لوڈ کریں، یا اسی فائل کی ترمیم شدہ نقل درآمد کریں۔"],
 "⬇️ تنزيل نسخة إكسيل":["⬇️ Download Excel","⬇️ एक्सेल डाउनलोड करें","⬇️ ایکسل ڈاؤن لوڈ کریں"],
 "⬆️ استيراد إكسيل":["⬆️ Import Excel","⬆️ एक्सेल आयात करें","⬆️ ایکسل درآمد کریں"],
-"وفي البرنامج المثبت تُحفظ نسخة إكسيل يومية تلقائياً في مجلد «Data tailor manager»، ومن صفحة المطور يمكن تصدير نسخة كاملة واستعادتها بالكامل.":["In the installed program, a daily Excel backup is saved automatically in the «Data tailor manager» folder, and from the developer page a full backup can be exported and fully restored.","इंस्टॉल किए गए प्रोग्राम में रोज़ाना एक्सेल बैकअप अपने आप «Data tailor manager» फ़ोल्डर में सहेजा जाता है, और डेवलपर पेज से पूरा बैकअप निर्यात और पूरी तरह बहाल किया जा सकता है।","انسٹال شدہ پروگرام میں روزانہ ایکسل بیک اپ خودکار طور پر «Data tailor manager» فولڈر میں محفوظ ہوتا ہے، اور ڈویلپر صفحے سے مکمل بیک اپ برآمد اور مکمل بحال کیا جا سکتا ہے۔"],
+"وفي البرنامج المثبت تُحفظ نسخة إكسيل يومية تلقائياً في مجلد «Data tailor manager»، واحفظ نسخة منها في مكان آمن لاستعادتها عند الحاجة.":["In the installed program, a daily Excel backup is saved automatically in the «Data tailor manager» folder, keep a copy in a safe place to restore it when needed.","इंस्टॉल किए गए प्रोग्राम में रोज़ाना एक्सेल बैकअप अपने आप «Data tailor manager» फ़ोल्डर में सहेजा जाता है, इसकी एक प्रति सुरक्षित स्थान पर रखें ताकि ज़रूरत पर बहाल किया जा सके।","انسٹال شدہ پروگرام میں روزانہ ایکسل بیک اپ خودکار طور پر «Data tailor manager» فولڈر میں محفوظ ہوتا ہے، اس کی ایک نقل محفوظ جگہ رکھیں تاکہ ضرورت پر بحال کی جا سکے۔"],
 "الشهر":["Choose month","महीना चुनें","مہینہ منتخب کریں"],
 "الإيراد":["Revenue","आय","آمدنی"],
 "المدفوع":["Paid","भुगतान","ادا شدہ"],
@@ -2039,7 +1982,7 @@ apply();
   window.openDeveloper=function(){
     document.getElementById('adminBody').classList.add('hidden');
     modal.classList.remove('hidden');
-    document.getElementById('devInfo').innerHTML='عدد العملاء: <b>'+db.customers.length+'</b> · عدد العمليات: <b>'+db.operations.length+'</b><br>حجم البيانات: '+Math.max(1,Math.round(JSON.stringify(db).length/1024))+' KB';
+    document.getElementById('devInfo').innerHTML='الإصدار: <b>1.0.26</b><br>عدد العملاء: <b>'+db.customers.length+'</b> · عدد العمليات: <b>'+db.operations.length+'</b><br>حجم البيانات: '+Math.max(1,Math.round(JSON.stringify(db).length/1024))+' KB';
     document.getElementById('devBackups').textContent='لا توجد نسخ احتياطية بعد';
     document.getElementById('devRaw').value=JSON.stringify(db,null,2);
   };
@@ -2060,7 +2003,7 @@ apply();
     if(a==='folder')alert('مجلد البيانات متاح في البرنامج المثبت على الجهاز');
     if(a==='excelExport')devExcelExport();
     if(a==='excelRestore')devExcelRestore();
-    if(a==='source')window.open('https://github.com/tailorcompany9/tailor-manager-demo/releases/download/v1.0.25/Tailor-Manager-Source-1.0.25.zip','_blank');
+    if(a==='source')window.open('https://github.com/tailorcompany9/tailor-manager-demo/releases/download/v1.0.26/Tailor-Manager-Source-1.0.26.zip','_blank');
     if(a==='import'){
       const input=document.createElement('input');input.type='file';input.accept='application/json,.json';
       input.onchange=async()=>{
