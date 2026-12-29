@@ -474,7 +474,7 @@ header .sub{justify-content:center;margin-top:4px;font-size:12.5px}
 <body>
 <header><div class="wrap" style="padding:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
 <div class="shopBlock"><h1 id="shopName">محل الخياطة</h1>
-<div class="sub"><span id="shopPhone" dir="ltr"></span> · <span class="badge">نموذج تجريبي — بيانات تجريبية</span> · <span class="badge">الإصدار 1.0.24</span></div></div>
+<div class="sub"><span id="shopPhone" dir="ltr"></span> · <span class="badge">نموذج تجريبي — بيانات تجريبية</span> · <span class="badge">الإصدار 1.0.25</span></div></div>
 <div class="headerSide">
 <select id="langSwitch" onchange="setLang(this.value)" aria-label="اللغة"><option value="ar">🌐 العربية</option><option value="en">🌐 English</option><option value="hi">🌐 हिन्दी</option><option value="ur">🌐 اردو</option></select>
 <button class="alt small" onclick="openHelpModal()">📖 طريقة التشغيل</button>
@@ -674,7 +674,7 @@ header .sub{justify-content:center;margin-top:4px;font-size:12.5px}
 <!-- طريقة التشغيل: عند إضافة أو تعديل أي ميزة مستقبلاً، حدّث هذا القسم في نفس التعديل -->
 <div id="helpModal" data-arabic-only="1" class="modalOverlay hidden" onclick="if(event.target===this)closeHelpModal()">
 <div class="modal">
-<div class="row"><h2 style="margin:0">📖 طريقة التشغيل</h2><p>اسم البرنامج <b>Tailor Manager</b> وأيقونته ماكينة خياطة.</p><span class="spacer"></span><button class="alt small" onclick="closeHelpModal()">إغلاق ✕</button></div>
+<div class="row"><h2 style="margin:0">📖 طريقة التشغيل</h2><p>اسم البرنامج <b>Tailor Manager</b> وأيقونته ماكينة خياطة، وتظهر نفس الأيقونة على سطح المكتب وفي شريط المهام أسفل شاشة الويندوز أثناء تشغيل البرنامج.</p><span class="spacer"></span><button class="alt small" onclick="closeHelpModal()">إغلاق ✕</button></div>
 <div class="helpBody">
 <h3>نظرة عامة</h3>
 <ul><li>البرنامج لإدارة عملاء محل الخياطة وقياساتهم وعملياتهم ومواعيدهم ودفعاتهم.</li><li>التبويبات الأساسية: العملاء، المواعيد، الإدارة. التبويب المفتوح يظهر باللون الأساسي.</li><li>في أعلى الصفحة صف واحد صغير فيه اللغة وطريقة التشغيل وبيانات مصمم البرنامج، وتحته اسم المحل في سطر واحد بخط عربي مزخرف كواجهة للبرنامج.</li><li>الرسائل التأكيدية تظهر أسفل الشاشة وتختفي تلقائياً دون إيقاف العمل.</li><li>بعد أي إجراء داخل الصفحة (تسجيل دفعة، تعليم كجاهز، حفظ، تعديل) يبقى موضع التمرير كما هو دون الرجوع إلى بداية الصفحة.</li></ul>
@@ -2060,7 +2060,7 @@ apply();
     if(a==='folder')alert('مجلد البيانات متاح في البرنامج المثبت على الجهاز');
     if(a==='excelExport')devExcelExport();
     if(a==='excelRestore')devExcelRestore();
-    if(a==='source')window.open('https://github.com/tailorcompany9/tailor-manager-demo/releases/download/v1.0.24/Tailor-Manager-Source-1.0.24.zip','_blank');
+    if(a==='source')window.open('https://github.com/tailorcompany9/tailor-manager-demo/releases/download/v1.0.25/Tailor-Manager-Source-1.0.25.zip','_blank');
     if(a==='import'){
       const input=document.createElement('input');input.type='file';input.accept='application/json,.json';
       input.onchange=async()=>{
