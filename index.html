@@ -642,6 +642,7 @@ header .sub{justify-content:center;margin-top:4px;font-size:12.5px}
 <ul><li>تنبيه أندرويد: إذا كانت لديك نسخة أندرويد قديمة من البرنامج، صدّر نسخة احتياطية أو نسخة إكسيل أولاً، ثم احذف النسخة القديمة من الجهاز، وبعدها ثبّت النسخة الجديدة؛ لأن توقيع النسخة الجديدة مختلف ولن تُثبَّت فوق القديمة مباشرة.</li><li>يدعم البرنامج العربية والإنجليزية والهندية والأردية من القائمة أعلى الصفحة، ويُحفظ الاختيار على الجهاز.</li><li>طباعة القياس وكشف المواعيد يتبعان لغة البرنامج، وطباعة الفاتورة بالعربية دائماً.</li></ul>
 <h3>البيانات التجريبية</h3><ul><li>تم تدقيق البرنامج واختبار الحسابات والحفظ والاستعادة؛ حافظ على نسخة احتياطية من مجلد البيانات. إذا تلف ملف البيانات ينبّه البرنامج ويتوقف عن الحفظ فوق النسخ السليمة حتى تُستعاد نسخة احتياطية سليمة محفوظة لديك.</li><li>عند تصدير البيانات أو عمل نسخة احتياطية ينزل ملف باسمه وتاريخه في مجلد التنزيلات (Downloads) على الموبايل، وعلى الويندوز تختار مكانه بنفسك ويظهر لك المسار الكامل بعد الحفظ.</li><li>في البرنامج المثبت على الويندوز والموبايل تُحفظ البيانات تلقائياً في مجلد اسمه «Data tailor manager» داخل المستندات، وفيه ملف البيانات data.json والنسخ الاحتياطية.</li><li>في البرنامج المثبت تُحفظ أيضاً نسخة إكسيل يومية تلقائياً في مجلد «Data tailor manager» نفسه، باسم فيه تاريخ اليوم، وتُحدَّث مع كل تعديل، ويُحتفظ بآخر 14 نسخة يومية. وفيها العملاء بقياساتهم والعمليات والدفعات والمنتجات وصفحة «استعادة كاملة» ببيانات البرنامج كاملة.</li><li>حافظ على نسخة إكسيل اليومية في مكان آمن خارج الجهاز أيضاً، لأنها تحتوي كل بيانات محلك ويمكن استعادة بياناتك منها كاملة عند أي عطل.</li></ul>
 <ul><li>هذا نموذج تجريبي ببيانات وهمية للتجربة، وتُحفظ البيانات على نفس الجهاز أثناء التجربة.</li></ul>
+<h3>كود البرنامج</h3><ul><li>في صفحة المطور، تحت قسم «أماكن البيانات والنسخ»، يوجد زر «💻 تنزيل كود البرنامج»: ينزّل ملفاً مضغوطاً فيه كود البرمجة كاملاً مع شرح طريقة البناء خطوة بخطوة، لوضعه في أي أداة برمجة أو إرساله إلى مصمم لتشغيل البرنامج وبنائه (نموذج الويب ونسختا الويندوز والأندرويد) كما هو، دون الحاجة إلى أي ملفات أخرى.</li><li>على الويندوز تختار مكان حفظ الملف المضغوط بنفسك ويظهر لك مساره الكامل بعد الحفظ، وعلى الموبايل ينزل في مجلد التنزيلات (Downloads)، وفي نموذج الويب ينزّل من رابط التنزيل مباشرة.</li></ul>
 </div>
 </div></div>
 </main>
@@ -1982,7 +1983,7 @@ apply();
   window.openDeveloper=function(){
     document.getElementById('adminBody').classList.add('hidden');
     modal.classList.remove('hidden');
-    document.getElementById('devInfo').innerHTML='الإصدار: <b>1.0.26</b><br>عدد العملاء: <b>'+db.customers.length+'</b> · عدد العمليات: <b>'+db.operations.length+'</b><br>حجم البيانات: '+Math.max(1,Math.round(JSON.stringify(db).length/1024))+' KB';
+    document.getElementById('devInfo').innerHTML='الإصدار: <b>1.0.27</b><br>عدد العملاء: <b>'+db.customers.length+'</b> · عدد العمليات: <b>'+db.operations.length+'</b><br>حجم البيانات: '+Math.max(1,Math.round(JSON.stringify(db).length/1024))+' KB';
     document.getElementById('devBackups').textContent='لا توجد نسخ احتياطية بعد';
     document.getElementById('devRaw').value=JSON.stringify(db,null,2);
   };
@@ -2003,7 +2004,7 @@ apply();
     if(a==='folder')alert('مجلد البيانات متاح في البرنامج المثبت على الجهاز');
     if(a==='excelExport')devExcelExport();
     if(a==='excelRestore')devExcelRestore();
-    if(a==='source')window.open('https://github.com/tailorcompany9/tailor-manager-demo/releases/download/v1.0.26/Tailor-Manager-Source-1.0.26.zip','_blank');
+    if(a==='source')window.open('https://github.com/tailorcompany9/tailor-manager-demo/releases/download/v1.0.27/Tailor-Manager-Source-1.0.27.zip','_blank');
     if(a==='import'){
       const input=document.createElement('input');input.type='file';input.accept='application/json,.json';
       input.onchange=async()=>{
